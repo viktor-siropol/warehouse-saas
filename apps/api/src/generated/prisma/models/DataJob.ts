@@ -50,8 +50,10 @@ export type DataJobMinAggregateOutputType = {
   status: $Enums.DataJobStatus | null
   inputFileName: string | null
   inputText: string | null
+  inputObjectKey: string | null
   outputFileName: string | null
   outputText: string | null
+  outputObjectKey: string | null
   totalRows: number | null
   processedRows: number | null
   successfulRows: number | null
@@ -75,8 +77,10 @@ export type DataJobMaxAggregateOutputType = {
   status: $Enums.DataJobStatus | null
   inputFileName: string | null
   inputText: string | null
+  inputObjectKey: string | null
   outputFileName: string | null
   outputText: string | null
+  outputObjectKey: string | null
   totalRows: number | null
   processedRows: number | null
   successfulRows: number | null
@@ -100,8 +104,10 @@ export type DataJobCountAggregateOutputType = {
   status: number
   inputFileName: number
   inputText: number
+  inputObjectKey: number
   outputFileName: number
   outputText: number
+  outputObjectKey: number
   totalRows: number
   processedRows: number
   successfulRows: number
@@ -143,8 +149,10 @@ export type DataJobMinAggregateInputType = {
   status?: true
   inputFileName?: true
   inputText?: true
+  inputObjectKey?: true
   outputFileName?: true
   outputText?: true
+  outputObjectKey?: true
   totalRows?: true
   processedRows?: true
   successfulRows?: true
@@ -168,8 +176,10 @@ export type DataJobMaxAggregateInputType = {
   status?: true
   inputFileName?: true
   inputText?: true
+  inputObjectKey?: true
   outputFileName?: true
   outputText?: true
+  outputObjectKey?: true
   totalRows?: true
   processedRows?: true
   successfulRows?: true
@@ -193,8 +203,10 @@ export type DataJobCountAggregateInputType = {
   status?: true
   inputFileName?: true
   inputText?: true
+  inputObjectKey?: true
   outputFileName?: true
   outputText?: true
+  outputObjectKey?: true
   totalRows?: true
   processedRows?: true
   successfulRows?: true
@@ -305,8 +317,10 @@ export type DataJobGroupByOutputType = {
   status: $Enums.DataJobStatus
   inputFileName: string | null
   inputText: string | null
+  inputObjectKey: string | null
   outputFileName: string | null
   outputText: string | null
+  outputObjectKey: string | null
   totalRows: number
   processedRows: number
   successfulRows: number
@@ -353,8 +367,10 @@ export type DataJobWhereInput = {
   status?: Prisma.EnumDataJobStatusFilter<"DataJob"> | $Enums.DataJobStatus
   inputFileName?: Prisma.StringNullableFilter<"DataJob"> | string | null
   inputText?: Prisma.StringNullableFilter<"DataJob"> | string | null
+  inputObjectKey?: Prisma.StringNullableFilter<"DataJob"> | string | null
   outputFileName?: Prisma.StringNullableFilter<"DataJob"> | string | null
   outputText?: Prisma.StringNullableFilter<"DataJob"> | string | null
+  outputObjectKey?: Prisma.StringNullableFilter<"DataJob"> | string | null
   totalRows?: Prisma.IntFilter<"DataJob"> | number
   processedRows?: Prisma.IntFilter<"DataJob"> | number
   successfulRows?: Prisma.IntFilter<"DataJob"> | number
@@ -381,8 +397,10 @@ export type DataJobOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   inputFileName?: Prisma.SortOrderInput | Prisma.SortOrder
   inputText?: Prisma.SortOrderInput | Prisma.SortOrder
+  inputObjectKey?: Prisma.SortOrderInput | Prisma.SortOrder
   outputFileName?: Prisma.SortOrderInput | Prisma.SortOrder
   outputText?: Prisma.SortOrderInput | Prisma.SortOrder
+  outputObjectKey?: Prisma.SortOrderInput | Prisma.SortOrder
   totalRows?: Prisma.SortOrder
   processedRows?: Prisma.SortOrder
   successfulRows?: Prisma.SortOrder
@@ -412,8 +430,10 @@ export type DataJobWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumDataJobStatusFilter<"DataJob"> | $Enums.DataJobStatus
   inputFileName?: Prisma.StringNullableFilter<"DataJob"> | string | null
   inputText?: Prisma.StringNullableFilter<"DataJob"> | string | null
+  inputObjectKey?: Prisma.StringNullableFilter<"DataJob"> | string | null
   outputFileName?: Prisma.StringNullableFilter<"DataJob"> | string | null
   outputText?: Prisma.StringNullableFilter<"DataJob"> | string | null
+  outputObjectKey?: Prisma.StringNullableFilter<"DataJob"> | string | null
   totalRows?: Prisma.IntFilter<"DataJob"> | number
   processedRows?: Prisma.IntFilter<"DataJob"> | number
   successfulRows?: Prisma.IntFilter<"DataJob"> | number
@@ -440,8 +460,10 @@ export type DataJobOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   inputFileName?: Prisma.SortOrderInput | Prisma.SortOrder
   inputText?: Prisma.SortOrderInput | Prisma.SortOrder
+  inputObjectKey?: Prisma.SortOrderInput | Prisma.SortOrder
   outputFileName?: Prisma.SortOrderInput | Prisma.SortOrder
   outputText?: Prisma.SortOrderInput | Prisma.SortOrder
+  outputObjectKey?: Prisma.SortOrderInput | Prisma.SortOrder
   totalRows?: Prisma.SortOrder
   processedRows?: Prisma.SortOrder
   successfulRows?: Prisma.SortOrder
@@ -473,8 +495,10 @@ export type DataJobScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumDataJobStatusWithAggregatesFilter<"DataJob"> | $Enums.DataJobStatus
   inputFileName?: Prisma.StringNullableWithAggregatesFilter<"DataJob"> | string | null
   inputText?: Prisma.StringNullableWithAggregatesFilter<"DataJob"> | string | null
+  inputObjectKey?: Prisma.StringNullableWithAggregatesFilter<"DataJob"> | string | null
   outputFileName?: Prisma.StringNullableWithAggregatesFilter<"DataJob"> | string | null
   outputText?: Prisma.StringNullableWithAggregatesFilter<"DataJob"> | string | null
+  outputObjectKey?: Prisma.StringNullableWithAggregatesFilter<"DataJob"> | string | null
   totalRows?: Prisma.IntWithAggregatesFilter<"DataJob"> | number
   processedRows?: Prisma.IntWithAggregatesFilter<"DataJob"> | number
   successfulRows?: Prisma.IntWithAggregatesFilter<"DataJob"> | number
@@ -496,8 +520,10 @@ export type DataJobCreateInput = {
   status?: $Enums.DataJobStatus
   inputFileName?: string | null
   inputText?: string | null
+  inputObjectKey?: string | null
   outputFileName?: string | null
   outputText?: string | null
+  outputObjectKey?: string | null
   totalRows?: number
   processedRows?: number
   successfulRows?: number
@@ -524,8 +550,10 @@ export type DataJobUncheckedCreateInput = {
   status?: $Enums.DataJobStatus
   inputFileName?: string | null
   inputText?: string | null
+  inputObjectKey?: string | null
   outputFileName?: string | null
   outputText?: string | null
+  outputObjectKey?: string | null
   totalRows?: number
   processedRows?: number
   successfulRows?: number
@@ -548,8 +576,10 @@ export type DataJobUpdateInput = {
   status?: Prisma.EnumDataJobStatusFieldUpdateOperationsInput | $Enums.DataJobStatus
   inputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalRows?: Prisma.IntFieldUpdateOperationsInput | number
   processedRows?: Prisma.IntFieldUpdateOperationsInput | number
   successfulRows?: Prisma.IntFieldUpdateOperationsInput | number
@@ -576,8 +606,10 @@ export type DataJobUncheckedUpdateInput = {
   status?: Prisma.EnumDataJobStatusFieldUpdateOperationsInput | $Enums.DataJobStatus
   inputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalRows?: Prisma.IntFieldUpdateOperationsInput | number
   processedRows?: Prisma.IntFieldUpdateOperationsInput | number
   successfulRows?: Prisma.IntFieldUpdateOperationsInput | number
@@ -602,8 +634,10 @@ export type DataJobCreateManyInput = {
   status?: $Enums.DataJobStatus
   inputFileName?: string | null
   inputText?: string | null
+  inputObjectKey?: string | null
   outputFileName?: string | null
   outputText?: string | null
+  outputObjectKey?: string | null
   totalRows?: number
   processedRows?: number
   successfulRows?: number
@@ -625,8 +659,10 @@ export type DataJobUpdateManyMutationInput = {
   status?: Prisma.EnumDataJobStatusFieldUpdateOperationsInput | $Enums.DataJobStatus
   inputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalRows?: Prisma.IntFieldUpdateOperationsInput | number
   processedRows?: Prisma.IntFieldUpdateOperationsInput | number
   successfulRows?: Prisma.IntFieldUpdateOperationsInput | number
@@ -650,8 +686,10 @@ export type DataJobUncheckedUpdateManyInput = {
   status?: Prisma.EnumDataJobStatusFieldUpdateOperationsInput | $Enums.DataJobStatus
   inputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalRows?: Prisma.IntFieldUpdateOperationsInput | number
   processedRows?: Prisma.IntFieldUpdateOperationsInput | number
   successfulRows?: Prisma.IntFieldUpdateOperationsInput | number
@@ -685,8 +723,10 @@ export type DataJobCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   inputFileName?: Prisma.SortOrder
   inputText?: Prisma.SortOrder
+  inputObjectKey?: Prisma.SortOrder
   outputFileName?: Prisma.SortOrder
   outputText?: Prisma.SortOrder
+  outputObjectKey?: Prisma.SortOrder
   totalRows?: Prisma.SortOrder
   processedRows?: Prisma.SortOrder
   successfulRows?: Prisma.SortOrder
@@ -718,8 +758,10 @@ export type DataJobMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   inputFileName?: Prisma.SortOrder
   inputText?: Prisma.SortOrder
+  inputObjectKey?: Prisma.SortOrder
   outputFileName?: Prisma.SortOrder
   outputText?: Prisma.SortOrder
+  outputObjectKey?: Prisma.SortOrder
   totalRows?: Prisma.SortOrder
   processedRows?: Prisma.SortOrder
   successfulRows?: Prisma.SortOrder
@@ -743,8 +785,10 @@ export type DataJobMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   inputFileName?: Prisma.SortOrder
   inputText?: Prisma.SortOrder
+  inputObjectKey?: Prisma.SortOrder
   outputFileName?: Prisma.SortOrder
   outputText?: Prisma.SortOrder
+  outputObjectKey?: Prisma.SortOrder
   totalRows?: Prisma.SortOrder
   processedRows?: Prisma.SortOrder
   successfulRows?: Prisma.SortOrder
@@ -885,8 +929,10 @@ export type DataJobCreateWithoutOrganizationInput = {
   status?: $Enums.DataJobStatus
   inputFileName?: string | null
   inputText?: string | null
+  inputObjectKey?: string | null
   outputFileName?: string | null
   outputText?: string | null
+  outputObjectKey?: string | null
   totalRows?: number
   processedRows?: number
   successfulRows?: number
@@ -911,8 +957,10 @@ export type DataJobUncheckedCreateWithoutOrganizationInput = {
   status?: $Enums.DataJobStatus
   inputFileName?: string | null
   inputText?: string | null
+  inputObjectKey?: string | null
   outputFileName?: string | null
   outputText?: string | null
+  outputObjectKey?: string | null
   totalRows?: number
   processedRows?: number
   successfulRows?: number
@@ -966,8 +1014,10 @@ export type DataJobScalarWhereInput = {
   status?: Prisma.EnumDataJobStatusFilter<"DataJob"> | $Enums.DataJobStatus
   inputFileName?: Prisma.StringNullableFilter<"DataJob"> | string | null
   inputText?: Prisma.StringNullableFilter<"DataJob"> | string | null
+  inputObjectKey?: Prisma.StringNullableFilter<"DataJob"> | string | null
   outputFileName?: Prisma.StringNullableFilter<"DataJob"> | string | null
   outputText?: Prisma.StringNullableFilter<"DataJob"> | string | null
+  outputObjectKey?: Prisma.StringNullableFilter<"DataJob"> | string | null
   totalRows?: Prisma.IntFilter<"DataJob"> | number
   processedRows?: Prisma.IntFilter<"DataJob"> | number
   successfulRows?: Prisma.IntFilter<"DataJob"> | number
@@ -989,8 +1039,10 @@ export type DataJobCreateWithoutCreatedByInput = {
   status?: $Enums.DataJobStatus
   inputFileName?: string | null
   inputText?: string | null
+  inputObjectKey?: string | null
   outputFileName?: string | null
   outputText?: string | null
+  outputObjectKey?: string | null
   totalRows?: number
   processedRows?: number
   successfulRows?: number
@@ -1015,8 +1067,10 @@ export type DataJobUncheckedCreateWithoutCreatedByInput = {
   status?: $Enums.DataJobStatus
   inputFileName?: string | null
   inputText?: string | null
+  inputObjectKey?: string | null
   outputFileName?: string | null
   outputText?: string | null
+  outputObjectKey?: string | null
   totalRows?: number
   processedRows?: number
   successfulRows?: number
@@ -1065,8 +1119,10 @@ export type DataJobCreateWithoutErrorsInput = {
   status?: $Enums.DataJobStatus
   inputFileName?: string | null
   inputText?: string | null
+  inputObjectKey?: string | null
   outputFileName?: string | null
   outputText?: string | null
+  outputObjectKey?: string | null
   totalRows?: number
   processedRows?: number
   successfulRows?: number
@@ -1092,8 +1148,10 @@ export type DataJobUncheckedCreateWithoutErrorsInput = {
   status?: $Enums.DataJobStatus
   inputFileName?: string | null
   inputText?: string | null
+  inputObjectKey?: string | null
   outputFileName?: string | null
   outputText?: string | null
+  outputObjectKey?: string | null
   totalRows?: number
   processedRows?: number
   successfulRows?: number
@@ -1131,8 +1189,10 @@ export type DataJobUpdateWithoutErrorsInput = {
   status?: Prisma.EnumDataJobStatusFieldUpdateOperationsInput | $Enums.DataJobStatus
   inputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalRows?: Prisma.IntFieldUpdateOperationsInput | number
   processedRows?: Prisma.IntFieldUpdateOperationsInput | number
   successfulRows?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1158,8 +1218,10 @@ export type DataJobUncheckedUpdateWithoutErrorsInput = {
   status?: Prisma.EnumDataJobStatusFieldUpdateOperationsInput | $Enums.DataJobStatus
   inputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalRows?: Prisma.IntFieldUpdateOperationsInput | number
   processedRows?: Prisma.IntFieldUpdateOperationsInput | number
   successfulRows?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1182,8 +1244,10 @@ export type DataJobCreateManyOrganizationInput = {
   status?: $Enums.DataJobStatus
   inputFileName?: string | null
   inputText?: string | null
+  inputObjectKey?: string | null
   outputFileName?: string | null
   outputText?: string | null
+  outputObjectKey?: string | null
   totalRows?: number
   processedRows?: number
   successfulRows?: number
@@ -1205,8 +1269,10 @@ export type DataJobUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumDataJobStatusFieldUpdateOperationsInput | $Enums.DataJobStatus
   inputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalRows?: Prisma.IntFieldUpdateOperationsInput | number
   processedRows?: Prisma.IntFieldUpdateOperationsInput | number
   successfulRows?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1231,8 +1297,10 @@ export type DataJobUncheckedUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumDataJobStatusFieldUpdateOperationsInput | $Enums.DataJobStatus
   inputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalRows?: Prisma.IntFieldUpdateOperationsInput | number
   processedRows?: Prisma.IntFieldUpdateOperationsInput | number
   successfulRows?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1256,8 +1324,10 @@ export type DataJobUncheckedUpdateManyWithoutOrganizationInput = {
   status?: Prisma.EnumDataJobStatusFieldUpdateOperationsInput | $Enums.DataJobStatus
   inputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalRows?: Prisma.IntFieldUpdateOperationsInput | number
   processedRows?: Prisma.IntFieldUpdateOperationsInput | number
   successfulRows?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1280,8 +1350,10 @@ export type DataJobCreateManyCreatedByInput = {
   status?: $Enums.DataJobStatus
   inputFileName?: string | null
   inputText?: string | null
+  inputObjectKey?: string | null
   outputFileName?: string | null
   outputText?: string | null
+  outputObjectKey?: string | null
   totalRows?: number
   processedRows?: number
   successfulRows?: number
@@ -1303,8 +1375,10 @@ export type DataJobUpdateWithoutCreatedByInput = {
   status?: Prisma.EnumDataJobStatusFieldUpdateOperationsInput | $Enums.DataJobStatus
   inputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalRows?: Prisma.IntFieldUpdateOperationsInput | number
   processedRows?: Prisma.IntFieldUpdateOperationsInput | number
   successfulRows?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1329,8 +1403,10 @@ export type DataJobUncheckedUpdateWithoutCreatedByInput = {
   status?: Prisma.EnumDataJobStatusFieldUpdateOperationsInput | $Enums.DataJobStatus
   inputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalRows?: Prisma.IntFieldUpdateOperationsInput | number
   processedRows?: Prisma.IntFieldUpdateOperationsInput | number
   successfulRows?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1354,8 +1430,10 @@ export type DataJobUncheckedUpdateManyWithoutCreatedByInput = {
   status?: Prisma.EnumDataJobStatusFieldUpdateOperationsInput | $Enums.DataJobStatus
   inputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outputText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outputObjectKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalRows?: Prisma.IntFieldUpdateOperationsInput | number
   processedRows?: Prisma.IntFieldUpdateOperationsInput | number
   successfulRows?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1410,8 +1488,10 @@ export type DataJobSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   status?: boolean
   inputFileName?: boolean
   inputText?: boolean
+  inputObjectKey?: boolean
   outputFileName?: boolean
   outputText?: boolean
+  outputObjectKey?: boolean
   totalRows?: boolean
   processedRows?: boolean
   successfulRows?: boolean
@@ -1439,8 +1519,10 @@ export type DataJobSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   status?: boolean
   inputFileName?: boolean
   inputText?: boolean
+  inputObjectKey?: boolean
   outputFileName?: boolean
   outputText?: boolean
+  outputObjectKey?: boolean
   totalRows?: boolean
   processedRows?: boolean
   successfulRows?: boolean
@@ -1466,8 +1548,10 @@ export type DataJobSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   status?: boolean
   inputFileName?: boolean
   inputText?: boolean
+  inputObjectKey?: boolean
   outputFileName?: boolean
   outputText?: boolean
+  outputObjectKey?: boolean
   totalRows?: boolean
   processedRows?: boolean
   successfulRows?: boolean
@@ -1493,8 +1577,10 @@ export type DataJobSelectScalar = {
   status?: boolean
   inputFileName?: boolean
   inputText?: boolean
+  inputObjectKey?: boolean
   outputFileName?: boolean
   outputText?: boolean
+  outputObjectKey?: boolean
   totalRows?: boolean
   processedRows?: boolean
   successfulRows?: boolean
@@ -1510,7 +1596,7 @@ export type DataJobSelectScalar = {
   updatedAt?: boolean
 }
 
-export type DataJobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "createdById" | "type" | "status" | "inputFileName" | "inputText" | "outputFileName" | "outputText" | "totalRows" | "processedRows" | "successfulRows" | "failedRows" | "attempts" | "availableAt" | "lockedAt" | "lockedBy" | "startedAt" | "completedAt" | "lastError" | "createdAt" | "updatedAt", ExtArgs["result"]["dataJob"]>
+export type DataJobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "createdById" | "type" | "status" | "inputFileName" | "inputText" | "inputObjectKey" | "outputFileName" | "outputText" | "outputObjectKey" | "totalRows" | "processedRows" | "successfulRows" | "failedRows" | "attempts" | "availableAt" | "lockedAt" | "lockedBy" | "startedAt" | "completedAt" | "lastError" | "createdAt" | "updatedAt", ExtArgs["result"]["dataJob"]>
 export type DataJobInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1541,8 +1627,10 @@ export type $DataJobPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     status: $Enums.DataJobStatus
     inputFileName: string | null
     inputText: string | null
+    inputObjectKey: string | null
     outputFileName: string | null
     outputText: string | null
+    outputObjectKey: string | null
     totalRows: number
     processedRows: number
     successfulRows: number
@@ -1989,8 +2077,10 @@ export interface DataJobFieldRefs {
   readonly status: Prisma.FieldRef<"DataJob", 'DataJobStatus'>
   readonly inputFileName: Prisma.FieldRef<"DataJob", 'String'>
   readonly inputText: Prisma.FieldRef<"DataJob", 'String'>
+  readonly inputObjectKey: Prisma.FieldRef<"DataJob", 'String'>
   readonly outputFileName: Prisma.FieldRef<"DataJob", 'String'>
   readonly outputText: Prisma.FieldRef<"DataJob", 'String'>
+  readonly outputObjectKey: Prisma.FieldRef<"DataJob", 'String'>
   readonly totalRows: Prisma.FieldRef<"DataJob", 'Int'>
   readonly processedRows: Prisma.FieldRef<"DataJob", 'Int'>
   readonly successfulRows: Prisma.FieldRef<"DataJob", 'Int'>

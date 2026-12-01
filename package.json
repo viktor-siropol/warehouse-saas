@@ -29,5 +29,10 @@
   "packageManager": "npm@11.19.0",
   "devDependencies": {
     "@playwright/test": "^1.63.0"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
   }
 }

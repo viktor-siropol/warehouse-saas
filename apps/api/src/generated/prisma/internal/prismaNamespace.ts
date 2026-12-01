@@ -2566,7 +2566,8 @@ export const NotificationScalarFieldEnum = {
   title: 'title',
   message: 'message',
   readAt: 'readAt',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  emailQueuedAt: 'emailQueuedAt'
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
@@ -2580,8 +2581,10 @@ export const DataJobScalarFieldEnum = {
   status: 'status',
   inputFileName: 'inputFileName',
   inputText: 'inputText',
+  inputObjectKey: 'inputObjectKey',
   outputFileName: 'outputFileName',
   outputText: 'outputText',
+  outputObjectKey: 'outputObjectKey',
   totalRows: 'totalRows',
   processedRows: 'processedRows',
   successfulRows: 'successfulRows',

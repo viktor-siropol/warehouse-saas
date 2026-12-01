@@ -34,6 +34,7 @@ export type NotificationMinAggregateOutputType = {
   message: string | null
   readAt: Date | null
   createdAt: Date | null
+  emailQueuedAt: Date | null
 }
 
 export type NotificationMaxAggregateOutputType = {
@@ -46,6 +47,7 @@ export type NotificationMaxAggregateOutputType = {
   message: string | null
   readAt: Date | null
   createdAt: Date | null
+  emailQueuedAt: Date | null
 }
 
 export type NotificationCountAggregateOutputType = {
@@ -58,6 +60,7 @@ export type NotificationCountAggregateOutputType = {
   message: number
   readAt: number
   createdAt: number
+  emailQueuedAt: number
   _all: number
 }
 
@@ -72,6 +75,7 @@ export type NotificationMinAggregateInputType = {
   message?: true
   readAt?: true
   createdAt?: true
+  emailQueuedAt?: true
 }
 
 export type NotificationMaxAggregateInputType = {
@@ -84,6 +88,7 @@ export type NotificationMaxAggregateInputType = {
   message?: true
   readAt?: true
   createdAt?: true
+  emailQueuedAt?: true
 }
 
 export type NotificationCountAggregateInputType = {
@@ -96,6 +101,7 @@ export type NotificationCountAggregateInputType = {
   message?: true
   readAt?: true
   createdAt?: true
+  emailQueuedAt?: true
   _all?: true
 }
 
@@ -181,6 +187,7 @@ export type NotificationGroupByOutputType = {
   message: string
   readAt: Date | null
   createdAt: Date
+  emailQueuedAt: Date | null
   _count: NotificationCountAggregateOutputType | null
   _min: NotificationMinAggregateOutputType | null
   _max: NotificationMaxAggregateOutputType | null
@@ -214,6 +221,7 @@ export type NotificationWhereInput = {
   message?: Prisma.StringFilter<"Notification"> | string
   readAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
+  emailQueuedAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   recipientUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   outboxEvent?: Prisma.XOR<Prisma.OutboxEventScalarRelationFilter, Prisma.OutboxEventWhereInput>
@@ -229,6 +237,7 @@ export type NotificationOrderByWithRelationInput = {
   message?: Prisma.SortOrder
   readAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  emailQueuedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   recipientUser?: Prisma.UserOrderByWithRelationInput
   outboxEvent?: Prisma.OutboxEventOrderByWithRelationInput
@@ -248,6 +257,7 @@ export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   message?: Prisma.StringFilter<"Notification"> | string
   readAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
+  emailQueuedAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   recipientUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   outboxEvent?: Prisma.XOR<Prisma.OutboxEventScalarRelationFilter, Prisma.OutboxEventWhereInput>
@@ -263,6 +273,7 @@ export type NotificationOrderByWithAggregationInput = {
   message?: Prisma.SortOrder
   readAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  emailQueuedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.NotificationCountOrderByAggregateInput
   _max?: Prisma.NotificationMaxOrderByAggregateInput
   _min?: Prisma.NotificationMinOrderByAggregateInput
@@ -281,6 +292,7 @@ export type NotificationScalarWhereWithAggregatesInput = {
   message?: Prisma.StringWithAggregatesFilter<"Notification"> | string
   readAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Notification"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Notification"> | Date | string
+  emailQueuedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Notification"> | Date | string | null
 }
 
 export type NotificationCreateInput = {
@@ -290,6 +302,7 @@ export type NotificationCreateInput = {
   message: string
   readAt?: Date | string | null
   createdAt?: Date | string
+  emailQueuedAt?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutNotificationsInput
   recipientUser: Prisma.UserCreateNestedOneWithoutNotificationsInput
   outboxEvent: Prisma.OutboxEventCreateNestedOneWithoutNotificationsInput
@@ -305,6 +318,7 @@ export type NotificationUncheckedCreateInput = {
   message: string
   readAt?: Date | string | null
   createdAt?: Date | string
+  emailQueuedAt?: Date | string | null
 }
 
 export type NotificationUpdateInput = {
@@ -314,6 +328,7 @@ export type NotificationUpdateInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutNotificationsNestedInput
   recipientUser?: Prisma.UserUpdateOneRequiredWithoutNotificationsNestedInput
   outboxEvent?: Prisma.OutboxEventUpdateOneRequiredWithoutNotificationsNestedInput
@@ -329,6 +344,7 @@ export type NotificationUncheckedUpdateInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NotificationCreateManyInput = {
@@ -341,6 +357,7 @@ export type NotificationCreateManyInput = {
   message: string
   readAt?: Date | string | null
   createdAt?: Date | string
+  emailQueuedAt?: Date | string | null
 }
 
 export type NotificationUpdateManyMutationInput = {
@@ -350,6 +367,7 @@ export type NotificationUpdateManyMutationInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NotificationUncheckedUpdateManyInput = {
@@ -362,6 +380,7 @@ export type NotificationUncheckedUpdateManyInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NotificationListRelationFilter = {
@@ -389,6 +408,7 @@ export type NotificationCountOrderByAggregateInput = {
   message?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  emailQueuedAt?: Prisma.SortOrder
 }
 
 export type NotificationMaxOrderByAggregateInput = {
@@ -401,6 +421,7 @@ export type NotificationMaxOrderByAggregateInput = {
   message?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  emailQueuedAt?: Prisma.SortOrder
 }
 
 export type NotificationMinOrderByAggregateInput = {
@@ -413,6 +434,7 @@ export type NotificationMinOrderByAggregateInput = {
   message?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  emailQueuedAt?: Prisma.SortOrder
 }
 
 export type NotificationCreateNestedManyWithoutOrganizationInput = {
@@ -552,6 +574,7 @@ export type NotificationCreateWithoutOrganizationInput = {
   message: string
   readAt?: Date | string | null
   createdAt?: Date | string
+  emailQueuedAt?: Date | string | null
   recipientUser: Prisma.UserCreateNestedOneWithoutNotificationsInput
   outboxEvent: Prisma.OutboxEventCreateNestedOneWithoutNotificationsInput
 }
@@ -565,6 +588,7 @@ export type NotificationUncheckedCreateWithoutOrganizationInput = {
   message: string
   readAt?: Date | string | null
   createdAt?: Date | string
+  emailQueuedAt?: Date | string | null
 }
 
 export type NotificationCreateOrConnectWithoutOrganizationInput = {
@@ -606,6 +630,7 @@ export type NotificationScalarWhereInput = {
   message?: Prisma.StringFilter<"Notification"> | string
   readAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
+  emailQueuedAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
 }
 
 export type NotificationCreateWithoutRecipientUserInput = {
@@ -615,6 +640,7 @@ export type NotificationCreateWithoutRecipientUserInput = {
   message: string
   readAt?: Date | string | null
   createdAt?: Date | string
+  emailQueuedAt?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutNotificationsInput
   outboxEvent: Prisma.OutboxEventCreateNestedOneWithoutNotificationsInput
 }
@@ -628,6 +654,7 @@ export type NotificationUncheckedCreateWithoutRecipientUserInput = {
   message: string
   readAt?: Date | string | null
   createdAt?: Date | string
+  emailQueuedAt?: Date | string | null
 }
 
 export type NotificationCreateOrConnectWithoutRecipientUserInput = {
@@ -663,6 +690,7 @@ export type NotificationCreateWithoutOutboxEventInput = {
   message: string
   readAt?: Date | string | null
   createdAt?: Date | string
+  emailQueuedAt?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutNotificationsInput
   recipientUser: Prisma.UserCreateNestedOneWithoutNotificationsInput
 }
@@ -676,6 +704,7 @@ export type NotificationUncheckedCreateWithoutOutboxEventInput = {
   message: string
   readAt?: Date | string | null
   createdAt?: Date | string
+  emailQueuedAt?: Date | string | null
 }
 
 export type NotificationCreateOrConnectWithoutOutboxEventInput = {
@@ -713,6 +742,7 @@ export type NotificationCreateManyOrganizationInput = {
   message: string
   readAt?: Date | string | null
   createdAt?: Date | string
+  emailQueuedAt?: Date | string | null
 }
 
 export type NotificationUpdateWithoutOrganizationInput = {
@@ -722,6 +752,7 @@ export type NotificationUpdateWithoutOrganizationInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recipientUser?: Prisma.UserUpdateOneRequiredWithoutNotificationsNestedInput
   outboxEvent?: Prisma.OutboxEventUpdateOneRequiredWithoutNotificationsNestedInput
 }
@@ -735,6 +766,7 @@ export type NotificationUncheckedUpdateWithoutOrganizationInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NotificationUncheckedUpdateManyWithoutOrganizationInput = {
@@ -746,6 +778,7 @@ export type NotificationUncheckedUpdateManyWithoutOrganizationInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NotificationCreateManyRecipientUserInput = {
@@ -757,6 +790,7 @@ export type NotificationCreateManyRecipientUserInput = {
   message: string
   readAt?: Date | string | null
   createdAt?: Date | string
+  emailQueuedAt?: Date | string | null
 }
 
 export type NotificationUpdateWithoutRecipientUserInput = {
@@ -766,6 +800,7 @@ export type NotificationUpdateWithoutRecipientUserInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutNotificationsNestedInput
   outboxEvent?: Prisma.OutboxEventUpdateOneRequiredWithoutNotificationsNestedInput
 }
@@ -779,6 +814,7 @@ export type NotificationUncheckedUpdateWithoutRecipientUserInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NotificationUncheckedUpdateManyWithoutRecipientUserInput = {
@@ -790,6 +826,7 @@ export type NotificationUncheckedUpdateManyWithoutRecipientUserInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NotificationCreateManyOutboxEventInput = {
@@ -801,6 +838,7 @@ export type NotificationCreateManyOutboxEventInput = {
   message: string
   readAt?: Date | string | null
   createdAt?: Date | string
+  emailQueuedAt?: Date | string | null
 }
 
 export type NotificationUpdateWithoutOutboxEventInput = {
@@ -810,6 +848,7 @@ export type NotificationUpdateWithoutOutboxEventInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutNotificationsNestedInput
   recipientUser?: Prisma.UserUpdateOneRequiredWithoutNotificationsNestedInput
 }
@@ -823,6 +862,7 @@ export type NotificationUncheckedUpdateWithoutOutboxEventInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NotificationUncheckedUpdateManyWithoutOutboxEventInput = {
@@ -834,6 +874,7 @@ export type NotificationUncheckedUpdateManyWithoutOutboxEventInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  emailQueuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -848,6 +889,7 @@ export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   message?: boolean
   readAt?: boolean
   createdAt?: boolean
+  emailQueuedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   recipientUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   outboxEvent?: boolean | Prisma.OutboxEventDefaultArgs<ExtArgs>
@@ -863,6 +905,7 @@ export type NotificationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   message?: boolean
   readAt?: boolean
   createdAt?: boolean
+  emailQueuedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   recipientUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   outboxEvent?: boolean | Prisma.OutboxEventDefaultArgs<ExtArgs>
@@ -878,6 +921,7 @@ export type NotificationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   message?: boolean
   readAt?: boolean
   createdAt?: boolean
+  emailQueuedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   recipientUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   outboxEvent?: boolean | Prisma.OutboxEventDefaultArgs<ExtArgs>
@@ -893,9 +937,10 @@ export type NotificationSelectScalar = {
   message?: boolean
   readAt?: boolean
   createdAt?: boolean
+  emailQueuedAt?: boolean
 }
 
-export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "recipientUserId" | "outboxEventId" | "kind" | "title" | "message" | "readAt" | "createdAt", ExtArgs["result"]["notification"]>
+export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "recipientUserId" | "outboxEventId" | "kind" | "title" | "message" | "readAt" | "createdAt" | "emailQueuedAt", ExtArgs["result"]["notification"]>
 export type NotificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   recipientUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -929,6 +974,7 @@ export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     message: string
     readAt: Date | null
     createdAt: Date
+    emailQueuedAt: Date | null
   }, ExtArgs["result"]["notification"]>
   composites: {}
 }
@@ -1364,6 +1410,7 @@ export interface NotificationFieldRefs {
   readonly message: Prisma.FieldRef<"Notification", 'String'>
   readonly readAt: Prisma.FieldRef<"Notification", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Notification", 'DateTime'>
+  readonly emailQueuedAt: Prisma.FieldRef<"Notification", 'DateTime'>
 }
     
 

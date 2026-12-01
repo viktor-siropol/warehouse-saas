@@ -506,6 +506,7 @@ model Notification {
   message         String           @db.VarChar(1000)
   readAt          DateTime?
   createdAt       DateTime         @default(now())
+  emailQueuedAt   DateTime?
 
   organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   recipientUser User         @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
@@ -523,11 +524,13 @@ model DataJob {
   type           DataJobType
   status         DataJobStatus @default(PENDING)
 
-  inputFileName String? @db.VarChar(255)
-  inputText     String? @db.Text
+  inputFileName  String? @db.VarChar(255)
+  inputText      String? @db.Text
+  inputObjectKey String? @db.VarChar(1024)
 
-  outputFileName String? @db.VarChar(255)
-  outputText     String? @db.Text
+  outputFileName  String? @db.VarChar(255)
+  outputText      String? @db.Text
+  outputObjectKey String? @db.VarChar(1024)
 
   totalRows      Int @default(0)
   processedRows  Int @default(0)

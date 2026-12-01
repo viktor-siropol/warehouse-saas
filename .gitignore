@@ -40,3 +40,12 @@ Thumbs.db
 # Generated
 apps/api/generated/
 *.tsbuildinfo
+# Local diagnostic artifacts
+warehouse-logs/
+warehouse-step*-current-state.txt
+warehouse-step*-installer.*
+warehouse-step*-points-*.mjs
+warehouse-step*-infra-*.mjs
+
+# Local step verification scripts
+/scripts/verify-step-*.mjs

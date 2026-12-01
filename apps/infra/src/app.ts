@@ -24,6 +24,15 @@ if (!account) {
 
 const region = process.env.CDK_DEFAULT_REGION ?? "eu-central-1";
 
+const asyncProcessingEnabled = readBooleanContext("asyncProcessingEnabled", true);
+const previousApiImageUri = app.node.tryGetContext("previousApiImageUri");
+if (previousApiImageUri !== undefined && typeof previousApiImageUri !== "string") {
+  throw new Error("previousApiImageUri must be a string");
+}
+if (previousApiImageUri && asyncProcessingEnabled) {
+  throw new Error("Disable async processing while pinning the previous API image");
+}
+
 new WarehouseProductionStack(app, "WarehouseProductionStack", {
   env: {
     account,
@@ -34,6 +43,9 @@ new WarehouseProductionStack(app, "WarehouseProductionStack", {
     "publicRegistrationEnabled",
     false,
   ),
+
+  asyncProcessingEnabled,
+  previousApiImageUri,
 
   databaseDeletionProtection: readBooleanContext(
     "databaseDeletionProtection",

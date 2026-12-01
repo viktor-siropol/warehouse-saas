@@ -1,4 +1,3 @@
-
 name: Deploy production
 
 on:
@@ -31,6 +30,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # Step 13: the verified Prisma tree is already migrated on production.
+      # Future schema changes need a reviewed migration-first deployment.
+      - name: Verify approved Prisma baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:apps/api/prisma)" = "e6b373431400b034e549f2f3eeaee2533609bc0c" || {
+            echo "Prisma tree changed: review migration-first deployment before proceeding."
+            exit 1
+          }
 
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -70,6 +80,30 @@ jobs:
       - name: Verify AWS identity
         run: aws sts get-caller-identity
 
+      - name: Verify existing production migration Lambda
+        shell: bash
+        run: |
+          set -euo pipefail
+          aws lambda invoke \
+            --function-name warehouse-production-migrate \
+            --payload '{}' \
+            --cli-binary-format raw-in-base64-out \
+            --cli-read-timeout 360 \
+            --output json \
+            "$RUNNER_TEMP/warehouse-predeploy-migration.json" \
+            > "$RUNNER_TEMP/warehouse-predeploy-metadata.json"
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const assert = require('node:assert/strict');
+          const read = name => JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, name), 'utf8'));
+          const meta = read('warehouse-predeploy-metadata.json');
+          assert.equal(meta.StatusCode, 200);
+          assert.ok(!meta.FunctionError, 'Existing migration Lambda failed');
+          assert.equal(read('warehouse-predeploy-migration.json').status, 'ok');
+          console.log('Existing production migration Lambda verified');
+          NODE
+
       - name: Deploy production stack
         working-directory: apps/infra
         run: |
@@ -77,6 +111,7 @@ jobs:
             WarehouseProductionStack \
             -c publicRegistrationEnabled=false \
             -c databaseDeletionProtection=true \
+            -c asyncProcessingEnabled=true \
             --require-approval never \
             --outputs-file ../../cdk-outputs.json
 
@@ -125,6 +160,7 @@ jobs:
               --function-name '${{ steps.outputs.outputs.migration_function }}' \
               --payload '{}' \
               --cli-binary-format raw-in-base64-out \
+              --cli-read-timeout 360 \
               migration-response.json
           )"
 
@@ -213,8 +249,7 @@ jobs:
               }'
           )"
 
-          cat /tmp/warehouse-register-check.json
-          echo
+          echo "Registration HTTP status: $STATUS"
 
           test "$STATUS" = "403"
 

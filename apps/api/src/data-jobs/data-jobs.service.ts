@@ -6,6 +6,10 @@ import {
 } from '@nestjs/common';
 
 import {
+  randomUUID,
+} from 'node:crypto';
+
+import {
   AUDIT_ACTION,
   AUDIT_ENTITY_TYPE,
   createAuditLogData,
@@ -17,328 +21,703 @@ import {
   Prisma,
 } from '../generated/prisma/client.js';
 
-import { PrismaService } from '../prisma/prisma.service.js';
+import {
+  OUTBOX_AGGREGATE_TYPE,
+  OUTBOX_EVENT_TYPE,
+  createOutboxEventData,
+} from '../outbox/outbox-event.js';
+
+import {
+  PrismaService,
+} from '../prisma/prisma.service.js';
 
 import {
   MAX_ACTIVE_DATA_JOBS_PER_ORGANIZATION,
   MAX_PRODUCT_IMPORT_BYTES,
 } from './data-job.constants.js';
 
-import { CreateProductImportJobDto } from './dto/create-product-import-job.dto.js';
+import {
+  DataJobStorage,
+} from './data-job-storage.js';
 
-import { DataJobQueryDto } from './dto/data-job-query.dto.js';
+import {
+  CreateProductImportJobDto,
+} from './dto/create-product-import-job.dto.js';
 
-import { buildProductImportTemplateCsv } from './product-csv.js';
+import {
+  DataJobQueryDto,
+} from './dto/data-job-query.dto.js';
+
+import {
+  buildProductImportTemplateCsv,
+} from './product-csv.js';
 
 @Injectable()
 export class DataJobsService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly storage =
+    new DataJobStorage();
+
+  constructor(
+    private readonly prisma:
+      PrismaService,
+  ) {}
 
   async createProductImport(
-    organizationId: string,
+    organizationId:
+      string,
 
-    userId: string,
+    userId:
+      string,
 
-    dto: CreateProductImportJobDto,
+    dto:
+      CreateProductImportJobDto,
   ) {
-    const fileName = dto.fileName.trim();
+    const fileName =
+      dto.fileName.trim();
 
-    const byteLength = Buffer.byteLength(dto.csv, 'utf8');
+    const byteLength =
+      Buffer.byteLength(
+        dto.csv,
+        'utf8',
+      );
 
-    if (byteLength === 0) {
-      throw new BadRequestException('CSV file is empty');
+    if (
+      byteLength ===
+      0
+    ) {
+      throw new BadRequestException(
+        'CSV file is empty',
+      );
     }
 
-    if (byteLength > MAX_PRODUCT_IMPORT_BYTES) {
+    if (
+      byteLength >
+      MAX_PRODUCT_IMPORT_BYTES
+    ) {
       throw new BadRequestException(
         `CSV file exceeds the ${MAX_PRODUCT_IMPORT_BYTES} byte limit`,
       );
     }
 
-    await this.assertJobCapacity(organizationId);
+    await this.assertJobCapacity(
+      organizationId,
+    );
 
-    return this.prisma.$transaction(async (tx) => {
-      const job = await tx.dataJob.create({
-        data: {
-          organizationId,
+    const jobId =
+      randomUUID();
 
-          createdById: userId,
+    /*
+     * Production:
+     *
+     * CSV trafia do S3 PRZED transakcją DB.
+     *
+     * Jeżeli transakcja DB później padnie,
+     * może zostać orphan object w S3.
+     *
+     * Bucket ma lifecycle cleanup,
+     * więc taki obiekt sam wygaśnie.
+     *
+     * Dzięki temu nie próbujemy udawać
+     * transakcji rozproszonej RDS + S3.
+     */
+    const storedInput =
+      await this.storage.storeImport({
+        organizationId,
 
-          type: DataJobType.PRODUCT_IMPORT,
+        jobId,
 
-          inputFileName: fileName,
+        fileName,
 
-          inputText: dto.csv,
-        },
-
-        select: {
-          id: true,
-          type: true,
-          status: true,
-          inputFileName: true,
-          createdAt: true,
-        },
+        csv:
+          dto.csv,
       });
 
-      await tx.auditLog.create({
-        data: createAuditLogData({
+    return this.prisma.$transaction(
+      async (
+        tx,
+      ) => {
+        const job =
+          await tx.dataJob.create({
+            data: {
+              id:
+                jobId,
+
+              organizationId,
+
+              createdById:
+                userId,
+
+              type:
+                DataJobType
+                  .PRODUCT_IMPORT,
+
+              inputFileName:
+                fileName,
+
+              inputText:
+                storedInput
+                  .inputText,
+
+              inputObjectKey:
+                storedInput
+                  .inputObjectKey,
+            },
+
+            select: {
+              id:
+                true,
+
+              type:
+                true,
+
+              status:
+                true,
+
+              inputFileName:
+                true,
+
+              createdAt:
+                true,
+            },
+          });
+
+        await tx.auditLog.create({
+          data:
+            createAuditLogData({
+              organizationId,
+
+              actorUserId:
+                userId,
+
+              action:
+                AUDIT_ACTION
+                  .DATA_JOB_CREATED,
+
+              entityType:
+                AUDIT_ENTITY_TYPE
+                  .DATA_JOB,
+
+              entityId:
+                job.id,
+
+              metadata: {
+                type:
+                  DataJobType
+                    .PRODUCT_IMPORT,
+
+                inputFileName:
+                  fileName,
+              },
+            }),
+        });
+
+        await this.createAwsDispatchEvent(
+          tx,
           organizationId,
+          job.id,
+          DataJobType.PRODUCT_IMPORT,
+        );
 
-          actorUserId: userId,
-
-          action: AUDIT_ACTION.DATA_JOB_CREATED,
-
-          entityType: AUDIT_ENTITY_TYPE.DATA_JOB,
-
-          entityId: job.id,
-
-          metadata: {
-            type: DataJobType.PRODUCT_IMPORT,
-
-            inputFileName: fileName,
-          },
-        }),
-      });
-
-      return job;
-    });
+        return job;
+      },
+    );
   }
 
   async createProductExport(
-    organizationId: string,
+    organizationId:
+      string,
 
-    userId: string,
+    userId:
+      string,
   ) {
-    await this.assertJobCapacity(organizationId);
+    await this.assertJobCapacity(
+      organizationId,
+    );
 
-    return this.prisma.$transaction(async (tx) => {
-      const job = await tx.dataJob.create({
-        data: {
+    const jobId =
+      randomUUID();
+
+    return this.prisma.$transaction(
+      async (
+        tx,
+      ) => {
+        const job =
+          await tx.dataJob.create({
+            data: {
+              id:
+                jobId,
+
+              organizationId,
+
+              createdById:
+                userId,
+
+              type:
+                DataJobType
+                  .PRODUCT_EXPORT,
+            },
+
+            select: {
+              id:
+                true,
+
+              type:
+                true,
+
+              status:
+                true,
+
+              createdAt:
+                true,
+            },
+          });
+
+        await tx.auditLog.create({
+          data:
+            createAuditLogData({
+              organizationId,
+
+              actorUserId:
+                userId,
+
+              action:
+                AUDIT_ACTION
+                  .DATA_JOB_CREATED,
+
+              entityType:
+                AUDIT_ENTITY_TYPE
+                  .DATA_JOB,
+
+              entityId:
+                job.id,
+
+              metadata: {
+                type:
+                  DataJobType
+                    .PRODUCT_EXPORT,
+              },
+            }),
+        });
+
+        await this.createAwsDispatchEvent(
+          tx,
           organizationId,
+          job.id,
+          DataJobType.PRODUCT_EXPORT,
+        );
 
-          createdById: userId,
-
-          type: DataJobType.PRODUCT_EXPORT,
-        },
-
-        select: {
-          id: true,
-          type: true,
-          status: true,
-          createdAt: true,
-        },
-      });
-
-      await tx.auditLog.create({
-        data: createAuditLogData({
-          organizationId,
-
-          actorUserId: userId,
-
-          action: AUDIT_ACTION.DATA_JOB_CREATED,
-
-          entityType: AUDIT_ENTITY_TYPE.DATA_JOB,
-
-          entityId: job.id,
-
-          metadata: {
-            type: DataJobType.PRODUCT_EXPORT,
-          },
-        }),
-      });
-
-      return job;
-    });
+        return job;
+      },
+    );
   }
 
   getProductImportTemplate() {
     return {
-      fileName: 'products-import-template.csv',
+      fileName:
+        'products-import-template.csv',
 
-      csv: buildProductImportTemplateCsv(),
+      csv:
+        buildProductImportTemplateCsv(),
     };
   }
 
   async findAll(
-    organizationId: string,
+    organizationId:
+      string,
 
-    query: DataJobQueryDto,
+    query:
+      DataJobQueryDto,
   ) {
-    const where: Prisma.DataJobWhereInput = {
+    const where:
+      Prisma.DataJobWhereInput = {
       organizationId,
 
       ...(query.status
         ? {
-            status: query.status,
+            status:
+              query.status,
           }
         : {}),
 
       ...(query.type
         ? {
-            type: query.type,
+            type:
+              query.type,
           }
         : {}),
     };
 
-    const rows = await this.prisma.dataJob.findMany({
-      where,
+    const rows =
+      await this.prisma.dataJob.findMany({
+        where,
 
-      select: {
-        id: true,
-        type: true,
-        status: true,
-        inputFileName: true,
-        outputFileName: true,
+        select: {
+          id:
+            true,
 
-        totalRows: true,
-        processedRows: true,
-        successfulRows: true,
-        failedRows: true,
+          type:
+            true,
 
-        attempts: true,
-        startedAt: true,
-        completedAt: true,
-        lastError: true,
-        createdAt: true,
-        updatedAt: true,
+          status:
+            true,
 
-        createdBy: {
-          select: {
-            id: true,
-            email: true,
-            firstName: true,
-            lastName: true,
-          },
-        },
+          inputFileName:
+            true,
 
-        _count: {
-          select: {
-            errors: true,
-          },
-        },
-      },
+          outputFileName:
+            true,
 
-      orderBy: [
-        {
-          createdAt: 'desc',
-        },
+          totalRows:
+            true,
 
-        {
-          id: 'desc',
-        },
-      ],
+          processedRows:
+            true,
 
-      take: query.limit + 1,
+          successfulRows:
+            true,
 
-      ...(query.cursor
-        ? {
-            cursor: {
-              id: query.cursor,
+          failedRows:
+            true,
+
+          attempts:
+            true,
+
+          startedAt:
+            true,
+
+          completedAt:
+            true,
+
+          lastError:
+            true,
+
+          createdAt:
+            true,
+
+          updatedAt:
+            true,
+
+          createdBy: {
+            select: {
+              id:
+                true,
+
+              email:
+                true,
+
+              firstName:
+                true,
+
+              lastName:
+                true,
             },
+          },
 
-            skip: 1,
-          }
-        : {}),
-    });
+          _count: {
+            select: {
+              errors:
+                true,
+            },
+          },
+        },
 
-    const hasMore = rows.length > query.limit;
+        orderBy: [
+          {
+            createdAt:
+              'desc',
+          },
 
-    const items = hasMore ? rows.slice(0, query.limit) : rows;
+          {
+            id:
+              'desc',
+          },
+        ],
+
+        take:
+          query.limit +
+          1,
+
+        ...(query.cursor
+          ? {
+              cursor: {
+                id:
+                  query.cursor,
+              },
+
+              skip:
+                1,
+            }
+          : {}),
+      });
+
+    const hasMore =
+      rows.length >
+      query.limit;
+
+    const items =
+      hasMore
+        ? rows.slice(
+            0,
+            query.limit,
+          )
+        : rows;
 
     return {
       items,
 
-      nextCursor: hasMore ? (items[items.length - 1]?.id ?? null) : null,
+      nextCursor:
+        hasMore
+          ? (
+              items[
+                items.length -
+                  1
+              ]?.id ??
+              null
+            )
+          : null,
     };
   }
 
   async findOne(
-    organizationId: string,
+    organizationId:
+      string,
 
-    jobId: string,
+    jobId:
+      string,
   ) {
-    const job = await this.prisma.dataJob.findFirst({
-      where: {
-        id: jobId,
+    const job =
+      await this.prisma.dataJob.findFirst({
+        where: {
+          id:
+            jobId,
 
-        organizationId,
-      },
-
-      select: {
-        id: true,
-        type: true,
-        status: true,
-
-        inputFileName: true,
-
-        outputFileName: true,
-        outputText: true,
-
-        totalRows: true,
-        processedRows: true,
-        successfulRows: true,
-        failedRows: true,
-
-        attempts: true,
-        startedAt: true,
-        completedAt: true,
-        lastError: true,
-        createdAt: true,
-        updatedAt: true,
-
-        createdBy: {
-          select: {
-            id: true,
-            email: true,
-            firstName: true,
-            lastName: true,
-          },
+          organizationId,
         },
 
-        errors: {
-          select: {
-            id: true,
-            rowNumber: true,
-            code: true,
-            message: true,
-            rowData: true,
-            createdAt: true,
+        select: {
+          id:
+            true,
+
+          type:
+            true,
+
+          status:
+            true,
+
+          inputFileName:
+            true,
+
+          outputFileName:
+            true,
+
+          outputText:
+            true,
+
+          outputObjectKey:
+            true,
+
+          totalRows:
+            true,
+
+          processedRows:
+            true,
+
+          successfulRows:
+            true,
+
+          failedRows:
+            true,
+
+          attempts:
+            true,
+
+          startedAt:
+            true,
+
+          completedAt:
+            true,
+
+          lastError:
+            true,
+
+          createdAt:
+            true,
+
+          updatedAt:
+            true,
+
+          createdBy: {
+            select: {
+              id:
+                true,
+
+              email:
+                true,
+
+              firstName:
+                true,
+
+              lastName:
+                true,
+            },
           },
 
-          orderBy: [
-            {
-              rowNumber: 'asc',
+          errors: {
+            select: {
+              id:
+                true,
+
+              rowNumber:
+                true,
+
+              code:
+                true,
+
+              message:
+                true,
+
+              rowData:
+                true,
+
+              createdAt:
+                true,
             },
 
-            {
-              createdAt: 'asc',
-            },
-          ],
+            orderBy: [
+              {
+                rowNumber:
+                  'asc',
+              },
 
-          take: 500,
+              {
+                createdAt:
+                  'asc',
+              },
+            ],
+
+            take:
+              500,
+          },
         },
-      },
-    });
+      });
 
-    if (!job) {
-      throw new NotFoundException('Data job not found');
+    if (
+      !job
+    ) {
+      throw new NotFoundException(
+        'Data job not found',
+      );
     }
 
-    return job;
+    const resolvedOutputText =
+      await this.storage.readOutput({
+        outputText:
+          job.outputText,
+
+        outputObjectKey:
+          job.outputObjectKey,
+      });
+
+    const {
+      outputObjectKey:
+        _outputObjectKey,
+
+      ...publicJob
+    } =
+      job;
+
+    return {
+      ...publicJob,
+
+      outputText:
+        resolvedOutputText,
+    };
   }
 
-  private async assertJobCapacity(organizationId: string): Promise<void> {
-    const activeJobs = await this.prisma.dataJob.count({
-      where: {
-        organizationId,
+  private async createAwsDispatchEvent(
+    tx:
+      Prisma.TransactionClient,
 
-        status: {
-          in: [DataJobStatus.PENDING, DataJobStatus.PROCESSING],
-        },
-      },
+    organizationId:
+      string,
+
+    jobId:
+      string,
+
+    type:
+      DataJobType,
+  ): Promise<void> {
+    if (
+      !this.usesAwsAsyncTransport()
+    ) {
+      return;
+    }
+
+    await tx.outboxEvent.create({
+      data:
+        createOutboxEventData({
+          organizationId,
+
+          eventType:
+            OUTBOX_EVENT_TYPE
+              .DATA_JOB_REQUESTED,
+
+          aggregateType:
+            OUTBOX_AGGREGATE_TYPE
+              .DATA_JOB,
+
+          aggregateId:
+            jobId,
+
+          payload: {
+            dataJobId:
+              jobId,
+
+            type,
+          },
+        }),
     });
+  }
 
-    if (activeJobs >= MAX_ACTIVE_DATA_JOBS_PER_ORGANIZATION) {
+  private usesAwsAsyncTransport():
+    boolean {
+    return (
+      (
+        process.env
+          .ASYNC_TRANSPORT ??
+        'local'
+      )
+        .trim()
+        .toLowerCase() ===
+      'aws'
+    );
+  }
+
+  private async assertJobCapacity(
+    organizationId:
+      string,
+  ): Promise<void> {
+    const activeJobs =
+      await this.prisma.dataJob.count({
+        where: {
+          organizationId,
+
+          status: {
+            in: [
+              DataJobStatus
+                .PENDING,
+
+              DataJobStatus
+                .PROCESSING,
+            ],
+          },
+        },
+      });
+
+    if (
+      activeJobs >=
+      MAX_ACTIVE_DATA_JOBS_PER_ORGANIZATION
+    ) {
       throw new ConflictException(
         `Organization already has ${MAX_ACTIVE_DATA_JOBS_PER_ORGANIZATION} active data jobs`,
       );

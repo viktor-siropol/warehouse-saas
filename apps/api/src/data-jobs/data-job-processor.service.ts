@@ -1,4 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 
 import {
   AUDIT_ACTION,
@@ -12,339 +15,621 @@ import {
   Prisma,
 } from '../generated/prisma/client.js';
 
-import { PrismaService } from '../prisma/prisma.service.js';
+import {
+  PrismaService,
+} from '../prisma/prisma.service.js';
 
-import { MAX_PRODUCT_EXPORT_ROWS } from './data-job.constants.js';
+import {
+  MAX_PRODUCT_EXPORT_ROWS,
+} from './data-job.constants.js';
 
-import { PermanentDataJobError } from './data-job.errors.js';
+import {
+  PermanentDataJobError,
+} from './data-job.errors.js';
 
-import { buildProductExportCsv, parseProductImportCsv } from './product-csv.js';
+import {
+  DataJobStorage,
+} from './data-job-storage.js';
+
+import {
+  buildProductExportCsv,
+  parseProductImportCsv,
+} from './product-csv.js';
 
 export type ClaimedDataJob = {
-  id: string;
+  id:
+    string;
 
-  organizationId: string;
+  organizationId:
+    string;
 
-  createdById: string;
+  createdById:
+    string;
 
-  type: DataJobType;
+  type:
+    DataJobType;
 
-  inputFileName: string | null;
+  inputFileName:
+    string | null;
 
-  inputText: string | null;
+  inputText:
+    string | null;
 
-  attempts: number;
+  inputObjectKey:
+    string | null;
+
+  attempts:
+    number;
 };
 
 @Injectable()
 export class DataJobProcessorService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger =
+    new Logger(
+      DataJobProcessorService.name,
+    );
 
-  async process(job: ClaimedDataJob): Promise<void> {
-    switch (job.type) {
-      case DataJobType.PRODUCT_IMPORT:
-        await this.processProductImport(job);
+  private readonly storage =
+    new DataJobStorage();
+
+  constructor(
+    private readonly prisma:
+      PrismaService,
+  ) {}
+
+  async process(
+    job:
+      ClaimedDataJob,
+  ): Promise<void> {
+    switch (
+      job.type
+    ) {
+      case DataJobType
+        .PRODUCT_IMPORT:
+        await this.processProductImport(
+          job,
+        );
 
         return;
 
-      case DataJobType.PRODUCT_EXPORT:
-        await this.processProductExport(job);
+      case DataJobType
+        .PRODUCT_EXPORT:
+        await this.processProductExport(
+          job,
+        );
 
         return;
 
       default:
         throw new PermanentDataJobError(
-          `Unsupported data job type: ${String(job.type)}`,
+          `Unsupported data job type: ${String(
+            job.type,
+          )}`,
         );
     }
   }
 
-  private async processProductImport(job: ClaimedDataJob): Promise<void> {
-    if (!job.inputText) {
-      throw new PermanentDataJobError('Product import job has no input CSV');
+  private async processProductImport(
+    job:
+      ClaimedDataJob,
+  ): Promise<void> {
+    let csvText:
+      string;
+
+    try {
+      csvText =
+        await this.storage.readImport({
+          inputText:
+            job.inputText,
+
+          inputObjectKey:
+            job.inputObjectKey,
+        });
+    } catch (
+      error
+    ) {
+      throw new PermanentDataJobError(
+        error instanceof
+          Error
+          ? error.message
+          : 'Product import job has no input CSV',
+      );
     }
 
-    const parsed = parseProductImportCsv(job.inputText);
+    const parsed =
+      parseProductImportCsv(
+        csvText,
+      );
 
     const terminalStatus =
-      parsed.validRows.length === 0
-        ? DataJobStatus.FAILED
-        : parsed.errors.length > 0
-          ? DataJobStatus.PARTIALLY_SUCCEEDED
-          : DataJobStatus.SUCCEEDED;
+      parsed.validRows.length ===
+      0
+        ? DataJobStatus
+            .FAILED
+        : parsed.errors.length >
+            0
+          ? DataJobStatus
+              .PARTIALLY_SUCCEEDED
+          : DataJobStatus
+              .SUCCEEDED;
 
     await this.prisma.$transaction(
-      async (tx) => {
+      async (
+        tx,
+      ) => {
         await tx.dataJobError.deleteMany({
           where: {
-            dataJobId: job.id,
+            dataJobId:
+              job.id,
           },
         });
 
-        if (parsed.errors.length > 0) {
+        if (
+          parsed.errors.length >
+          0
+        ) {
           await tx.dataJobError.createMany({
-            data: parsed.errors.map((error) => ({
-              dataJobId: job.id,
+            data:
+              parsed.errors.map(
+                (
+                  error,
+                ) => ({
+                  dataJobId:
+                    job.id,
 
-              rowNumber: error.rowNumber,
+                  rowNumber:
+                    error.rowNumber,
 
-              code: error.code,
+                  code:
+                    error.code,
 
-              message: error.message,
+                  message:
+                    error.message,
 
-              rowData: error.rowData,
-            })),
+                  rowData:
+                    error.rowData,
+                }),
+              ),
           });
         }
 
         const uniqueCategories = [
-          ...new Set(parsed.validRows.map((row) => row.category)),
+          ...new Set(
+            parsed.validRows.map(
+              (
+                row,
+              ) =>
+                row.category,
+            ),
+          ),
         ];
 
-        const categoryIds = new Map<string, string>();
+        const categoryIds =
+          new Map<
+            string,
+            string
+          >();
 
-        for (const categoryName of uniqueCategories) {
-          const category = await tx.category.upsert({
-            where: {
-              organizationId_name: {
-                organizationId: job.organizationId,
+        for (
+          const categoryName of
+          uniqueCategories
+        ) {
+          const category =
+            await tx.category.upsert({
+              where: {
+                organizationId_name: {
+                  organizationId:
+                    job.organizationId,
 
-                name: categoryName,
+                  name:
+                    categoryName,
+                },
               },
-            },
 
-            update: {},
+              update: {},
 
-            create: {
-              organizationId: job.organizationId,
+              create: {
+                organizationId:
+                  job.organizationId,
 
-              name: categoryName,
-            },
+                name:
+                  categoryName,
+              },
 
-            select: {
-              id: true,
-              name: true,
-            },
-          });
+              select: {
+                id:
+                  true,
 
-          categoryIds.set(category.name, category.id);
+                name:
+                  true,
+              },
+            });
+
+          categoryIds.set(
+            category.name,
+            category.id,
+          );
         }
 
-        for (const row of parsed.validRows) {
-          const categoryId = categoryIds.get(row.category);
+        for (
+          const row of
+          parsed.validRows
+        ) {
+          const categoryId =
+            categoryIds.get(
+              row.category,
+            );
 
-          if (!categoryId) {
-            throw new Error(`Category resolution failed for "${row.category}"`);
+          if (
+            !categoryId
+          ) {
+            throw new Error(
+              `Category resolution failed for "${row.category}"`,
+            );
           }
 
           await tx.product.upsert({
             where: {
               organizationId_sku: {
-                organizationId: job.organizationId,
+                organizationId:
+                  job.organizationId,
 
-                sku: row.sku,
+                sku:
+                  row.sku,
               },
             },
 
             update: {
-              name: row.name,
+              name:
+                row.name,
 
-              description: row.description,
+              description:
+                row.description,
 
               categoryId,
 
-              isActive: row.isActive,
+              isActive:
+                row.isActive,
             },
 
             create: {
-              organizationId: job.organizationId,
+              organizationId:
+                job.organizationId,
 
-              sku: row.sku,
+              sku:
+                row.sku,
 
-              name: row.name,
+              name:
+                row.name,
 
-              description: row.description,
+              description:
+                row.description,
 
               categoryId,
 
-              isActive: row.isActive,
+              isActive:
+                row.isActive,
             },
           });
         }
 
         await tx.dataJob.update({
           where: {
-            id: job.id,
+            id:
+              job.id,
           },
 
           data: {
-            status: terminalStatus,
+            status:
+              terminalStatus,
 
-            totalRows: parsed.totalRows,
+            totalRows:
+              parsed.totalRows,
 
-            processedRows: parsed.totalRows,
+            processedRows:
+              parsed.totalRows,
 
-            successfulRows: parsed.validRows.length,
+            successfulRows:
+              parsed.validRows
+                .length,
 
-            failedRows: parsed.errors.length,
+            failedRows:
+              parsed.errors
+                .length,
 
-            completedAt: new Date(),
+            completedAt:
+              new Date(),
 
-            inputText: null,
+            inputText:
+              null,
 
-            lockedAt: null,
+            inputObjectKey:
+              null,
 
-            lockedBy: null,
+            lockedAt:
+              null,
+
+            lockedBy:
+              null,
 
             lastError:
-              parsed.validRows.length === 0
+              parsed.validRows
+                .length ===
+              0
                 ? 'No valid product rows were imported'
                 : null,
           },
         });
 
         await tx.auditLog.create({
-          data: createAuditLogData({
-            organizationId: job.organizationId,
+          data:
+            createAuditLogData({
+              organizationId:
+                job.organizationId,
 
-            actorUserId: job.createdById,
+              actorUserId:
+                job.createdById,
 
-            action: AUDIT_ACTION.PRODUCT_IMPORT_COMPLETED,
+              action:
+                AUDIT_ACTION
+                  .PRODUCT_IMPORT_COMPLETED,
 
-            entityType: AUDIT_ENTITY_TYPE.DATA_JOB,
+              entityType:
+                AUDIT_ENTITY_TYPE
+                  .DATA_JOB,
 
-            entityId: job.id,
+              entityId:
+                job.id,
 
-            metadata: {
-              status: terminalStatus,
+              metadata: {
+                status:
+                  terminalStatus,
 
-              inputFileName: job.inputFileName,
+                inputFileName:
+                  job.inputFileName,
 
-              totalRows: parsed.totalRows,
+                totalRows:
+                  parsed.totalRows,
 
-              successfulRows: parsed.validRows.length,
+                successfulRows:
+                  parsed.validRows
+                    .length,
 
-              failedRows: parsed.errors.length,
-            },
-          }),
+                failedRows:
+                  parsed.errors
+                    .length,
+              },
+            }),
         });
       },
       {
-        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        isolationLevel:
+          Prisma
+            .TransactionIsolationLevel
+            .Serializable,
 
-        maxWait: 5_000,
+        maxWait:
+          5_000,
 
-        timeout: 60_000,
+        timeout:
+          60_000,
       },
     );
+
+    /*
+     * DB już ma finalny rezultat.
+     * Usunięcie input object jest cleanupem,
+     * a nie częścią transakcji biznesowej.
+     */
+    try {
+      await this.storage.deleteObject(
+        job.inputObjectKey,
+      );
+    } catch (
+      error
+    ) {
+      this.logger.warn(
+        `Could not delete DataJob input object for ${job.id}: ${
+          error instanceof
+          Error
+            ? error.message
+            : String(
+                error,
+              )
+        }`,
+      );
+    }
   }
 
-  private async processProductExport(job: ClaimedDataJob): Promise<void> {
-    const products = await this.prisma.product.findMany({
-      where: {
-        organizationId: job.organizationId,
-      },
+  private async processProductExport(
+    job:
+      ClaimedDataJob,
+  ): Promise<void> {
+    const products =
+      await this.prisma.product.findMany({
+        where: {
+          organizationId:
+            job.organizationId,
+        },
 
-      select: {
-        sku: true,
-        name: true,
-        description: true,
-        isActive: true,
+        select: {
+          sku:
+            true,
 
-        category: {
-          select: {
-            name: true,
+          name:
+            true,
+
+          description:
+            true,
+
+          isActive:
+            true,
+
+          category: {
+            select: {
+              name:
+                true,
+            },
           },
         },
-      },
 
-      orderBy: [
-        {
-          sku: 'asc',
-        },
+        orderBy: [
+          {
+            sku:
+              'asc',
+          },
 
-        {
-          id: 'asc',
-        },
-      ],
+          {
+            id:
+              'asc',
+          },
+        ],
 
-      take: MAX_PRODUCT_EXPORT_ROWS + 1,
-    });
+        take:
+          MAX_PRODUCT_EXPORT_ROWS +
+          1,
+      });
 
-    if (products.length > MAX_PRODUCT_EXPORT_ROWS) {
+    if (
+      products.length >
+      MAX_PRODUCT_EXPORT_ROWS
+    ) {
       throw new PermanentDataJobError(
         `Product export exceeds the ${MAX_PRODUCT_EXPORT_ROWS} row limit`,
       );
     }
 
-    const csv = buildProductExportCsv(
-      products.map((product) => ({
-        sku: product.sku,
+    const csv =
+      buildProductExportCsv(
+        products.map(
+          (
+            product,
+          ) => ({
+            sku:
+              product.sku,
 
-        name: product.name,
+            name:
+              product.name,
 
-        category: product.category?.name ?? '',
+            category:
+              product.category
+                ?.name ??
+              '',
 
-        description: product.description,
+            description:
+              product.description,
 
-        isActive: product.isActive,
-      })),
-    );
+            isActive:
+              product.isActive,
+          }),
+        ),
+      );
 
-    const date = new Date().toISOString().slice(0, 10);
+    const date =
+      new Date()
+        .toISOString()
+        .slice(
+          0,
+          10,
+        );
 
-    const outputFileName = `products-${date}.csv`;
+    const outputFileName =
+      `products-${date}.csv`;
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.dataJob.update({
-        where: {
-          id: job.id,
-        },
+    const storedOutput =
+      await this.storage.storeExport({
+        organizationId:
+          job.organizationId,
 
-        data: {
-          status: DataJobStatus.SUCCEEDED,
+        jobId:
+          job.id,
 
+        fileName:
           outputFileName,
 
-          outputText: csv,
-
-          totalRows: products.length,
-
-          processedRows: products.length,
-
-          successfulRows: products.length,
-
-          failedRows: 0,
-
-          completedAt: new Date(),
-
-          lockedAt: null,
-
-          lockedBy: null,
-
-          lastError: null,
-        },
+        csv,
       });
 
-      await tx.auditLog.create({
-        data: createAuditLogData({
-          organizationId: job.organizationId,
+    await this.prisma.$transaction(
+      async (
+        tx,
+      ) => {
+        await tx.dataJob.update({
+          where: {
+            id:
+              job.id,
+          },
 
-          actorUserId: job.createdById,
+          data: {
+            status:
+              DataJobStatus
+                .SUCCEEDED,
 
-          action: AUDIT_ACTION.PRODUCT_EXPORT_COMPLETED,
-
-          entityType: AUDIT_ENTITY_TYPE.DATA_JOB,
-
-          entityId: job.id,
-
-          metadata: {
             outputFileName,
 
-            totalRows: products.length,
+            outputText:
+              storedOutput
+                .outputText,
+
+            outputObjectKey:
+              storedOutput
+                .outputObjectKey,
+
+            totalRows:
+              products.length,
+
+            processedRows:
+              products.length,
+
+            successfulRows:
+              products.length,
+
+            failedRows:
+              0,
+
+            completedAt:
+              new Date(),
+
+            lockedAt:
+              null,
+
+            lockedBy:
+              null,
+
+            lastError:
+              null,
           },
-        }),
-      });
-    });
+        });
+
+        await tx.auditLog.create({
+          data:
+            createAuditLogData({
+              organizationId:
+                job.organizationId,
+
+              actorUserId:
+                job.createdById,
+
+              action:
+                AUDIT_ACTION
+                  .PRODUCT_EXPORT_COMPLETED,
+
+              entityType:
+                AUDIT_ENTITY_TYPE
+                  .DATA_JOB,
+
+              entityId:
+                job.id,
+
+              metadata: {
+                outputFileName,
+
+                totalRows:
+                  products.length,
+              },
+            }),
+        });
+      },
+    );
   }
 }
