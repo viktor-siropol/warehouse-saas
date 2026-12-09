@@ -1,3 +1,11 @@
+// Step 14 business response contracts
+import { ApiBearerAuth, ApiOkResponse, ApiCreatedResponse } from '@nestjs/swagger';
+
+import {
+  SupplierListResponseDto,
+  SupplierRecordResponseDto,
+} from '../common/dto/business-response.dto.js';
+
 import {
   Body,
   Controller,
@@ -23,12 +31,14 @@ import { UpdateSupplierDto } from './dto/update-supplier.dto.js';
 
 import { SuppliersService } from './suppliers.service.js';
 
+@ApiBearerAuth()
 @Controller('organizations/:organizationId/suppliers')
 @UseGuards(OrganizationMembershipGuard, RolesGuard)
 export class SuppliersController {
   constructor(private readonly suppliersService: SuppliersService) {}
 
   @Get()
+  @ApiOkResponse({ type: [SupplierListResponseDto] })
   findAll(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -37,6 +47,7 @@ export class SuppliersController {
   }
 
   @Post()
+  @ApiCreatedResponse({ type: SupplierRecordResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   create(
     @Param('organizationId', ParseUUIDPipe)
@@ -49,6 +60,7 @@ export class SuppliersController {
   }
 
   @Patch(':supplierId')
+  @ApiOkResponse({ type: SupplierRecordResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   update(
     @Param('organizationId', ParseUUIDPipe)

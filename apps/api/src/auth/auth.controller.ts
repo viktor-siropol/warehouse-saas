@@ -14,6 +14,19 @@ import { CurrentUser } from './decorators/current-user.decorator.js';
 
 import { Public } from './decorators/public.decorator.js';
 
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+} from '@nestjs/swagger';
+
+import {
+  AuthResponseDto,
+  AuthTokensDto,
+  AuthUserDto,
+} from './dto/auth-response.dto.js';
+
 import { LoginDto } from './dto/login.dto.js';
 
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
@@ -33,6 +46,7 @@ export class AuthController {
 
   @Public()
   @Post('register')
+  @ApiCreatedResponse({ type: AuthResponseDto })
   @AuthRateLimit({
     name: 'register',
     limit: 3,
@@ -48,6 +62,7 @@ export class AuthController {
 
   @Public()
   @Post('login')
+  @ApiOkResponse({ type: AuthResponseDto })
   @HttpCode(HttpStatus.OK)
   @AuthRateLimit({
     name: 'login',
@@ -64,6 +79,7 @@ export class AuthController {
 
   @Public()
   @Post('refresh')
+  @ApiOkResponse({ type: AuthTokensDto })
   @HttpCode(HttpStatus.OK)
   refresh(
     @Body()
@@ -74,6 +90,7 @@ export class AuthController {
 
   @Public()
   @Post('logout')
+  @ApiNoContentResponse()
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(
     @Body()
@@ -83,6 +100,8 @@ export class AuthController {
   }
 
   @Get('me')
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: AuthUserDto })
   me(
     @CurrentUser()
     user: AuthenticatedUser,

@@ -1,24 +1,13 @@
-export type Category = {
-  id: string;
-  name: string;
-};
+import type { components } from "@/generated/openapi";
 
-export type Product = {
-  id: string;
-  organizationId: string;
-  categoryId: string;
-  sku: string;
-  name: string;
-  description: string | null;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-  category: Category;
-};
+type Schemas = components["schemas"];
 
-export type CreateProductInput = {
-  categoryId: string;
-  sku: string;
-  name: string;
-  description?: string;
-};
+export type Category = Pick<
+  Schemas["CategoryResponseDto"],
+  "id" | "name"
+>;
+
+export type Product = Schemas["ProductResponseDto"];
+
+export type CreateProductInput =
+  Schemas["CreateProductDto"];

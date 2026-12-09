@@ -1,3 +1,15 @@
+// Step 14 business response contracts
+import { ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiNoContentResponse } from '@nestjs/swagger';
+
+import {
+  PurchaseOrderCreatedResponseDto,
+  PurchaseOrderDetailResponseDto,
+  PurchaseOrderItemResponseDto,
+  PurchaseOrderListResponseDto,
+  PurchaseOrderReceivedResponseDto,
+  PurchaseOrderRecordResponseDto,
+} from '../common/dto/business-response.dto.js';
+
 import {
   Body,
   Controller,
@@ -31,12 +43,14 @@ import { ReceivePurchaseOrderDto } from './dto/receive-purchase-order.dto.js';
 
 import { PurchaseOrdersService } from './purchase-orders.service.js';
 
+@ApiBearerAuth()
 @Controller('organizations/:organizationId/purchase-orders')
 @UseGuards(OrganizationMembershipGuard, RolesGuard)
 export class PurchaseOrdersController {
   constructor(private readonly purchaseOrdersService: PurchaseOrdersService) {}
 
   @Get()
+  @ApiOkResponse({ type: [PurchaseOrderListResponseDto] })
   findAll(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -45,6 +59,7 @@ export class PurchaseOrdersController {
   }
 
   @Get(':purchaseOrderId')
+  @ApiOkResponse({ type: PurchaseOrderDetailResponseDto })
   findOne(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -56,6 +71,7 @@ export class PurchaseOrdersController {
   }
 
   @Post()
+  @ApiCreatedResponse({ type: PurchaseOrderCreatedResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   create(
     @Param('organizationId', ParseUUIDPipe)
@@ -71,6 +87,7 @@ export class PurchaseOrdersController {
   }
 
   @Post(':purchaseOrderId/items')
+  @ApiCreatedResponse({ type: PurchaseOrderItemResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   addItem(
     @Param('organizationId', ParseUUIDPipe)
@@ -90,6 +107,7 @@ export class PurchaseOrdersController {
   }
 
   @Delete(':purchaseOrderId/items/:itemId')
+  @ApiNoContentResponse()
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   async removeItem(
@@ -110,6 +128,7 @@ export class PurchaseOrdersController {
   }
 
   @Post(':purchaseOrderId/submit')
+  @ApiCreatedResponse({ type: PurchaseOrderRecordResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   submit(
     @Param('organizationId', ParseUUIDPipe)
@@ -129,6 +148,7 @@ export class PurchaseOrdersController {
   }
 
   @Post(':purchaseOrderId/cancel')
+  @ApiCreatedResponse({ type: PurchaseOrderRecordResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   cancel(
     @Param('organizationId', ParseUUIDPipe)
@@ -148,6 +168,7 @@ export class PurchaseOrdersController {
   }
 
   @Post(':purchaseOrderId/receipts')
+  @ApiCreatedResponse({ type: PurchaseOrderReceivedResponseDto })
   @Roles(
     MembershipRole.OWNER,
     MembershipRole.ADMIN,

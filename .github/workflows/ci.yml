@@ -116,6 +116,9 @@ jobs:
           npm run build --workspace=api \
             2>&1 | tee ci-logs/api-build.log
 
+      - name: Check OpenAPI contract
+        run: npm run openapi:check
+
       - name: Lint Web
         shell: bash
         run: |
@@ -282,6 +285,24 @@ jobs:
 
           npm run test --workspace=api \
             2>&1 | tee ci-logs/api-tests.log
+
+      - name: Build API for E2E
+        run: npm run build --workspace=api
+
+      - name: Run Warehouse API E2E
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run test:e2e --workspace=api -- test/step14.e2e-spec.ts 2>&1 | tee ci-logs/api-e2e.log
+
+      - name: Install Chromium for browser E2E
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Run Warehouse browser E2E
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run test:e2e:browser 2>&1 | tee ci-logs/browser-e2e.log
 
       - name: Upload Database failure logs
         if: failure()

@@ -1,19 +1,8 @@
-export type Customer = {
-  id: string;
-  code: string;
-  name: string;
-  contactName: string | null;
-  email: string | null;
-  phone: string | null;
-  shippingAddress: string | null;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
+import type { components } from "@/generated/openapi";
 
-  _count: {
-    salesOrders: number;
-  };
-};
+type BusinessSchemas = components["schemas"];
+
+export type Customer = BusinessSchemas["CustomerListResponseDto"];
 
 export type CustomerActionState = {
   error: string | null;

@@ -49,3 +49,6 @@ warehouse-step*-infra-*.mjs
 
 # Local step verification scripts
 /scripts/verify-step-*.mjs
+/test-results/
+/playwright-report/
+/playwright/.cache/

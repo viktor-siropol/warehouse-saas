@@ -1,3 +1,14 @@
+// Step 14 business response contracts
+import { ApiBearerAuth, ApiOkResponse, ApiCreatedResponse } from '@nestjs/swagger';
+
+import {
+  LowStockItemResponseDto,
+  ReorderPointResponseDto,
+  StockOperationResponseDto,
+  StockTransferResponseDto,
+  WarehouseInventoryResponseDto,
+} from '../common/dto/business-response.dto.js';
+
 import {
   Body,
   Controller,
@@ -38,6 +49,7 @@ import { InventorySettingsService } from './inventory-settings.service.js';
 
 import { InventoryService } from './inventory.service.js';
 
+@ApiBearerAuth()
 @Controller('organizations/:organizationId')
 @UseGuards(OrganizationMembershipGuard, RolesGuard)
 export class InventoryController {
@@ -48,6 +60,7 @@ export class InventoryController {
   ) {}
 
   @Get('warehouses/:warehouseId/inventory')
+  @ApiOkResponse({ type: WarehouseInventoryResponseDto })
   findWarehouseInventory(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -62,6 +75,7 @@ export class InventoryController {
   }
 
   @Get('inventory/low-stock')
+  @ApiOkResponse({ type: [LowStockItemResponseDto] })
   findLowStock(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -73,6 +87,7 @@ export class InventoryController {
   }
 
   @Patch('warehouses/:warehouseId/inventory/:productId/reorder-point')
+  @ApiOkResponse({ type: ReorderPointResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   setReorderPoint(
     @Param('organizationId', ParseUUIDPipe)
@@ -96,6 +111,7 @@ export class InventoryController {
   }
 
   @Post('warehouses/:warehouseId/inventory/receipts')
+  @ApiCreatedResponse({ type: StockOperationResponseDto })
   @Roles(
     MembershipRole.OWNER,
     MembershipRole.ADMIN,
@@ -124,6 +140,7 @@ export class InventoryController {
   }
 
   @Post('warehouses/:warehouseId/inventory/issues')
+  @ApiCreatedResponse({ type: StockOperationResponseDto })
   @Roles(
     MembershipRole.OWNER,
     MembershipRole.ADMIN,
@@ -152,6 +169,7 @@ export class InventoryController {
   }
 
   @Post('warehouses/:warehouseId/inventory/adjustments')
+  @ApiCreatedResponse({ type: StockOperationResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   adjustStock(
     @Param('organizationId', ParseUUIDPipe)
@@ -175,6 +193,7 @@ export class InventoryController {
   }
 
   @Post('inventory/transfers')
+  @ApiCreatedResponse({ type: StockTransferResponseDto })
   @Roles(
     MembershipRole.OWNER,
     MembershipRole.ADMIN,

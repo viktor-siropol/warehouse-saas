@@ -1,3 +1,11 @@
+import { ApiOkResponse, ApiCreatedResponse, ApiBearerAuth } from '@nestjs/swagger';
+
+import {
+  NotificationMarkAllResponseDto,
+  NotificationPageResponseDto,
+  NotificationRecordResponseDto,
+} from '../common/dto/auxiliary-response.dto.js';
+
 import {
   Controller,
   Get,
@@ -18,12 +26,14 @@ import { NotificationQueryDto } from './dto/notification-query.dto.js';
 
 import { NotificationsService } from './notifications.service.js';
 
+@ApiBearerAuth()
 @Controller('organizations/:organizationId/notifications')
 @UseGuards(OrganizationMembershipGuard)
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
   @Get()
+  @ApiOkResponse({ type: NotificationPageResponseDto })
   findMine(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -38,6 +48,7 @@ export class NotificationsController {
   }
 
   @Post(':notificationId/read')
+  @ApiCreatedResponse({ type: NotificationRecordResponseDto })
   markRead(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -56,6 +67,7 @@ export class NotificationsController {
   }
 
   @Post('read-all')
+  @ApiCreatedResponse({ type: NotificationMarkAllResponseDto })
   markAllRead(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,

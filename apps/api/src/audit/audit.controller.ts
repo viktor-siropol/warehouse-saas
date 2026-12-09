@@ -1,3 +1,9 @@
+import { ApiOkResponse, ApiBearerAuth } from '@nestjs/swagger';
+
+import {
+  AuditLogPageResponseDto,
+} from '../common/dto/auxiliary-response.dto.js';
+
 import {
   Controller,
   Get,
@@ -19,6 +25,7 @@ import { AuditService } from './audit.service.js';
 
 import { AuditLogQueryDto } from './dto/audit-log-query.dto.js';
 
+@ApiBearerAuth()
 @Controller('organizations/:organizationId/audit-logs')
 @UseGuards(OrganizationMembershipGuard, RolesGuard)
 @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
@@ -26,6 +33,7 @@ export class AuditController {
   constructor(private readonly auditService: AuditService) {}
 
   @Get()
+  @ApiOkResponse({ type: AuditLogPageResponseDto })
   findAll(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,

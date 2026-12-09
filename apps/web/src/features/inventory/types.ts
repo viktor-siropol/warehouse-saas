@@ -1,88 +1,16 @@
-export type InventoryProduct = {
-  id: string;
-  sku: string;
-  name: string;
+import type { components } from "@/generated/openapi";
 
-  category: {
-    id: string;
-    name: string;
-  };
-};
+type BusinessSchemas = components["schemas"];
 
-export type InventoryItem = {
-  product: InventoryProduct;
+export type InventoryProduct = BusinessSchemas["LowStockProductResponseDto"];
 
-  quantity: string;
+export type InventoryItem = BusinessSchemas["WarehouseInventoryItemResponseDto"];
 
-  reservedQuantity: string;
+export type WarehouseInventory = BusinessSchemas["WarehouseInventoryResponseDto"];
 
-  availableQuantity: string;
+export type LowStockItem = BusinessSchemas["LowStockItemResponseDto"];
 
-  reorderPoint: string;
-
-  updatedAt: string | null;
-};
-
-export type WarehouseInventory = {
-  warehouse: {
-    id: string;
-    name: string;
-    code: string;
-    address: string | null;
-  };
-
-  items: InventoryItem[];
-};
-
-export type LowStockItem = {
-  quantity: string;
-
-  reservedQuantity: string;
-
-  availableQuantity: string;
-
-  reorderPoint: string;
-
-  updatedAt: string;
-
-  product: InventoryProduct;
-
-  warehouse: {
-    id: string;
-    code: string;
-    name: string;
-  };
-};
-
-export type StockMovement = {
-  id: string;
-  operationId: string | null;
-
-  type: "RECEIPT" | "ISSUE" | "ADJUSTMENT" | "TRANSFER_IN" | "TRANSFER_OUT";
-
-  delta: string;
-  note: string | null;
-  createdAt: string;
-
-  product: {
-    id: string;
-    sku: string;
-    name: string;
-  };
-
-  warehouse: {
-    id: string;
-    code: string;
-    name: string;
-  };
-
-  createdBy: {
-    id: string;
-    email: string;
-    firstName: string;
-    lastName: string;
-  } | null;
-};
+export type StockMovement = BusinessSchemas["StockMovementResponseDto"];
 
 export type InventoryActionState = {
   error: string | null;

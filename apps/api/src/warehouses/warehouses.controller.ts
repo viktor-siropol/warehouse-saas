@@ -1,3 +1,10 @@
+// Step 14 business response contracts
+import { ApiBearerAuth, ApiOkResponse, ApiCreatedResponse } from '@nestjs/swagger';
+
+import {
+  WarehouseResponseDto,
+} from '../common/dto/business-response.dto.js';
+
 import {
   Body,
   Controller,
@@ -23,12 +30,14 @@ import { UpdateWarehouseDto } from './dto/update-warehouse.dto.js';
 
 import { WarehousesService } from './warehouses.service.js';
 
+@ApiBearerAuth()
 @Controller('organizations/:organizationId/warehouses')
 @UseGuards(OrganizationMembershipGuard, RolesGuard)
 export class WarehousesController {
   constructor(private readonly warehousesService: WarehousesService) {}
 
   @Get()
+  @ApiOkResponse({ type: [WarehouseResponseDto] })
   findAll(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -37,6 +46,7 @@ export class WarehousesController {
   }
 
   @Post()
+  @ApiCreatedResponse({ type: WarehouseResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   create(
     @Param('organizationId', ParseUUIDPipe)
@@ -49,6 +59,7 @@ export class WarehousesController {
   }
 
   @Patch(':warehouseId')
+  @ApiOkResponse({ type: WarehouseResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   update(
     @Param('organizationId', ParseUUIDPipe)

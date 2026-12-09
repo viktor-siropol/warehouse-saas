@@ -1,37 +1,21 @@
-export type MembershipRole = "OWNER" | "ADMIN" | "MANAGER" | "WORKER";
+import type { components } from "@/generated/openapi";
 
-export type AuthMembership = {
-  id: string;
-  role: MembershipRole;
+type Schemas = components["schemas"];
 
-  organization: {
-    id: string;
-    name: string;
-    slug: string;
-  };
-};
+export type AuthMembership =
+  Schemas["AuthMembershipDto"];
 
-export type AuthUser = {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  memberships: AuthMembership[];
-};
+export type MembershipRole =
+  AuthMembership["role"];
 
-export type AuthTokens = {
-  accessToken: string;
-  refreshToken: string;
+export type AuthUser =
+  Schemas["AuthUserDto"];
 
-  accessTokenExpiresInSeconds: number;
+export type AuthTokens =
+  Schemas["AuthTokensDto"];
 
-  refreshTokenExpiresInSeconds: number;
-};
-
-export type AuthResponse = {
-  user: AuthUser;
-  tokens: AuthTokens;
-};
+export type AuthResponse =
+  Schemas["AuthResponseDto"];
 
 export type AuthActionState = {
   error: string | null;

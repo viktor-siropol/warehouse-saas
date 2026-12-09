@@ -16,16 +16,26 @@ import { OrganizationMembershipGuard } from '../auth/guards/organization-members
 
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+} from '@nestjs/swagger';
+
+import { ProductResponseDto } from './dto/product-response.dto.js';
+
 import { CreateProductDto } from './dto/create-product.dto.js';
 
 import { ProductsService } from './products.service.js';
 
+@ApiBearerAuth()
 @Controller('organizations/:organizationId/products')
 @UseGuards(OrganizationMembershipGuard, RolesGuard)
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Get()
+  @ApiOkResponse({ type: [ProductResponseDto] })
   findAll(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -34,6 +44,7 @@ export class ProductsController {
   }
 
   @Post()
+  @ApiCreatedResponse({ type: ProductResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   create(
     @Param('organizationId', ParseUUIDPipe)

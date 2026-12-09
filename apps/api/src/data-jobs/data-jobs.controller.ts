@@ -1,3 +1,13 @@
+import { ApiOkResponse, ApiCreatedResponse, ApiBearerAuth } from '@nestjs/swagger';
+
+import {
+  DataJobCreatedResponseDto,
+  DataJobDetailResponseDto,
+  DataJobImportCreatedResponseDto,
+  DataJobPageResponseDto,
+  ProductImportTemplateResponseDto,
+} from '../common/dto/auxiliary-response.dto.js';
+
 import {
   Body,
   Controller,
@@ -27,6 +37,7 @@ import { CreateProductImportJobDto } from './dto/create-product-import-job.dto.j
 
 import { DataJobQueryDto } from './dto/data-job-query.dto.js';
 
+@ApiBearerAuth()
 @Controller('organizations/:organizationId/data-jobs')
 @UseGuards(OrganizationMembershipGuard, RolesGuard)
 @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
@@ -34,11 +45,13 @@ export class DataJobsController {
   constructor(private readonly dataJobsService: DataJobsService) {}
 
   @Get('products/import-template')
+  @ApiOkResponse({ type: ProductImportTemplateResponseDto })
   getProductImportTemplate() {
     return this.dataJobsService.getProductImportTemplate();
   }
 
   @Get()
+  @ApiOkResponse({ type: DataJobPageResponseDto })
   findAll(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -50,6 +63,7 @@ export class DataJobsController {
   }
 
   @Get(':jobId')
+  @ApiOkResponse({ type: DataJobDetailResponseDto })
   findOne(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -61,6 +75,7 @@ export class DataJobsController {
   }
 
   @Post('products/import')
+  @ApiCreatedResponse({ type: DataJobImportCreatedResponseDto })
   createProductImport(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -79,6 +94,7 @@ export class DataJobsController {
   }
 
   @Post('products/export')
+  @ApiCreatedResponse({ type: DataJobCreatedResponseDto })
   createProductExport(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,

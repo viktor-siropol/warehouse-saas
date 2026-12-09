@@ -1,0 +1,6640 @@
+{
+  "components": {
+    "schemas": {
+      "ActiveNamedEntityResponseDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "ActorReferenceResponseDto": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName"
+        ],
+        "type": "object"
+      },
+      "AddPurchaseOrderItemDto": {
+        "properties": {
+          "orderedQuantity": {
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "unitCost": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "orderedQuantity",
+          "unitCost"
+        ],
+        "type": "object"
+      },
+      "AddSalesOrderItemDto": {
+        "properties": {
+          "orderedQuantity": {
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "orderedQuantity",
+          "unitPrice"
+        ],
+        "type": "object"
+      },
+      "AdjustStockDto": {
+        "properties": {
+          "delta": {
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 3,
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "delta",
+          "note"
+        ],
+        "type": "object"
+      },
+      "AuditLogPageResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditLogResponseDto"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
+      "AuditLogResponseDto": {
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actorUser": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActorReferenceResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "entityId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "nullable": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "entityType",
+          "entityId",
+          "createdAt",
+          "actorUser",
+          "metadata"
+        ],
+        "type": "object"
+      },
+      "AuthMembershipDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/AuthOrganizationDto"
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MembershipRole"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "organization"
+        ],
+        "type": "object"
+      },
+      "AuthOrganizationDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ],
+        "type": "object"
+      },
+      "AuthResponseDto": {
+        "properties": {
+          "tokens": {
+            "$ref": "#/components/schemas/AuthTokensDto"
+          },
+          "user": {
+            "$ref": "#/components/schemas/AuthUserDto"
+          }
+        },
+        "required": [
+          "user",
+          "tokens"
+        ],
+        "type": "object"
+      },
+      "AuthTokensDto": {
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "accessTokenExpiresInSeconds": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "refreshTokenExpiresInSeconds": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "accessTokenExpiresInSeconds",
+          "refreshTokenExpiresInSeconds"
+        ],
+        "type": "object"
+      },
+      "AuthUserDto": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "memberships": {
+            "items": {
+              "$ref": "#/components/schemas/AuthMembershipDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "memberships"
+        ],
+        "type": "object"
+      },
+      "CategoryReferenceResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "CategoryResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organizationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "name",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "CreateCustomerDto": {
+        "properties": {
+          "code": {
+            "maxLength": 50,
+            "minLength": 2,
+            "pattern": "^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$",
+            "type": "string"
+          },
+          "contactName": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 50,
+            "type": "string"
+          },
+          "shippingAddress": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
+      "CreateProductDto": {
+        "properties": {
+          "categoryId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sku": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "categoryId",
+          "sku",
+          "name"
+        ],
+        "type": "object"
+      },
+      "CreateProductImportJobDto": {
+        "properties": {
+          "csv": {
+            "maxLength": 2097152,
+            "type": "string"
+          },
+          "fileName": {
+            "maxLength": 255,
+            "pattern": "\\.csv$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileName",
+          "csv"
+        ],
+        "type": "object"
+      },
+      "CreatePurchaseOrderDto": {
+        "properties": {
+          "currency": {
+            "pattern": "^[A-Za-z]{3}$",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "supplierId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "supplierId",
+          "warehouseId",
+          "currency"
+        ],
+        "type": "object"
+      },
+      "CreateSalesOrderDto": {
+        "properties": {
+          "currency": {
+            "pattern": "^[A-Za-z]{3}$",
+            "type": "string"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId",
+          "warehouseId",
+          "currency"
+        ],
+        "type": "object"
+      },
+      "CreateSupplierDto": {
+        "properties": {
+          "address": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 50,
+            "minLength": 2,
+            "pattern": "^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$",
+            "type": "string"
+          },
+          "contactName": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 50,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
+      "CreateWarehouseDto": {
+        "properties": {
+          "address": {
+            "maxLength": 300,
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 30,
+            "minLength": 2,
+            "pattern": "^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 2,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "code"
+        ],
+        "type": "object"
+      },
+      "CustomerCountResponseDto": {
+        "properties": {
+          "salesOrders": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "salesOrders"
+        ],
+        "type": "object"
+      },
+      "CustomerListResponseDto": {
+        "properties": {
+          "_count": {
+            "$ref": "#/components/schemas/CustomerCountResponseDto"
+          },
+          "code": {
+            "type": "string"
+          },
+          "contactName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "shippingAddress": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "contactName",
+          "email",
+          "phone",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "shippingAddress",
+          "_count"
+        ],
+        "type": "object"
+      },
+      "CustomerRecordResponseDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "contactName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organizationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "shippingAddress": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "contactName",
+          "email",
+          "phone",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "shippingAddress",
+          "organizationId"
+        ],
+        "type": "object"
+      },
+      "DashboardAuditResponseDto": {
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actorUser": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActorReferenceResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "entityId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "entityType",
+          "entityId",
+          "createdAt",
+          "actorUser"
+        ],
+        "type": "object"
+      },
+      "DashboardCatalogResponseDto": {
+        "properties": {
+          "activeProducts": {
+            "type": "integer"
+          },
+          "activeWarehouses": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "activeProducts",
+          "activeWarehouses"
+        ],
+        "type": "object"
+      },
+      "DashboardInventoryResponseDto": {
+        "properties": {
+          "available": {
+            "type": "string"
+          },
+          "inventoryPositions": {
+            "type": "integer"
+          },
+          "lowStockPositions": {
+            "type": "integer"
+          },
+          "onHand": {
+            "type": "string"
+          },
+          "reserved": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "onHand",
+          "reserved",
+          "available",
+          "inventoryPositions",
+          "lowStockPositions"
+        ],
+        "type": "object"
+      },
+      "DashboardMovementResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "delta": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductReferenceResponseDto"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockMovementType"
+              }
+            ]
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/NamedEntityResponseDto"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "delta",
+          "note",
+          "createdAt",
+          "product",
+          "warehouse"
+        ],
+        "type": "object"
+      },
+      "DashboardOrdersResponseDto": {
+        "properties": {
+          "openPurchaseOrders": {
+            "type": "integer"
+          },
+          "openSalesOrders": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "openPurchaseOrders",
+          "openSalesOrders"
+        ],
+        "type": "object"
+      },
+      "DashboardResponseDto": {
+        "properties": {
+          "catalog": {
+            "$ref": "#/components/schemas/DashboardCatalogResponseDto"
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/DashboardInventoryResponseDto"
+          },
+          "orders": {
+            "$ref": "#/components/schemas/DashboardOrdersResponseDto"
+          },
+          "recentAudit": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardAuditResponseDto"
+            },
+            "type": "array"
+          },
+          "recentMovements": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardMovementResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "catalog",
+          "inventory",
+          "orders",
+          "recentMovements",
+          "recentAudit"
+        ],
+        "type": "object"
+      },
+      "DataJobCountResponseDto": {
+        "properties": {
+          "errors": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
+      },
+      "DataJobCreatedResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataJobStatus"
+              }
+            ]
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataJobType"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "DataJobDetailResponseDto": {
+        "properties": {
+          "attempts": {
+            "type": "integer"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/ActorReferenceResponseDto"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/DataJobErrorResponseDto"
+            },
+            "type": "array"
+          },
+          "failedRows": {
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "inputFileName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastError": {
+            "nullable": true,
+            "type": "string"
+          },
+          "outputFileName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "outputText": {
+            "nullable": true,
+            "type": "string"
+          },
+          "processedRows": {
+            "type": "integer"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataJobStatus"
+              }
+            ]
+          },
+          "successfulRows": {
+            "type": "integer"
+          },
+          "totalRows": {
+            "type": "integer"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataJobType"
+              }
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "createdAt",
+          "inputFileName",
+          "outputFileName",
+          "totalRows",
+          "processedRows",
+          "successfulRows",
+          "failedRows",
+          "attempts",
+          "startedAt",
+          "completedAt",
+          "lastError",
+          "updatedAt",
+          "createdBy",
+          "outputText",
+          "errors"
+        ],
+        "type": "object"
+      },
+      "DataJobErrorResponseDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "rowData": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "nullable": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "rowNumber": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "rowNumber",
+          "code",
+          "message",
+          "rowData",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "DataJobImportCreatedResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "inputFileName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataJobStatus"
+              }
+            ]
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataJobType"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "createdAt",
+          "inputFileName"
+        ],
+        "type": "object"
+      },
+      "DataJobListItemResponseDto": {
+        "properties": {
+          "_count": {
+            "$ref": "#/components/schemas/DataJobCountResponseDto"
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/ActorReferenceResponseDto"
+          },
+          "failedRows": {
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "inputFileName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastError": {
+            "nullable": true,
+            "type": "string"
+          },
+          "outputFileName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "processedRows": {
+            "type": "integer"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataJobStatus"
+              }
+            ]
+          },
+          "successfulRows": {
+            "type": "integer"
+          },
+          "totalRows": {
+            "type": "integer"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataJobType"
+              }
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "createdAt",
+          "inputFileName",
+          "outputFileName",
+          "totalRows",
+          "processedRows",
+          "successfulRows",
+          "failedRows",
+          "attempts",
+          "startedAt",
+          "completedAt",
+          "lastError",
+          "updatedAt",
+          "createdBy",
+          "_count"
+        ],
+        "type": "object"
+      },
+      "DataJobPageResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DataJobListItemResponseDto"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
+      "DataJobStatus": {
+        "enum": [
+          "PENDING",
+          "PROCESSING",
+          "SUCCEEDED",
+          "PARTIALLY_SUCCEEDED",
+          "FAILED"
+        ],
+        "type": "string"
+      },
+      "DataJobType": {
+        "enum": [
+          "PRODUCT_IMPORT",
+          "PRODUCT_EXPORT"
+        ],
+        "type": "string"
+      },
+      "DatabaseHealthResponseDto": {
+        "properties": {
+          "database": {
+            "enum": [
+              "connected"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok"
+            ],
+            "type": "string"
+          },
+          "users": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "database",
+          "users"
+        ],
+        "type": "object"
+      },
+      "FulfillSalesOrderDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FulfillSalesOrderLineDto"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "note": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "FulfillSalesOrderLineDto": {
+        "properties": {
+          "quantity": {
+            "type": "string"
+          },
+          "salesOrderItemId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderItemId",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "InventoryProductResponseDto": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/CategoryReferenceResponseDto"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "name",
+          "isActive",
+          "category"
+        ],
+        "type": "object"
+      },
+      "InventoryRecordResponseDto": {
+        "properties": {
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "reorderPoint": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "reservedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "warehouseId",
+          "productId",
+          "quantity",
+          "reservedQuantity",
+          "reorderPoint",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "InventoryWarehouseReportResponseDto": {
+        "properties": {
+          "available": {
+            "type": "string"
+          },
+          "lowStockPositions": {
+            "type": "integer"
+          },
+          "onHand": {
+            "type": "string"
+          },
+          "productPositions": {
+            "type": "integer"
+          },
+          "reserved": {
+            "type": "string"
+          },
+          "warehouseCode": {
+            "type": "string"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "warehouseName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "warehouseId",
+          "warehouseCode",
+          "warehouseName",
+          "productPositions",
+          "lowStockPositions",
+          "onHand",
+          "reserved",
+          "available"
+        ],
+        "type": "object"
+      },
+      "IssueStockDto": {
+        "properties": {
+          "note": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "LivenessResponseDto": {
+        "properties": {
+          "service": {
+            "enum": [
+              "warehouse-api"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok"
+            ],
+            "type": "string"
+          },
+          "uptimeSeconds": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "uptimeSeconds"
+        ],
+        "type": "object"
+      },
+      "LoginDto": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "maxLength": 320,
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object"
+      },
+      "LowStockItemResponseDto": {
+        "properties": {
+          "availableQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/LowStockProductResponseDto"
+          },
+          "quantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "reorderPoint": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "reservedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/NamedEntityResponseDto"
+          }
+        },
+        "required": [
+          "quantity",
+          "reservedQuantity",
+          "reorderPoint",
+          "availableQuantity",
+          "updatedAt",
+          "product",
+          "warehouse"
+        ],
+        "type": "object"
+      },
+      "LowStockProductResponseDto": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/CategoryReferenceResponseDto"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "name",
+          "category"
+        ],
+        "type": "object"
+      },
+      "MembershipRole": {
+        "enum": [
+          "OWNER",
+          "ADMIN",
+          "MANAGER",
+          "WORKER"
+        ],
+        "type": "string"
+      },
+      "MovementSummaryResponseDto": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "inbound": {
+            "type": "string"
+          },
+          "movementCount": {
+            "type": "integer"
+          },
+          "outbound": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "inbound",
+          "outbound",
+          "movementCount"
+        ],
+        "type": "object"
+      },
+      "NamedEntityResponseDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
+      "NotificationEventResponseDto": {
+        "properties": {
+          "aggregateId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "aggregateType": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventType",
+          "aggregateType",
+          "aggregateId"
+        ],
+        "type": "object"
+      },
+      "NotificationItemResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationKind"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "outboxEvent": {
+            "$ref": "#/components/schemas/NotificationEventResponseDto"
+          },
+          "outboxEventId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "readAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "message",
+          "readAt",
+          "createdAt",
+          "outboxEventId",
+          "outboxEvent"
+        ],
+        "type": "object"
+      },
+      "NotificationKind": {
+        "enum": [
+          "INFO",
+          "SUCCESS",
+          "WARNING"
+        ],
+        "type": "string"
+      },
+      "NotificationMarkAllResponseDto": {
+        "properties": {
+          "updatedCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "updatedCount"
+        ],
+        "type": "object"
+      },
+      "NotificationPageResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationItemResponseDto"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "unreadCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "unreadCount",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
+      "NotificationRecordResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationKind"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "outboxEventId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "readAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "message",
+          "readAt",
+          "createdAt",
+          "outboxEventId"
+        ],
+        "type": "object"
+      },
+      "OperationsDataJobCountsResponseDto": {
+        "properties": {
+          "FAILED": {
+            "type": "integer"
+          },
+          "PARTIALLY_SUCCEEDED": {
+            "type": "integer"
+          },
+          "PENDING": {
+            "type": "integer"
+          },
+          "PROCESSING": {
+            "type": "integer"
+          },
+          "SUCCEEDED": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "PENDING",
+          "PROCESSING",
+          "SUCCEEDED",
+          "PARTIALLY_SUCCEEDED",
+          "FAILED"
+        ],
+        "type": "object"
+      },
+      "OperationsDataJobsResponseDto": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/OperationsDataJobCountsResponseDto"
+          },
+          "oldestPendingAgeSeconds": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "staleProcessing": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "counts",
+          "staleProcessing",
+          "oldestPendingAgeSeconds"
+        ],
+        "type": "object"
+      },
+      "OperationsHealthResponseDto": {
+        "properties": {
+          "dataJobs": {
+            "$ref": "#/components/schemas/OperationsDataJobsResponseDto"
+          },
+          "generatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "outbox": {
+            "$ref": "#/components/schemas/OperationsOutboxResponseDto"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "status",
+          "generatedAt",
+          "warnings",
+          "outbox",
+          "dataJobs"
+        ],
+        "type": "object"
+      },
+      "OperationsOutboxCountsResponseDto": {
+        "properties": {
+          "DEAD_LETTER": {
+            "type": "integer"
+          },
+          "PENDING": {
+            "type": "integer"
+          },
+          "PROCESSED": {
+            "type": "integer"
+          },
+          "PROCESSING": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "PENDING",
+          "PROCESSING",
+          "PROCESSED",
+          "DEAD_LETTER"
+        ],
+        "type": "object"
+      },
+      "OperationsOutboxResponseDto": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/OperationsOutboxCountsResponseDto"
+          },
+          "oldestPendingAgeSeconds": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "staleProcessing": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "counts",
+          "staleProcessing",
+          "oldestPendingAgeSeconds"
+        ],
+        "type": "object"
+      },
+      "OrderStatusSummaryResponseDto": {
+        "properties": {
+          "purchaseOrders": {
+            "items": {
+              "$ref": "#/components/schemas/PurchaseStatusCountResponseDto"
+            },
+            "type": "array"
+          },
+          "salesOrders": {
+            "items": {
+              "$ref": "#/components/schemas/SalesStatusCountResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "purchaseOrders",
+          "salesOrders"
+        ],
+        "type": "object"
+      },
+      "OutboxEventStatus": {
+        "enum": [
+          "PENDING",
+          "PROCESSING",
+          "PROCESSED",
+          "DEAD_LETTER"
+        ],
+        "type": "string"
+      },
+      "OutboxJobDetailResponseDto": {
+        "properties": {
+          "aggregateId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "aggregateType": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "availableAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lastError": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lockedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "lockedBy": {
+            "nullable": true,
+            "type": "string"
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "nullable": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "processedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OutboxEventStatus"
+              }
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "eventType",
+          "aggregateType",
+          "aggregateId",
+          "status",
+          "attempts",
+          "availableAt",
+          "lockedAt",
+          "lockedBy",
+          "processedAt",
+          "lastError",
+          "createdAt",
+          "updatedAt",
+          "payload"
+        ],
+        "type": "object"
+      },
+      "OutboxJobPageResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OutboxJobResponseDto"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "statusCounts": {
+            "items": {
+              "$ref": "#/components/schemas/OutboxStatusCountResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "statusCounts",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
+      "OutboxJobResponseDto": {
+        "properties": {
+          "aggregateId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "aggregateType": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "availableAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lastError": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lockedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "lockedBy": {
+            "nullable": true,
+            "type": "string"
+          },
+          "processedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OutboxEventStatus"
+              }
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "eventType",
+          "aggregateType",
+          "aggregateId",
+          "status",
+          "attempts",
+          "availableAt",
+          "lockedAt",
+          "lockedBy",
+          "processedAt",
+          "lastError",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "OutboxStatusCountResponseDto": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OutboxEventStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "count"
+        ],
+        "type": "object"
+      },
+      "ProductImportTemplateResponseDto": {
+        "properties": {
+          "csv": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileName",
+          "csv"
+        ],
+        "type": "object"
+      },
+      "ProductReferenceResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "name"
+        ],
+        "type": "object"
+      },
+      "ProductResponseDto": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/CategoryResponseDto"
+          },
+          "categoryId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organizationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "categoryId",
+          "sku",
+          "name",
+          "description",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "category"
+        ],
+        "type": "object"
+      },
+      "PurchaseOrderCountResponseDto": {
+        "properties": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "receipts": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "receipts"
+        ],
+        "type": "object"
+      },
+      "PurchaseOrderCreatedResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseOrderStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "currency",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "PurchaseOrderDetailItemResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "orderedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductReferenceResponseDto"
+          },
+          "receivedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "remainingQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "unitCost": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderedQuantity",
+          "receivedQuantity",
+          "unitCost",
+          "remainingQuantity",
+          "product"
+        ],
+        "type": "object"
+      },
+      "PurchaseOrderDetailResponseDto": {
+        "properties": {
+          "cancelledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PurchaseOrderDetailItemResponseDto"
+            },
+            "type": "array"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/PurchaseReceiptSummaryResponseDto"
+            },
+            "type": "array"
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseOrderStatus"
+              }
+            ]
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/ActiveNamedEntityResponseDto"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/ActiveNamedEntityResponseDto"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "currency",
+          "note",
+          "cancelledAt",
+          "createdAt",
+          "updatedAt",
+          "status",
+          "submittedAt",
+          "receivedAt",
+          "supplier",
+          "warehouse",
+          "items",
+          "receipts"
+        ],
+        "type": "object"
+      },
+      "PurchaseOrderItemResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "orderedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductReferenceResponseDto"
+          },
+          "receivedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "unitCost": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderedQuantity",
+          "receivedQuantity",
+          "unitCost",
+          "product"
+        ],
+        "type": "object"
+      },
+      "PurchaseOrderListResponseDto": {
+        "properties": {
+          "_count": {
+            "$ref": "#/components/schemas/PurchaseOrderCountResponseDto"
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseOrderStatus"
+              }
+            ]
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/NamedEntityResponseDto"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/NamedEntityResponseDto"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "currency",
+          "note",
+          "cancelledAt",
+          "createdAt",
+          "updatedAt",
+          "status",
+          "submittedAt",
+          "receivedAt",
+          "supplier",
+          "warehouse",
+          "_count"
+        ],
+        "type": "object"
+      },
+      "PurchaseOrderReceivedResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "purchaseOrderId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "purchaseOrderNumber": {
+            "type": "string"
+          },
+          "receiptId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseOrderStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "receiptId",
+          "purchaseOrderId",
+          "purchaseOrderNumber",
+          "status",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "PurchaseOrderRecordResponseDto": {
+        "properties": {
+          "cancelledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdById": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "organizationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseOrderStatus"
+              }
+            ]
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "supplierId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "currency",
+          "note",
+          "cancelledAt",
+          "createdAt",
+          "updatedAt",
+          "status",
+          "submittedAt",
+          "receivedAt",
+          "organizationId",
+          "supplierId",
+          "warehouseId",
+          "createdById"
+        ],
+        "type": "object"
+      },
+      "PurchaseOrderStatus": {
+        "enum": [
+          "DRAFT",
+          "SUBMITTED",
+          "PARTIALLY_RECEIVED",
+          "RECEIVED",
+          "CANCELLED"
+        ],
+        "type": "string"
+      },
+      "PurchaseReceiptSummaryResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "receivedBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActorReferenceResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "note",
+          "createdAt",
+          "receivedBy"
+        ],
+        "type": "object"
+      },
+      "PurchaseStatusCountResponseDto": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseOrderStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "count"
+        ],
+        "type": "object"
+      },
+      "ReadinessChecksResponseDto": {
+        "properties": {
+          "database": {
+            "enum": [
+              "up"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "database"
+        ],
+        "type": "object"
+      },
+      "ReadinessResponseDto": {
+        "properties": {
+          "checks": {
+            "$ref": "#/components/schemas/ReadinessChecksResponseDto"
+          },
+          "status": {
+            "enum": [
+              "ok"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checks"
+        ],
+        "type": "object"
+      },
+      "ReceiptStockDto": {
+        "properties": {
+          "note": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "ReceivePurchaseOrderDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReceivePurchaseOrderLineDto"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "note": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "ReceivePurchaseOrderLineDto": {
+        "properties": {
+          "purchaseOrderItemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchaseOrderItemId",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "RefreshTokenDto": {
+        "properties": {
+          "refreshToken": {
+            "maxLength": 512,
+            "type": "string"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ],
+        "type": "object"
+      },
+      "RegisterDto": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "maxLength": 320,
+            "type": "string"
+          },
+          "firstName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "lastName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "organizationName": {
+            "maxLength": 200,
+            "minLength": 2,
+            "type": "string"
+          },
+          "organizationSlug": {
+            "maxLength": 63,
+            "minLength": 3,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 15,
+            "type": "string"
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "password",
+          "organizationName",
+          "organizationSlug"
+        ],
+        "type": "object"
+      },
+      "ReorderPointResponseDto": {
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/ProductReferenceResponseDto"
+          },
+          "quantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "reorderPoint": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "reservedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/NamedEntityResponseDto"
+          }
+        },
+        "required": [
+          "quantity",
+          "reservedQuantity",
+          "reorderPoint",
+          "updatedAt",
+          "product",
+          "warehouse"
+        ],
+        "type": "object"
+      },
+      "ReserveSalesOrderDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReserveSalesOrderLineDto"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "ReserveSalesOrderLineDto": {
+        "properties": {
+          "quantity": {
+            "type": "string"
+          },
+          "salesOrderItemId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderItemId",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "SalesFulfillmentSummaryResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fulfilledBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActorReferenceResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "note",
+          "createdAt",
+          "fulfilledBy"
+        ],
+        "type": "object"
+      },
+      "SalesOrderCountResponseDto": {
+        "properties": {
+          "fulfillments": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "fulfillments"
+        ],
+        "type": "object"
+      },
+      "SalesOrderCreatedResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesOrderStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "currency",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "SalesOrderDetailItemResponseDto": {
+        "properties": {
+          "fulfilledQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "orderedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductReferenceResponseDto"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "remainingToFulfill": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "remainingToReserve": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "reservedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "unitPrice": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "warehouseAvailableQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "warehouseOnHandQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "warehouseReservedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "orderedQuantity",
+          "reservedQuantity",
+          "fulfilledQuantity",
+          "unitPrice",
+          "remainingToReserve",
+          "remainingToFulfill",
+          "warehouseOnHandQuantity",
+          "warehouseReservedQuantity",
+          "warehouseAvailableQuantity",
+          "product"
+        ],
+        "type": "object"
+      },
+      "SalesOrderDetailResponseDto": {
+        "properties": {
+          "cancelledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ActiveNamedEntityResponseDto"
+          },
+          "customerNameSnapshot": {
+            "type": "string"
+          },
+          "fulfilledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "fulfillments": {
+            "items": {
+              "$ref": "#/components/schemas/SalesFulfillmentSummaryResponseDto"
+            },
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SalesOrderDetailItemResponseDto"
+            },
+            "type": "array"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "shippingAddressSnapshot": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesOrderStatus"
+              }
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/ActiveNamedEntityResponseDto"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "currency",
+          "note",
+          "cancelledAt",
+          "createdAt",
+          "updatedAt",
+          "status",
+          "customerNameSnapshot",
+          "confirmedAt",
+          "fulfilledAt",
+          "shippingAddressSnapshot",
+          "warehouseId",
+          "customer",
+          "warehouse",
+          "items",
+          "fulfillments"
+        ],
+        "type": "object"
+      },
+      "SalesOrderFulfilledResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fulfillmentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "salesOrderId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "salesOrderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesOrderStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fulfillmentId",
+          "salesOrderId",
+          "salesOrderNumber",
+          "status",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "SalesOrderItemResponseDto": {
+        "properties": {
+          "fulfilledQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "orderedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductReferenceResponseDto"
+          },
+          "reservedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "unitPrice": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderedQuantity",
+          "reservedQuantity",
+          "fulfilledQuantity",
+          "unitPrice",
+          "product"
+        ],
+        "type": "object"
+      },
+      "SalesOrderListResponseDto": {
+        "properties": {
+          "_count": {
+            "$ref": "#/components/schemas/SalesOrderCountResponseDto"
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/NamedEntityResponseDto"
+          },
+          "customerNameSnapshot": {
+            "type": "string"
+          },
+          "fulfilledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesOrderStatus"
+              }
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/NamedEntityResponseDto"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "currency",
+          "note",
+          "cancelledAt",
+          "createdAt",
+          "updatedAt",
+          "status",
+          "customerNameSnapshot",
+          "confirmedAt",
+          "fulfilledAt",
+          "customer",
+          "warehouse",
+          "_count"
+        ],
+        "type": "object"
+      },
+      "SalesOrderRecordResponseDto": {
+        "properties": {
+          "cancelledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdById": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "customerNameSnapshot": {
+            "type": "string"
+          },
+          "fulfilledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "organizationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "shippingAddressSnapshot": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesOrderStatus"
+              }
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "currency",
+          "note",
+          "cancelledAt",
+          "createdAt",
+          "updatedAt",
+          "status",
+          "customerNameSnapshot",
+          "confirmedAt",
+          "fulfilledAt",
+          "shippingAddressSnapshot",
+          "organizationId",
+          "customerId",
+          "warehouseId",
+          "createdById"
+        ],
+        "type": "object"
+      },
+      "SalesOrderReservedResponseDto": {
+        "properties": {
+          "salesOrderId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesOrderStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "salesOrderId",
+          "status"
+        ],
+        "type": "object"
+      },
+      "SalesOrderStatus": {
+        "enum": [
+          "DRAFT",
+          "CONFIRMED",
+          "PARTIALLY_RESERVED",
+          "RESERVED",
+          "PARTIALLY_FULFILLED",
+          "FULFILLED",
+          "CANCELLED"
+        ],
+        "type": "string"
+      },
+      "SalesStatusCountResponseDto": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalesOrderStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "count"
+        ],
+        "type": "object"
+      },
+      "SetReorderPointDto": {
+        "properties": {
+          "reorderPoint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reorderPoint"
+        ],
+        "type": "object"
+      },
+      "StockMovementRecordResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdById": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "delta": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "operationId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "purchaseReceiptId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "salesFulfillmentId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockMovementType"
+              }
+            ]
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "operationId",
+          "productId",
+          "purchaseReceiptId",
+          "warehouseId",
+          "createdById",
+          "salesFulfillmentId",
+          "type",
+          "delta",
+          "note",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "StockMovementResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActorReferenceResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "delta": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "operationId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductReferenceResponseDto"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockMovementType"
+              }
+            ]
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/NamedEntityResponseDto"
+          }
+        },
+        "required": [
+          "id",
+          "operationId",
+          "type",
+          "delta",
+          "note",
+          "createdAt",
+          "product",
+          "warehouse",
+          "createdBy"
+        ],
+        "type": "object"
+      },
+      "StockMovementType": {
+        "enum": [
+          "RECEIPT",
+          "ISSUE",
+          "ADJUSTMENT",
+          "TRANSFER_IN",
+          "TRANSFER_OUT"
+        ],
+        "type": "string"
+      },
+      "StockOperationResponseDto": {
+        "properties": {
+          "inventory": {
+            "$ref": "#/components/schemas/InventoryRecordResponseDto"
+          },
+          "movement": {
+            "$ref": "#/components/schemas/StockMovementRecordResponseDto"
+          },
+          "operationId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "inventory",
+          "movement"
+        ],
+        "type": "object"
+      },
+      "StockTransferResponseDto": {
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/InventoryRecordResponseDto"
+          },
+          "operationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "to": {
+            "$ref": "#/components/schemas/InventoryRecordResponseDto"
+          }
+        },
+        "required": [
+          "operationId",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "SupplierCountResponseDto": {
+        "properties": {
+          "purchaseOrders": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "purchaseOrders"
+        ],
+        "type": "object"
+      },
+      "SupplierListResponseDto": {
+        "properties": {
+          "_count": {
+            "$ref": "#/components/schemas/SupplierCountResponseDto"
+          },
+          "address": {
+            "nullable": true,
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "contactName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "contactName",
+          "email",
+          "phone",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "address",
+          "_count"
+        ],
+        "type": "object"
+      },
+      "SupplierRecordResponseDto": {
+        "properties": {
+          "address": {
+            "nullable": true,
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "contactName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organizationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "contactName",
+          "email",
+          "phone",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "address",
+          "organizationId"
+        ],
+        "type": "object"
+      },
+      "TransferStockDto": {
+        "properties": {
+          "fromWarehouseId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "toWarehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "fromWarehouseId",
+          "toWarehouseId",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "UpdateCustomerDto": {
+        "properties": {
+          "contactName": {
+            "maxLength": 100,
+            "nullable": true,
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "nullable": true,
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 50,
+            "nullable": true,
+            "type": "string"
+          },
+          "shippingAddress": {
+            "maxLength": 500,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateSupplierDto": {
+        "properties": {
+          "address": {
+            "maxLength": 500,
+            "nullable": true,
+            "type": "string"
+          },
+          "contactName": {
+            "maxLength": 100,
+            "nullable": true,
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "nullable": true,
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 50,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateWarehouseDto": {
+        "properties": {
+          "address": {
+            "maxLength": 300,
+            "nullable": true,
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 2,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "WarehouseInventoryItemResponseDto": {
+        "properties": {
+          "availableQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/InventoryProductResponseDto"
+          },
+          "quantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "reorderPoint": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "reservedQuantity": {
+            "description": "Decimal serialized as a string",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "product",
+          "quantity",
+          "reservedQuantity",
+          "reorderPoint",
+          "availableQuantity",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "WarehouseInventoryResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WarehouseInventoryItemResponseDto"
+            },
+            "type": "array"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/WarehouseReferenceResponseDto"
+          }
+        },
+        "required": [
+          "warehouse",
+          "items"
+        ],
+        "type": "object"
+      },
+      "WarehouseReferenceResponseDto": {
+        "properties": {
+          "address": {
+            "nullable": true,
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "address"
+        ],
+        "type": "object"
+      },
+      "WarehouseResponseDto": {
+        "properties": {
+          "address": {
+            "nullable": true,
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "address",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "Warehouse management REST API contract",
+    "title": "Warehouse SaaS API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUserDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokensDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/health/database": {
+      "get": {
+        "operationId": "AppController_databaseHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseHealthResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "App"
+        ]
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_liveness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "HealthController_readiness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/audit-logs": {
+      "get": {
+        "operationId": "AuditController_findAll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": true,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entityType",
+            "required": false,
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogPageResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Audit"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/background-jobs/outbox": {
+      "get": {
+        "operationId": "BackgroundJobsController_findOutboxJobs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": true,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "PENDING",
+                "PROCESSING",
+                "PROCESSED",
+                "DEAD_LETTER"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxJobPageResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "BackgroundJobs"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/background-jobs/outbox/{eventId}": {
+      "get": {
+        "operationId": "BackgroundJobsController_findOne",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "eventId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxJobDetailResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "BackgroundJobs"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/categories": {
+      "get": {
+        "operationId": "CategoriesController_findAll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/customers": {
+      "get": {
+        "operationId": "CustomersController_findAll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerListResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Customers"
+        ]
+      },
+      "post": {
+        "operationId": "CustomersController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomerDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerRecordResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/customers/{customerId}": {
+      "patch": {
+        "operationId": "CustomersController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "customerId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomerDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerRecordResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/dashboard": {
+      "get": {
+        "operationId": "ReportsController_getDashboard",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/data-jobs": {
+      "get": {
+        "operationId": "DataJobsController_findAll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": true,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "PENDING",
+                "PROCESSING",
+                "SUCCEEDED",
+                "PARTIALLY_SUCCEEDED",
+                "FAILED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "enum": [
+                "PRODUCT_IMPORT",
+                "PRODUCT_EXPORT"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataJobPageResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DataJobs"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/data-jobs/products/export": {
+      "post": {
+        "operationId": "DataJobsController_createProductExport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataJobCreatedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DataJobs"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/data-jobs/products/import": {
+      "post": {
+        "operationId": "DataJobsController_createProductImport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductImportJobDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataJobImportCreatedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DataJobs"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/data-jobs/products/import-template": {
+      "get": {
+        "operationId": "DataJobsController_getProductImportTemplate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductImportTemplateResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DataJobs"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/data-jobs/{jobId}": {
+      "get": {
+        "operationId": "DataJobsController_findOne",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataJobDetailResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DataJobs"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/inventory/low-stock": {
+      "get": {
+        "operationId": "InventoryController_findLowStock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "warehouseId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LowStockItemResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/inventory/transfers": {
+      "post": {
+        "operationId": "InventoryController_transferStock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferStockDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockTransferResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/notifications": {
+      "get": {
+        "operationId": "NotificationsController_findMine",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": true,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unreadOnly",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPageResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/notifications/read-all": {
+      "post": {
+        "operationId": "NotificationsController_markAllRead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationMarkAllResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/notifications/{notificationId}/read": {
+      "post": {
+        "operationId": "NotificationsController_markRead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "notificationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationRecordResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/operations/health": {
+      "get": {
+        "operationId": "OperationsController_getHealth",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsHealthResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Operations"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/products": {
+      "get": {
+        "operationId": "ProductsController_findAll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProductResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Products"
+        ]
+      },
+      "post": {
+        "operationId": "ProductsController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/purchase-orders": {
+      "get": {
+        "operationId": "PurchaseOrdersController_findAll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PurchaseOrderListResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PurchaseOrders"
+        ]
+      },
+      "post": {
+        "operationId": "PurchaseOrdersController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePurchaseOrderDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseOrderCreatedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PurchaseOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/purchase-orders/{purchaseOrderId}": {
+      "get": {
+        "operationId": "PurchaseOrdersController_findOne",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "purchaseOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseOrderDetailResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PurchaseOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/purchase-orders/{purchaseOrderId}/cancel": {
+      "post": {
+        "operationId": "PurchaseOrdersController_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "purchaseOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseOrderRecordResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PurchaseOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/purchase-orders/{purchaseOrderId}/items": {
+      "post": {
+        "operationId": "PurchaseOrdersController_addItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "purchaseOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPurchaseOrderItemDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseOrderItemResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PurchaseOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/purchase-orders/{purchaseOrderId}/items/{itemId}": {
+      "delete": {
+        "operationId": "PurchaseOrdersController_removeItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "purchaseOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PurchaseOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/purchase-orders/{purchaseOrderId}/receipts": {
+      "post": {
+        "operationId": "PurchaseOrdersController_receive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "purchaseOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceivePurchaseOrderDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseOrderReceivedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PurchaseOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/purchase-orders/{purchaseOrderId}/submit": {
+      "post": {
+        "operationId": "PurchaseOrdersController_submit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "purchaseOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseOrderRecordResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PurchaseOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/reports/inventory-by-warehouse": {
+      "get": {
+        "operationId": "ReportsController_getInventoryByWarehouse",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InventoryWarehouseReportResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/reports/movement-summary": {
+      "get": {
+        "operationId": "ReportsController_getMovementSummary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": true,
+            "schema": {
+              "default": 30,
+              "maximum": 90,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MovementSummaryResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/reports/order-status-summary": {
+      "get": {
+        "operationId": "ReportsController_getOrderStatusSummary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderStatusSummaryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/sales-orders": {
+      "get": {
+        "operationId": "SalesOrdersController_findAll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SalesOrderListResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      },
+      "post": {
+        "operationId": "SalesOrdersController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSalesOrderDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderCreatedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}": {
+      "get": {
+        "operationId": "SalesOrdersController_findOne",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "salesOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderDetailResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/cancel": {
+      "post": {
+        "operationId": "SalesOrdersController_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "salesOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderRecordResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/confirm": {
+      "post": {
+        "operationId": "SalesOrdersController_confirm",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "salesOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderRecordResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/fulfillments": {
+      "post": {
+        "operationId": "SalesOrdersController_fulfill",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "salesOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FulfillSalesOrderDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderFulfilledResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/items": {
+      "post": {
+        "operationId": "SalesOrdersController_addItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "salesOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSalesOrderItemDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderItemResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/items/{itemId}": {
+      "delete": {
+        "operationId": "SalesOrdersController_removeItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "salesOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/reservations": {
+      "post": {
+        "operationId": "SalesOrdersController_reserve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "salesOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReserveSalesOrderDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderReservedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/stock-movements": {
+      "get": {
+        "operationId": "StockMovementsController_findAll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "warehouseId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "productId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StockMovementResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "StockMovements"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/suppliers": {
+      "get": {
+        "operationId": "SuppliersController_findAll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SupplierListResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Suppliers"
+        ]
+      },
+      "post": {
+        "operationId": "SuppliersController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSupplierDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierRecordResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Suppliers"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/suppliers/{supplierId}": {
+      "patch": {
+        "operationId": "SuppliersController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "supplierId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSupplierDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierRecordResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Suppliers"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses": {
+      "get": {
+        "operationId": "WarehousesController_findAll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WarehouseResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Warehouses"
+        ]
+      },
+      "post": {
+        "operationId": "WarehousesController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWarehouseDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Warehouses"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses/{warehouseId}": {
+      "patch": {
+        "operationId": "WarehousesController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWarehouseDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Warehouses"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses/{warehouseId}/inventory": {
+      "get": {
+        "operationId": "InventoryController_findWarehouseInventory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseInventoryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses/{warehouseId}/inventory/adjustments": {
+      "post": {
+        "operationId": "InventoryController_adjustStock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustStockDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockOperationResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses/{warehouseId}/inventory/issues": {
+      "post": {
+        "operationId": "InventoryController_issueStock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueStockDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockOperationResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses/{warehouseId}/inventory/receipts": {
+      "post": {
+        "operationId": "InventoryController_receiveStock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptStockDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockOperationResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses/{warehouseId}/inventory/{productId}/reorder-point": {
+      "patch": {
+        "operationId": "InventoryController_setReorderPoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetReorderPointDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReorderPointResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Inventory"
+        ]
+      }
+    }
+  },
+  "servers": [],
+  "tags": []
+}

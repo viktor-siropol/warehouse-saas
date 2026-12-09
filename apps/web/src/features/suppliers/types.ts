@@ -1,19 +1,8 @@
-export type Supplier = {
-  id: string;
-  code: string;
-  name: string;
-  contactName: string | null;
-  email: string | null;
-  phone: string | null;
-  address: string | null;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
+import type { components } from "@/generated/openapi";
 
-  _count: {
-    purchaseOrders: number;
-  };
-};
+type BusinessSchemas = components["schemas"];
+
+export type Supplier = BusinessSchemas["SupplierListResponseDto"];
 
 export type SupplierActionState = {
   error: string | null;

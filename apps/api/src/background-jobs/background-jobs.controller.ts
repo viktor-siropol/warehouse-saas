@@ -1,3 +1,10 @@
+import { ApiOkResponse, ApiBearerAuth } from '@nestjs/swagger';
+
+import {
+  OutboxJobDetailResponseDto,
+  OutboxJobPageResponseDto,
+} from '../common/dto/auxiliary-response.dto.js';
+
 import {
   Controller,
   Get,
@@ -19,6 +26,7 @@ import { BackgroundJobsService } from './background-jobs.service.js';
 
 import { OutboxJobQueryDto } from './dto/outbox-job-query.dto.js';
 
+@ApiBearerAuth()
 @Controller('organizations/:organizationId/background-jobs')
 @UseGuards(OrganizationMembershipGuard, RolesGuard)
 @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
@@ -26,6 +34,7 @@ export class BackgroundJobsController {
   constructor(private readonly backgroundJobsService: BackgroundJobsService) {}
 
   @Get('outbox')
+  @ApiOkResponse({ type: OutboxJobPageResponseDto })
   findOutboxJobs(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -37,6 +46,7 @@ export class BackgroundJobsController {
   }
 
   @Get('outbox/:eventId')
+  @ApiOkResponse({ type: OutboxJobDetailResponseDto })
   findOne(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,

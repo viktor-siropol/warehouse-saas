@@ -1,3 +1,16 @@
+// Step 14 business response contracts
+import { ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiNoContentResponse } from '@nestjs/swagger';
+
+import {
+  SalesOrderCreatedResponseDto,
+  SalesOrderDetailResponseDto,
+  SalesOrderFulfilledResponseDto,
+  SalesOrderItemResponseDto,
+  SalesOrderListResponseDto,
+  SalesOrderRecordResponseDto,
+  SalesOrderReservedResponseDto,
+} from '../common/dto/business-response.dto.js';
+
 import {
   Body,
   Controller,
@@ -33,12 +46,14 @@ import { ReserveSalesOrderDto } from './dto/reserve-sales-order.dto.js';
 
 import { SalesOrdersService } from './sales-orders.service.js';
 
+@ApiBearerAuth()
 @Controller('organizations/:organizationId/sales-orders')
 @UseGuards(OrganizationMembershipGuard, RolesGuard)
 export class SalesOrdersController {
   constructor(private readonly salesOrdersService: SalesOrdersService) {}
 
   @Get()
+  @ApiOkResponse({ type: [SalesOrderListResponseDto] })
   findAll(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -47,6 +62,7 @@ export class SalesOrdersController {
   }
 
   @Get(':salesOrderId')
+  @ApiOkResponse({ type: SalesOrderDetailResponseDto })
   findOne(
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
@@ -58,6 +74,7 @@ export class SalesOrdersController {
   }
 
   @Post()
+  @ApiCreatedResponse({ type: SalesOrderCreatedResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   create(
     @Param('organizationId', ParseUUIDPipe)
@@ -73,6 +90,7 @@ export class SalesOrdersController {
   }
 
   @Post(':salesOrderId/items')
+  @ApiCreatedResponse({ type: SalesOrderItemResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   addItem(
     @Param('organizationId', ParseUUIDPipe)
@@ -88,6 +106,7 @@ export class SalesOrdersController {
   }
 
   @Delete(':salesOrderId/items/:itemId')
+  @ApiNoContentResponse()
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   async removeItem(
@@ -108,6 +127,7 @@ export class SalesOrdersController {
   }
 
   @Post(':salesOrderId/confirm')
+  @ApiCreatedResponse({ type: SalesOrderRecordResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   confirm(
     @Param('organizationId', ParseUUIDPipe)
@@ -127,6 +147,7 @@ export class SalesOrdersController {
   }
 
   @Post(':salesOrderId/reservations')
+  @ApiCreatedResponse({ type: SalesOrderReservedResponseDto })
   @Roles(
     MembershipRole.OWNER,
     MembershipRole.ADMIN,
@@ -155,6 +176,7 @@ export class SalesOrdersController {
   }
 
   @Post(':salesOrderId/fulfillments')
+  @ApiCreatedResponse({ type: SalesOrderFulfilledResponseDto })
   @Roles(
     MembershipRole.OWNER,
     MembershipRole.ADMIN,
@@ -183,6 +205,7 @@ export class SalesOrdersController {
   }
 
   @Post(':salesOrderId/cancel')
+  @ApiCreatedResponse({ type: SalesOrderRecordResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   cancel(
     @Param('organizationId', ParseUUIDPipe)

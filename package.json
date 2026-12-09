@@ -12,7 +12,10 @@
     "lint": "npm run lint --workspace=api && npm run lint --workspace=web",
     "test": "npm run test --workspace=api",
     "check:repo": "node scripts/check-repo-hygiene.mjs",
-    "ci:quality": "npm run check:repo && npm run lint && npm run build"
+    "ci:quality": "npm run check:repo && npm run lint && npm run build",
+    "openapi:generate": "npm run build --workspace=api && npm run openapi:generate --workspace=api && npm run openapi:generate --workspace=web",
+    "openapi:check": "npm run build --workspace=api && npm run openapi:check --workspace=api && npm run openapi:check --workspace=web",
+    "test:e2e:browser": "playwright test"
   },
   "keywords": [],
   "author": "Viktor Siropol <viktor.siropol.w@gmail.com>",
