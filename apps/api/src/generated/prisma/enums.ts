@@ -90,3 +90,14 @@ export const DataJobStatus = {
 } as const
 
 export type DataJobStatus = (typeof DataJobStatus)[keyof typeof DataJobStatus]
+
+
+export const WarehouseLocationKind = {
+  RECEIVING: 'RECEIVING',
+  STORAGE: 'STORAGE',
+  PICKING: 'PICKING',
+  PACKING: 'PACKING',
+  SHIPPING: 'SHIPPING'
+} as const
+
+export type WarehouseLocationKind = (typeof WarehouseLocationKind)[keyof typeof WarehouseLocationKind]

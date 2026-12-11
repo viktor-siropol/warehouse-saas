@@ -16,6 +16,7 @@ import {
 import { Prisma, StockMovementType } from '../generated/prisma/client.js';
 
 import { PrismaService } from '../prisma/prisma.service.js';
+import { assertUnallocatedAvailable, transferAvailableLocationStock, UNALLOCATED_CODE } from './location-stock.js';
 
 import { AdjustStockDto } from './dto/adjust-stock.dto.js';
 
@@ -125,6 +126,7 @@ export class InventoryService {
     warehouseId: string,
     userId: string,
     dto: ReceiptStockDto,
+    receivingLocationId?: string,
   ) {
     const quantity = this.parsePositiveQuantity(dto.quantity);
 
@@ -197,6 +199,17 @@ export class InventoryService {
             },
           });
 
+          if (receivingLocationId !== undefined) {
+            const unallocated = await tx.warehouseLocation.findUniqueOrThrow({
+              where: { warehouseId_code: { warehouseId, code: UNALLOCATED_CODE } },
+              select: { id: true },
+            });
+            await transferAvailableLocationStock(
+              tx, organizationId, warehouseId, dto.productId,
+              unallocated.id, receivingLocationId, quantity, 'receiving',
+            );
+          }
+
           const movement = await tx.stockMovement.create({
             data: {
               operationId,
@@ -234,6 +247,7 @@ export class InventoryService {
                 quantity: quantity.toString(),
 
                 note: note ?? null,
+                ...(receivingLocationId !== undefined ? { locationId: receivingLocationId } : {}),
               },
             }),
           });
@@ -329,6 +343,8 @@ export class InventoryService {
           if (available.lt(quantity)) {
             throw new ConflictException('Insufficient available stock');
           }
+
+          await assertUnallocatedAvailable(tx, warehouseId, dto.productId, quantity);
 
           const inventory = await tx.inventory.update({
             where: {
@@ -510,6 +526,8 @@ export class InventoryService {
               );
             }
 
+            await assertUnallocatedAvailable(tx, warehouseId, dto.productId, amount);
+
             await tx.inventory.update({
               where: {
                 warehouseId_productId: {
@@ -685,6 +703,8 @@ export class InventoryService {
               'Insufficient available stock in source warehouse',
             );
           }
+
+          await assertUnallocatedAvailable(tx, dto.fromWarehouseId, dto.productId, quantity);
 
           const sourceInventory = await tx.inventory.update({
             where: {

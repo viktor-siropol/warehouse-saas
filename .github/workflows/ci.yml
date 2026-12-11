@@ -138,6 +138,9 @@ jobs:
       - name: Build infrastructure
         run: npm run build --workspace=infra
 
+      - name: Check migration-phase infrastructure (offline)
+        run: node scripts/check-production-migration-synth.mjs
+
       - name: Audit API production dependencies
         run: npm audit --omit=dev --workspace=api --audit-level=critical
 

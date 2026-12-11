@@ -494,6 +494,23 @@ export type EnumDataJobStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumDataJobStatusFilter<$PrismaModel>
 }
 
+export type EnumWarehouseLocationKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.WarehouseLocationKind | Prisma.EnumWarehouseLocationKindFieldRefInput<$PrismaModel>
+  in?: $Enums.WarehouseLocationKind[] | Prisma.ListEnumWarehouseLocationKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WarehouseLocationKind[] | Prisma.ListEnumWarehouseLocationKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWarehouseLocationKindFilter<$PrismaModel> | $Enums.WarehouseLocationKind
+}
+
+export type EnumWarehouseLocationKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WarehouseLocationKind | Prisma.EnumWarehouseLocationKindFieldRefInput<$PrismaModel>
+  in?: $Enums.WarehouseLocationKind[] | Prisma.ListEnumWarehouseLocationKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WarehouseLocationKind[] | Prisma.ListEnumWarehouseLocationKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWarehouseLocationKindWithAggregatesFilter<$PrismaModel> | $Enums.WarehouseLocationKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWarehouseLocationKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWarehouseLocationKindFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -927,6 +944,23 @@ export type NestedEnumDataJobStatusWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDataJobStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDataJobStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumWarehouseLocationKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.WarehouseLocationKind | Prisma.EnumWarehouseLocationKindFieldRefInput<$PrismaModel>
+  in?: $Enums.WarehouseLocationKind[] | Prisma.ListEnumWarehouseLocationKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WarehouseLocationKind[] | Prisma.ListEnumWarehouseLocationKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWarehouseLocationKindFilter<$PrismaModel> | $Enums.WarehouseLocationKind
+}
+
+export type NestedEnumWarehouseLocationKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WarehouseLocationKind | Prisma.EnumWarehouseLocationKindFieldRefInput<$PrismaModel>
+  in?: $Enums.WarehouseLocationKind[] | Prisma.ListEnumWarehouseLocationKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WarehouseLocationKind[] | Prisma.ListEnumWarehouseLocationKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWarehouseLocationKindWithAggregatesFilter<$PrismaModel> | $Enums.WarehouseLocationKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWarehouseLocationKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWarehouseLocationKindFilter<$PrismaModel>
 }
 
 

@@ -420,6 +420,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizations/{organizationId}/product-barcodes/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductBarcodesController_lookup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations/{organizationId}/products": {
         parameters: {
             query?: never;
@@ -431,6 +447,38 @@ export interface paths {
         put?: never;
         post: operations["ProductsController_create"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/barcodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductBarcodesController_list"];
+        put?: never;
+        post: operations["ProductBarcodesController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/barcodes/{barcodeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["ProductBarcodesController_remove"];
         options?: never;
         head?: never;
         patch?: never;
@@ -628,6 +676,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/allocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SalesOrdersController_listAllocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations/{organizationId}/sales-orders/{salesOrderId}/cancel": {
         parameters: {
             query?: never;
@@ -708,6 +772,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SalesOrdersController_pack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/picks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SalesOrdersController_pick"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations/{organizationId}/sales-orders/{salesOrderId}/reservations": {
         parameters: {
             query?: never;
@@ -718,6 +814,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["SalesOrdersController_reserve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/shipments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SalesOrdersController_ship"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/shipping-staging": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SalesOrdersController_stageForShipping"];
         delete?: never;
         options?: never;
         head?: never;
@@ -884,6 +1012,102 @@ export interface paths {
         patch: operations["InventoryController_setReorderPoint"];
         trace?: never;
     };
+    "/organizations/{organizationId}/warehouses/{warehouseId}/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WarehouseLocationsController_list"];
+        put?: never;
+        post: operations["WarehouseLocationsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/warehouses/{warehouseId}/locations/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WarehouseLocationsController_transfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/warehouses/{warehouseId}/locations/{locationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["WarehouseLocationsController_rename"];
+        trace?: never;
+    };
+    "/organizations/{organizationId}/warehouses/{warehouseId}/locations/{locationId}/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WarehouseLocationsController_inventory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/warehouses/{warehouseId}/locations/{locationId}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InventoryController_receiveAtLocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/warehouses/{warehouseId}/locations/{locationId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["WarehouseLocationsController_setStatus"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -968,6 +1192,28 @@ export interface components {
             lastName: string;
             memberships: components["schemas"]["AuthMembershipDto"][];
         };
+        BarcodeLookupResponseDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organizationId: string;
+            product: components["schemas"]["BarcodeProductResponseDto"];
+            /** Format: uuid */
+            productId: string;
+            value: string;
+        };
+        BarcodeProductResponseDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            sku: string;
+        };
+        BarcodeValueDto: {
+            /** @example 0012345678905 */
+            value: string;
+        };
         CategoryReferenceResponseDto: {
             /** Format: uuid */
             id: string;
@@ -1032,6 +1278,12 @@ export interface components {
         CreateWarehouseDto: {
             address?: string;
             code: string;
+            name: string;
+        };
+        CreateWarehouseLocationDto: {
+            /** @example A-01 */
+            code: string;
+            kind: components["schemas"]["WarehouseLocationKind"];
             name: string;
         };
         CustomerCountResponseDto: {
@@ -1268,6 +1520,40 @@ export interface components {
             status: "ok";
             uptimeSeconds: number;
         };
+        LocationStockBalanceDto: {
+            availableQuantity: string;
+            /** Format: uuid */
+            locationId: string;
+            /** Format: uuid */
+            productId: string;
+            quantity: string;
+            reservedQuantity: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            warehouseId: string;
+        };
+        LocationStockItemDto: {
+            availableQuantity: string;
+            /** Format: uuid */
+            locationId: string;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            quantity: string;
+            reservedQuantity: string;
+            sku: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            warehouseId: string;
+        };
+        LocationStockTransferResponseDto: {
+            from: components["schemas"]["LocationStockBalanceDto"];
+            /** Format: uuid */
+            operationId: string;
+            to: components["schemas"]["LocationStockBalanceDto"];
+        };
         LoginDto: {
             /** Format: email */
             email: string;
@@ -1296,6 +1582,15 @@ export interface components {
         };
         /** @enum {string} */
         MembershipRole: "OWNER" | "ADMIN" | "MANAGER" | "WORKER";
+        MoveSalesAllocationDto: {
+            /** Format: uuid */
+            fromLocationId: string;
+            quantity: string;
+            /** Format: uuid */
+            salesOrderItemId: string;
+            /** Format: uuid */
+            toLocationId: string;
+        };
         MovementSummaryResponseDto: {
             /** Format: date */
             date: string;
@@ -1447,6 +1742,17 @@ export interface components {
         OutboxStatusCountResponseDto: {
             count: number;
             status: components["schemas"]["OutboxEventStatus"];
+        };
+        ProductBarcodeResponseDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organizationId: string;
+            /** Format: uuid */
+            productId: string;
+            value: string;
         };
         ProductImportTemplateResponseDto: {
             csv: string;
@@ -1641,6 +1947,9 @@ export interface components {
             organizationSlug: string;
             password: string;
         };
+        RenameWarehouseLocationDto: {
+            name: string;
+        };
         ReorderPointResponseDto: {
             product: components["schemas"]["ProductReferenceResponseDto"];
             /** @description Decimal serialized as a string */
@@ -1657,9 +1966,33 @@ export interface components {
             items: components["schemas"]["ReserveSalesOrderLineDto"][];
         };
         ReserveSalesOrderLineDto: {
+            /** Format: uuid */
+            locationId?: string;
             quantity: string;
             /** Format: uuid */
             salesOrderItemId: string;
+        };
+        SalesAllocationDto: {
+            locationCode: string;
+            /** Format: uuid */
+            locationId: string;
+            locationKind: components["schemas"]["WarehouseLocationKind"];
+            /** Format: uuid */
+            productId: string;
+            quantity: string;
+            /** Format: uuid */
+            salesOrderItemId: string;
+            /** Format: uuid */
+            warehouseId: string;
+        };
+        SalesAllocationMoveResponseDto: {
+            /** Format: uuid */
+            fromLocationId: string;
+            quantity: string;
+            /** Format: uuid */
+            salesOrderItemId: string;
+            /** Format: uuid */
+            toLocationId: string;
         };
         SalesFulfillmentSummaryResponseDto: {
             /** Format: date-time */
@@ -1820,6 +2153,9 @@ export interface components {
         SetReorderPointDto: {
             reorderPoint: string;
         };
+        SetWarehouseLocationStatusDto: {
+            isActive: boolean;
+        };
         StockMovementRecordResponseDto: {
             /** Format: date-time */
             createdAt: string;
@@ -1909,6 +2245,16 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        TransferLocationStockDto: {
+            /** Format: uuid */
+            fromLocationId: string;
+            /** Format: uuid */
+            productId: string;
+            /** @example 2.125 */
+            quantity: string;
+            /** Format: uuid */
+            toLocationId: string;
+        };
         TransferStockDto: {
             /** Format: uuid */
             fromWarehouseId: string;
@@ -1958,6 +2304,22 @@ export interface components {
         WarehouseInventoryResponseDto: {
             items: components["schemas"]["WarehouseInventoryItemResponseDto"][];
             warehouse: components["schemas"]["WarehouseReferenceResponseDto"];
+        };
+        /** @enum {string} */
+        WarehouseLocationKind: "RECEIVING" | "STORAGE" | "PICKING" | "PACKING" | "SHIPPING";
+        WarehouseLocationResponseDto: {
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            kind: components["schemas"]["WarehouseLocationKind"];
+            name: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            warehouseId: string;
         };
         WarehouseReferenceResponseDto: {
             address: string | null;
@@ -2591,6 +2953,29 @@ export interface operations {
             };
         };
     };
+    ProductBarcodesController_lookup: {
+        parameters: {
+            query: {
+                value: string;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BarcodeLookupResponseDto"];
+                };
+            };
+        };
+    };
     ProductsController_findAll: {
         parameters: {
             query?: never;
@@ -2634,6 +3019,76 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProductResponseDto"];
                 };
+            };
+        };
+    };
+    ProductBarcodesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductBarcodeResponseDto"][];
+                };
+            };
+        };
+    };
+    ProductBarcodesController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BarcodeValueDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductBarcodeResponseDto"];
+                };
+            };
+        };
+    };
+    ProductBarcodesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+                barcodeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Barcode removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2955,6 +3410,28 @@ export interface operations {
             };
         };
     };
+    SalesOrdersController_listAllocations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                salesOrderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesAllocationDto"][];
+                };
+            };
+        };
+    };
     SalesOrdersController_cancel: {
         parameters: {
             query?: never;
@@ -3072,6 +3549,58 @@ export interface operations {
             };
         };
     };
+    SalesOrdersController_pack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                salesOrderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveSalesAllocationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesAllocationMoveResponseDto"];
+                };
+            };
+        };
+    };
+    SalesOrdersController_pick: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                salesOrderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveSalesAllocationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesAllocationMoveResponseDto"];
+                };
+            };
+        };
+    };
     SalesOrdersController_reserve: {
         parameters: {
             query?: never;
@@ -3094,6 +3623,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SalesOrderReservedResponseDto"];
+                };
+            };
+        };
+    };
+    SalesOrdersController_ship: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                salesOrderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FulfillSalesOrderDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderFulfilledResponseDto"];
+                };
+            };
+        };
+    };
+    SalesOrdersController_stageForShipping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                salesOrderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveSalesAllocationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesAllocationMoveResponseDto"];
                 };
             };
         };
@@ -3390,6 +3971,184 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReorderPointResponseDto"];
+                };
+            };
+        };
+    };
+    WarehouseLocationsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                warehouseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarehouseLocationResponseDto"][];
+                };
+            };
+        };
+    };
+    WarehouseLocationsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                warehouseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWarehouseLocationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarehouseLocationResponseDto"];
+                };
+            };
+        };
+    };
+    WarehouseLocationsController_transfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                warehouseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferLocationStockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationStockTransferResponseDto"];
+                };
+            };
+        };
+    };
+    WarehouseLocationsController_rename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                warehouseId: string;
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameWarehouseLocationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarehouseLocationResponseDto"];
+                };
+            };
+        };
+    };
+    WarehouseLocationsController_inventory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                warehouseId: string;
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationStockItemDto"][];
+                };
+            };
+        };
+    };
+    InventoryController_receiveAtLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                warehouseId: string;
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptStockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockOperationResponseDto"];
+                };
+            };
+        };
+    };
+    WarehouseLocationsController_setStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                warehouseId: string;
+                locationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetWarehouseLocationStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarehouseLocationResponseDto"];
                 };
             };
         };

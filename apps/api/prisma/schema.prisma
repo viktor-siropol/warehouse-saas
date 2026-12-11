@@ -157,6 +157,8 @@ model Warehouse {
   salesOrders       SalesOrder[]
   salesFulfillments SalesFulfillment[]
 
+  locations WarehouseLocation[]
+
   @@unique([organizationId, code])
   @@index([organizationId, isActive])
 }
@@ -192,6 +194,9 @@ model Product {
   purchaseOrderItems PurchaseOrderItem[]
   salesOrderItems    SalesOrderItem[]
 
+  barcodes ProductBarcode[]
+
+  @@unique([organizationId, id])
   @@unique([organizationId, sku])
   @@index([organizationId, categoryId])
   @@index([organizationId, isActive])
@@ -207,6 +212,8 @@ model Inventory {
 
   warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
   product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  locationInventories LocationInventory[]
 
   @@id([warehouseId, productId])
   @@index([productId])
@@ -412,6 +419,8 @@ model SalesOrderItem {
   product          Product                @relation(fields: [productId], references: [id], onDelete: Restrict)
   fulfillmentItems SalesFulfillmentItem[]
 
+  locationAllocations SalesLocationAllocation[]
+
   @@unique([salesOrderId, productId])
   @@index([productId])
 }
@@ -577,4 +586,76 @@ model DataJobError {
   dataJob DataJob @relation(fields: [dataJobId], references: [id], onDelete: Cascade)
 
   @@index([dataJobId, rowNumber])
+}
+
+enum WarehouseLocationKind {
+  RECEIVING
+  STORAGE
+  PICKING
+  PACKING
+  SHIPPING
+}
+
+model WarehouseLocation {
+  id          String                @id @default(uuid()) @db.Uuid
+  warehouseId String               @db.Uuid
+  code        String                @db.VarChar(64)
+  name        String                @db.VarChar(120)
+  kind        WarehouseLocationKind @default(STORAGE)
+  isActive    Boolean               @default(true)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+
+  inventories LocationInventory[]
+
+  @@unique([warehouseId, code])
+  @@unique([warehouseId, id])
+  @@index([warehouseId, isActive])
+  @@index([warehouseId, kind])
+}
+
+model ProductBarcode {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  productId      String   @db.Uuid
+  value          String   @db.VarChar(128)
+  createdAt      DateTime @default(now())
+
+  product Product @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, value])
+  @@index([organizationId, productId])
+}
+
+model LocationInventory {
+  warehouseId      String   @db.Uuid
+  locationId       String   @db.Uuid
+  productId        String   @db.Uuid
+  quantity         Decimal  @default(0) @db.Decimal(18, 3)
+  reservedQuantity Decimal  @default(0) @db.Decimal(18, 3)
+  updatedAt        DateTime @updatedAt
+
+  location  WarehouseLocation @relation(fields: [warehouseId, locationId], references: [warehouseId, id], onDelete: Restrict)
+  inventory Inventory         @relation(fields: [warehouseId, productId], references: [warehouseId, productId], onDelete: Cascade)
+
+  salesAllocations SalesLocationAllocation[]
+
+  @@id([warehouseId, locationId, productId])
+  @@index([warehouseId, productId])
+}
+
+model SalesLocationAllocation {
+  salesOrderItemId String  @db.Uuid
+  warehouseId      String  @db.Uuid
+  locationId       String  @db.Uuid
+  productId        String  @db.Uuid
+  quantity         Decimal @db.Decimal(18, 3)
+
+  salesOrderItem SalesOrderItem @relation(fields: [salesOrderItemId], references: [id], onDelete: Restrict)
+  inventory LocationInventory @relation(fields: [warehouseId, locationId, productId], references: [warehouseId, locationId, productId], onDelete: Restrict)
+
+  @@id([salesOrderItemId, locationId])
+  @@index([warehouseId, locationId, productId])
 }

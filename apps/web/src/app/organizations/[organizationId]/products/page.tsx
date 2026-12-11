@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { PackagePlus } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -32,6 +34,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
       <PageHeader
         title="Products"
         description="Manage the product catalog used across your warehouses."
+        actions={<Button asChild variant="outline"><Link href={`/organizations/${organizationId}/products/barcodes`}>Product barcodes</Link></Button>}
       />
 
       <Card>

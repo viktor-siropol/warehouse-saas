@@ -46,6 +46,10 @@ import { SuppliersModule } from './suppliers/suppliers.module.js';
 
 import { WarehousesModule } from './warehouses/warehouses.module.js';
 
+import { WarehouseLocationsModule } from './warehouse-locations/warehouse-locations.module.js';
+
+import { ProductBarcodesModule } from './product-barcodes/product-barcodes.module.js';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -65,6 +69,10 @@ import { WarehousesModule } from './warehouses/warehouses.module.js';
     CategoriesModule,
 
     WarehousesModule,
+
+    WarehouseLocationsModule,
+
+    ProductBarcodesModule,
 
     InventoryModule,
 

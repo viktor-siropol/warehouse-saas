@@ -1,0 +1,5 @@
+# Prisma-generated source formatting
+apps/api/src/generated/prisma/** whitespace=-blank-at-eol
+
+# Preserve checksum of the already applied migration
+apps/api/prisma/migrations/20261209171000_add_locations_and_product_barcodes/migration.sql whitespace=-blank-at-eof

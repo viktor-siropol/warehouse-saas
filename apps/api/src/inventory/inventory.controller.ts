@@ -139,6 +139,19 @@ export class InventoryController {
     );
   }
 
+  @Post('warehouses/:warehouseId/locations/:locationId/receipts')
+  @ApiCreatedResponse({ type: StockOperationResponseDto })
+  @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER, MembershipRole.WORKER)
+  receiveAtLocation(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('warehouseId', ParseUUIDPipe) warehouseId: string,
+    @Param('locationId', ParseUUIDPipe) locationId: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: ReceiptStockDto,
+  ) {
+    return this.inventoryService.receiveStock(organizationId, warehouseId, user.id, dto, locationId);
+  }
+
   @Post('warehouses/:warehouseId/inventory/issues')
   @ApiCreatedResponse({ type: StockOperationResponseDto })
   @Roles(

@@ -1,0 +1,54 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsUUID, Matches } from 'class-validator';
+
+export class TransferLocationStockDto {
+  @ApiProperty({ type: String, format: 'uuid' })
+  @IsUUID()
+  fromLocationId!: string;
+
+  @ApiProperty({ type: String, format: 'uuid' })
+  @IsUUID()
+  toLocationId!: string;
+
+  @ApiProperty({ type: String, format: 'uuid' })
+  @IsUUID()
+  productId!: string;
+
+  @ApiProperty({ type: String, example: '2.125' })
+  @IsString()
+  @Matches(/^\d{1,15}(?:\.\d{1,3})?$/)
+  quantity!: string;
+}
+
+export class LocationStockBalanceDto {
+  @ApiProperty({ type: String, format: 'uuid' })
+  warehouseId!: string;
+  @ApiProperty({ type: String, format: 'uuid' })
+  locationId!: string;
+  @ApiProperty({ type: String, format: 'uuid' })
+  productId!: string;
+  @ApiProperty({ type: String })
+  quantity!: string;
+  @ApiProperty({ type: String })
+  reservedQuantity!: string;
+  @ApiProperty({ type: String })
+  availableQuantity!: string;
+  @ApiProperty({ type: String, format: 'date-time' })
+  updatedAt!: string;
+}
+
+export class LocationStockItemDto extends LocationStockBalanceDto {
+  @ApiProperty({ type: String })
+  sku!: string;
+  @ApiProperty({ type: String })
+  productName!: string;
+}
+
+export class LocationStockTransferResponseDto {
+  @ApiProperty({ type: String, format: 'uuid' })
+  operationId!: string;
+  @ApiProperty({ type: LocationStockBalanceDto })
+  from!: LocationStockBalanceDto;
+  @ApiProperty({ type: LocationStockBalanceDto })
+  to!: LocationStockBalanceDto;
+}

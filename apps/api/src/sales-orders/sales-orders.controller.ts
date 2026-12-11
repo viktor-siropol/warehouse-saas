@@ -45,6 +45,7 @@ import { FulfillSalesOrderDto } from './dto/fulfill-sales-order.dto.js';
 import { ReserveSalesOrderDto } from './dto/reserve-sales-order.dto.js';
 
 import { SalesOrdersService } from './sales-orders.service.js';
+import { MoveSalesAllocationDto, SalesAllocationDto, SalesAllocationMoveResponseDto } from './dto/location-allocation.dto.js';
 
 @ApiBearerAuth()
 @Controller('organizations/:organizationId/sales-orders')
@@ -202,6 +203,64 @@ export class SalesOrdersController {
       user.id,
       dto,
     );
+  }
+
+  @Get(':salesOrderId/allocations')
+  @ApiOkResponse({ type: [SalesAllocationDto] })
+  @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER, MembershipRole.WORKER)
+  listAllocations(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('salesOrderId', ParseUUIDPipe) salesOrderId: string,
+  ) {
+    return this.salesOrdersService.listAllocations(organizationId, salesOrderId);
+  }
+
+  @Post(':salesOrderId/picks')
+  @ApiCreatedResponse({ type: SalesAllocationMoveResponseDto })
+  @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER, MembershipRole.WORKER)
+  pick(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('salesOrderId', ParseUUIDPipe) salesOrderId: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: MoveSalesAllocationDto,
+  ) {
+    return this.salesOrdersService.moveReservedStock(organizationId, salesOrderId, user.id, dto, 'pick');
+  }
+
+  @Post(':salesOrderId/packs')
+  @ApiCreatedResponse({ type: SalesAllocationMoveResponseDto })
+  @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER, MembershipRole.WORKER)
+  pack(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('salesOrderId', ParseUUIDPipe) salesOrderId: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: MoveSalesAllocationDto,
+  ) {
+    return this.salesOrdersService.moveReservedStock(organizationId, salesOrderId, user.id, dto, 'pack');
+  }
+
+  @Post(':salesOrderId/shipping-staging')
+  @ApiCreatedResponse({ type: SalesAllocationMoveResponseDto })
+  @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER, MembershipRole.WORKER)
+  stageForShipping(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('salesOrderId', ParseUUIDPipe) salesOrderId: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: MoveSalesAllocationDto,
+  ) {
+    return this.salesOrdersService.moveReservedStock(organizationId, salesOrderId, user.id, dto, 'stage');
+  }
+
+  @Post(':salesOrderId/shipments')
+  @ApiCreatedResponse({ type: SalesOrderFulfilledResponseDto })
+  @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER, MembershipRole.WORKER)
+  ship(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('salesOrderId', ParseUUIDPipe) salesOrderId: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: FulfillSalesOrderDto,
+  ) {
+    return this.salesOrdersService.fulfill(organizationId, salesOrderId, user.id, dto, true);
   }
 
   @Post(':salesOrderId/cancel')

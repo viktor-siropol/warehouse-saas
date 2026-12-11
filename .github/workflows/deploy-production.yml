@@ -2,9 +2,15 @@ name: Deploy production
 
 on:
   workflow_dispatch:
+    inputs:
+      snapshot_id:
+        description: "Recent available encrypted manual RDS snapshot identifier"
+        required: true
+        type: string
 
 permissions:
   contents: read
+  actions: read
   id-token: write
 
 concurrency:
@@ -17,7 +23,7 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     environment: production
 
@@ -30,17 +36,23 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
-      # Step 13: the verified Prisma tree is already migrated on production.
-      # Future schema changes need a reviewed migration-first deployment.
-      - name: Verify approved Prisma baseline
+      - name: Verify reviewed Prisma tree and successful CI
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD:apps/api/prisma)" = "e6b373431400b034e549f2f3eeaee2533609bc0c" || {
-            echo "Prisma tree changed: review migration-first deployment before proceeding."
-            exit 1
-          }
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$(git rev-parse HEAD:apps/api/prisma)" = "$(cat docs/production-prisma-tree.txt)"
+          test "$(git rev-parse f6c8339:apps/api/prisma)" = "e6b373431400b034e549f2f3eeaee2533609bc0c"
+          while IFS= read -r name; do
+            test "$(git rev-parse "HEAD:apps/api/prisma/migrations/$name")" = "$(git rev-parse "f6c8339:apps/api/prisma/migrations/$name")"
+          done < <(git ls-tree --name-only f6c8339:apps/api/prisma/migrations)
+          test "$(find apps/api/prisma/migrations -name migration.sql | wc -l)" = "15"
+          gh run list --workflow ci.yml --branch main --commit "$GITHUB_SHA" --limit 20 --json status,conclusion | jq -e 'any(.[]; .status == "completed" and .conclusion == "success")' >/dev/null
+          echo 'Approved Prisma tree and successful CI verified'
 
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -80,33 +92,77 @@ jobs:
       - name: Verify AWS identity
         run: aws sts get-caller-identity
 
-      - name: Verify existing production migration Lambda
+      - name: Verify migration-phase infrastructure locally
+        run: node scripts/check-production-migration-synth.mjs
+
+      - name: Verify backup and capture current application image digests
+        shell: bash
+        env:
+          SNAPSHOT_ID: ${{ inputs.snapshot_id }}
+          EXPECTED_AWS_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
+        run: bash scripts/production-migration-readonly.sh capture "$RUNNER_TEMP/warehouse-pinned-images.json"
+
+      - name: Deploy migration runner while preserving current application code
+        working-directory: apps/infra
         shell: bash
         run: |
           set -euo pipefail
-          aws lambda invoke \
-            --function-name warehouse-production-migrate \
-            --payload '{}' \
-            --cli-binary-format raw-in-base64-out \
-            --cli-read-timeout 360 \
-            --output json \
-            "$RUNNER_TEMP/warehouse-predeploy-migration.json" \
-            > "$RUNNER_TEMP/warehouse-predeploy-metadata.json"
-          node <<'NODE'
-          const fs = require('node:fs');
-          const path = require('node:path');
-          const assert = require('node:assert/strict');
+          export WAREHOUSE_PINNED_APP_IMAGES="$(cat "$RUNNER_TEMP/warehouse-pinned-images.json")"
+          npx --no-install cdk deploy WarehouseProductionStack \
+            -c publicRegistrationEnabled=false \
+            -c databaseDeletionProtection=true \
+            -c asyncProcessingEnabled=true \
+            --require-approval never
+
+      - name: Verify original application images are still deployed
+        shell: bash
+        env:
+          EXPECTED_AWS_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
+        run: bash scripts/production-migration-readonly.sh verify "$RUNNER_TEMP/warehouse-pinned-images.json"
+
+      - name: Apply reviewed migrations before deploying new application code
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
+          import { readMigrationContract } from './apps/api/lambda/migration-contract.mjs';
+          const contract = readMigrationContract('apps/api/prisma/migrations');
+          assert.equal(contract.migrationCount, 15);
+          fs.writeFileSync(path.join(process.env.RUNNER_TEMP, 'warehouse-migration-expected.json'), JSON.stringify(contract));
+          fs.writeFileSync(path.join(process.env.RUNNER_TEMP, 'warehouse-migration-payload.json'), JSON.stringify({
+            mode: 'deploy', expectedCount: contract.migrationCount, expectedFingerprint: contract.migrationFingerprint,
+          }));
+          NODE
+          aws lambda invoke --function-name warehouse-production-migrate \
+            --payload "fileb://$RUNNER_TEMP/warehouse-migration-payload.json" \
+            --cli-read-timeout 360 --output json \
+            "$RUNNER_TEMP/warehouse-migration-result.json" > "$RUNNER_TEMP/warehouse-migration-meta.json"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
           const read = name => JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, name), 'utf8'));
-          const meta = read('warehouse-predeploy-metadata.json');
+          const meta = read('warehouse-migration-meta.json');
           assert.equal(meta.StatusCode, 200);
-          assert.ok(!meta.FunctionError, 'Existing migration Lambda failed');
-          assert.equal(read('warehouse-predeploy-migration.json').status, 'ok');
-          console.log('Existing production migration Lambda verified');
+          assert.ok(!meta.FunctionError, 'Migration Lambda failed; inspect CloudWatch before retrying');
+          const result = read('warehouse-migration-result.json');
+          const expected = read('warehouse-migration-expected.json');
+          assert.equal(result.status, 'ok');
+          assert.equal(result.mode, 'deploy');
+          assert.equal(result.migrationCount, expected.migrationCount);
+          assert.equal(result.migrationFingerprint, expected.migrationFingerprint);
+          console.log('Production migrations completed and status verified BEFORE application deployment');
           NODE
 
-      - name: Deploy production stack
+      - name: Deploy production stack with new application code
         working-directory: apps/infra
+        shell: bash
         run: |
+          set -euo pipefail
+          unset WAREHOUSE_PINNED_APP_IMAGES
           npx --no-install cdk deploy \
             WarehouseProductionStack \
             -c publicRegistrationEnabled=false \
@@ -150,51 +206,29 @@ jobs:
           );
           NODE
 
-      - name: Apply Prisma migrations
+      - name: Verify production migrations after application deployment (read-only)
         shell: bash
         run: |
           set -euo pipefail
-
-          INVOKE_RESULT="$(
-            aws lambda invoke \
-              --function-name '${{ steps.outputs.outputs.migration_function }}' \
-              --payload '{}' \
-              --cli-binary-format raw-in-base64-out \
-              --cli-read-timeout 360 \
-              migration-response.json
-          )"
-
-          echo "$INVOKE_RESULT"
-
-          if echo "$INVOKE_RESULT" | grep -q '"FunctionError"'; then
-            echo "Migration Lambda returned FunctionError"
-            cat migration-response.json
-            exit 1
-          fi
-
-          node <<'NODE'
-          const fs = require('node:fs');
-
-          const result =
-            JSON.parse(
-              fs.readFileSync(
-                'migration-response.json',
-                'utf8',
-              ),
-            );
-
-          if (
-            result.status !==
-            'ok'
-          ) {
-            throw new Error(
-              `Unexpected migration response: ${JSON.stringify(result)}`,
-            );
-          }
-
-          console.log(
-            'Production migrations completed',
-          );
+          aws lambda invoke --function-name warehouse-production-migrate \
+            --payload '{"mode":"status"}' --cli-binary-format raw-in-base64-out \
+            --cli-read-timeout 360 --output json \
+            "$RUNNER_TEMP/warehouse-migration-final.json" > "$RUNNER_TEMP/warehouse-migration-final-meta.json"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
+          const read = name => JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, name), 'utf8'));
+          const meta = read('warehouse-migration-final-meta.json');
+          assert.equal(meta.StatusCode, 200);
+          assert.ok(!meta.FunctionError);
+          const expected = read('warehouse-migration-expected.json');
+          const result = read('warehouse-migration-final.json');
+          assert.equal(result.status, 'ok');
+          assert.equal(result.mode, 'status');
+          assert.equal(result.migrationCount, expected.migrationCount);
+          assert.equal(result.migrationFingerprint, expected.migrationFingerprint);
+          console.log('Production migration status verified after deployment');
           NODE
 
       - name: Verify production readiness

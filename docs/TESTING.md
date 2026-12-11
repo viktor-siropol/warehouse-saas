@@ -54,6 +54,12 @@ Do not use the test registration settings on deployed infrastructure.
 API E2E covers auth, validation, organization isolation, products, inventory,
 purchase orders and sales orders. Browser E2E covers protected routes,
 registration and retrying an invalid login before opening products.
+Step 15 adds locations, barcode ownership and lookup, decimal location balances,
+receiving/putaway, physical sales allocations, picking/packing/shipping,
+partial shipments, cancellation, concurrent stock operations and safe location
+activation/deactivation. The fourth browser test covers the full physical
+workflow, including barcode lookup with Enter. The expected suites contain
+32 unit tests, 26 API E2E tests and 4 browser E2E tests.
 The CI workflow runs contract checks and the tests against its dedicated
 `warehouse_ci` database. Local success does not prove CI success.
 

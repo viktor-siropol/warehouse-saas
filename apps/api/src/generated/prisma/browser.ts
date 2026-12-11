@@ -137,3 +137,23 @@ export type DataJob = Prisma.DataJobModel
  * 
  */
 export type DataJobError = Prisma.DataJobErrorModel
+/**
+ * Model WarehouseLocation
+ * 
+ */
+export type WarehouseLocation = Prisma.WarehouseLocationModel
+/**
+ * Model ProductBarcode
+ * 
+ */
+export type ProductBarcode = Prisma.ProductBarcodeModel
+/**
+ * Model LocationInventory
+ * 
+ */
+export type LocationInventory = Prisma.LocationInventoryModel
+/**
+ * Model SalesLocationAllocation
+ * 
+ */
+export type SalesLocationAllocation = Prisma.SalesLocationAllocationModel

@@ -309,6 +309,75 @@
         ],
         "type": "object"
       },
+      "BarcodeLookupResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "organizationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/BarcodeProductResponseDto"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "productId",
+          "value",
+          "createdAt",
+          "product"
+        ],
+        "type": "object"
+      },
+      "BarcodeProductResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "name"
+        ],
+        "type": "object"
+      },
+      "BarcodeValueDto": {
+        "properties": {
+          "value": {
+            "example": "0012345678905",
+            "maxLength": 128,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "type": "object"
+      },
       "CategoryReferenceResponseDto": {
         "properties": {
           "id": {
@@ -549,6 +618,34 @@
         "required": [
           "name",
           "code"
+        ],
+        "type": "object"
+      },
+      "CreateWarehouseLocationDto": {
+        "properties": {
+          "code": {
+            "example": "A-01",
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WarehouseLocationKind"
+              }
+            ]
+          },
+          "name": {
+            "maxLength": 120,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "code",
+          "kind"
         ],
         "type": "object"
       },
@@ -1431,6 +1528,112 @@
         ],
         "type": "object"
       },
+      "LocationStockBalanceDto": {
+        "properties": {
+          "availableQuantity": {
+            "type": "string"
+          },
+          "locationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "reservedQuantity": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "warehouseId",
+          "locationId",
+          "productId",
+          "quantity",
+          "reservedQuantity",
+          "availableQuantity",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "LocationStockItemDto": {
+        "properties": {
+          "availableQuantity": {
+            "type": "string"
+          },
+          "locationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "reservedQuantity": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "warehouseId",
+          "locationId",
+          "productId",
+          "quantity",
+          "reservedQuantity",
+          "availableQuantity",
+          "updatedAt",
+          "sku",
+          "productName"
+        ],
+        "type": "object"
+      },
+      "LocationStockTransferResponseDto": {
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/LocationStockBalanceDto"
+          },
+          "operationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "to": {
+            "$ref": "#/components/schemas/LocationStockBalanceDto"
+          }
+        },
+        "required": [
+          "operationId",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
       "LoginDto": {
         "properties": {
           "email": {
@@ -1522,6 +1725,32 @@
           "WORKER"
         ],
         "type": "string"
+      },
+      "MoveSalesAllocationDto": {
+        "properties": {
+          "fromLocationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "salesOrderItemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "toLocationId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderItemId",
+          "fromLocationId",
+          "toLocationId",
+          "quantity"
+        ],
+        "type": "object"
       },
       "MovementSummaryResponseDto": {
         "properties": {
@@ -2094,6 +2323,37 @@
         "required": [
           "status",
           "count"
+        ],
+        "type": "object"
+      },
+      "ProductBarcodeResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "organizationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "productId",
+          "value",
+          "createdAt"
         ],
         "type": "object"
       },
@@ -2778,6 +3038,19 @@
         ],
         "type": "object"
       },
+      "RenameWarehouseLocationDto": {
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "ReorderPointResponseDto": {
         "properties": {
           "product": {
@@ -2830,6 +3103,10 @@
       },
       "ReserveSalesOrderLineDto": {
         "properties": {
+          "locationId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "quantity": {
             "type": "string"
           },
@@ -2840,6 +3117,75 @@
         },
         "required": [
           "salesOrderItemId",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "SalesAllocationDto": {
+        "properties": {
+          "locationCode": {
+            "type": "string"
+          },
+          "locationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "locationKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WarehouseLocationKind"
+              }
+            ]
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "salesOrderItemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderItemId",
+          "warehouseId",
+          "productId",
+          "locationId",
+          "locationCode",
+          "locationKind",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "SalesAllocationMoveResponseDto": {
+        "properties": {
+          "fromLocationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "salesOrderItemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "toLocationId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderItemId",
+          "fromLocationId",
+          "toLocationId",
           "quantity"
         ],
         "type": "object"
@@ -3389,6 +3735,17 @@
         ],
         "type": "object"
       },
+      "SetWarehouseLocationStatusDto": {
+        "properties": {
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isActive"
+        ],
+        "type": "object"
+      },
       "StockMovementRecordResponseDto": {
         "properties": {
           "createdAt": {
@@ -3698,6 +4055,34 @@
         ],
         "type": "object"
       },
+      "TransferLocationStockDto": {
+        "properties": {
+          "fromLocationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "example": "2.125",
+            "pattern": "^\\d{1,15}(?:\\.\\d{1,3})?$",
+            "type": "string"
+          },
+          "toLocationId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromLocationId",
+          "toLocationId",
+          "productId",
+          "quantity"
+        ],
+        "type": "object"
+      },
       "TransferStockDto": {
         "properties": {
           "fromWarehouseId": {
@@ -3866,6 +4251,63 @@
         "required": [
           "warehouse",
           "items"
+        ],
+        "type": "object"
+      },
+      "WarehouseLocationKind": {
+        "enum": [
+          "RECEIVING",
+          "STORAGE",
+          "PICKING",
+          "PACKING",
+          "SHIPPING"
+        ],
+        "type": "string"
+      },
+      "WarehouseLocationResponseDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WarehouseLocationKind"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "warehouseId",
+          "code",
+          "name",
+          "kind",
+          "isActive",
+          "createdAt",
+          "updatedAt"
         ],
         "type": "object"
       },
@@ -5061,6 +5503,52 @@
         ]
       }
     },
+    "/organizations/{organizationId}/product-barcodes/lookup": {
+      "get": {
+        "operationId": "ProductBarcodesController_lookup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "value",
+            "required": true,
+            "schema": {
+              "example": "0012345678905",
+              "maxLength": 128,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarcodeLookupResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ProductBarcodes"
+        ]
+      }
+    },
     "/organizations/{organizationId}/products": {
       "get": {
         "operationId": "ProductsController_findAll",
@@ -5139,6 +5627,147 @@
         ],
         "tags": [
           "Products"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/products/{productId}/barcodes": {
+      "get": {
+        "operationId": "ProductBarcodesController_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProductBarcodeResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ProductBarcodes"
+        ]
+      },
+      "post": {
+        "operationId": "ProductBarcodesController_add",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BarcodeValueDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductBarcodeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ProductBarcodes"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/products/{productId}/barcodes/{barcodeId}": {
+      "delete": {
+        "operationId": "ProductBarcodesController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "barcodeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Barcode removed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ProductBarcodes"
         ]
       }
     },
@@ -5748,6 +6377,52 @@
         ]
       }
     },
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/allocations": {
+      "get": {
+        "operationId": "SalesOrdersController_listAllocations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "salesOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SalesAllocationDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
     "/organizations/{organizationId}/sales-orders/{salesOrderId}/cancel": {
       "post": {
         "operationId": "SalesOrdersController_cancel",
@@ -5984,6 +6659,112 @@
         ]
       }
     },
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/packs": {
+      "post": {
+        "operationId": "SalesOrdersController_pack",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "salesOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveSalesAllocationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesAllocationMoveResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/picks": {
+      "post": {
+        "operationId": "SalesOrdersController_pick",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "salesOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveSalesAllocationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesAllocationMoveResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
     "/organizations/{organizationId}/sales-orders/{salesOrderId}/reservations": {
       "post": {
         "operationId": "SalesOrdersController_reserve",
@@ -6021,6 +6802,112 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SalesOrderReservedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/shipments": {
+      "post": {
+        "operationId": "SalesOrdersController_ship",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "salesOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FulfillSalesOrderDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderFulfilledResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "SalesOrders"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/sales-orders/{salesOrderId}/shipping-staging": {
+      "post": {
+        "operationId": "SalesOrdersController_stageForShipping",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "salesOrderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveSalesAllocationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesAllocationMoveResponseDto"
                 }
               }
             },
@@ -6631,6 +7518,393 @@
         ],
         "tags": [
           "Inventory"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses/{warehouseId}/locations": {
+      "get": {
+        "operationId": "WarehouseLocationsController_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WarehouseLocationResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "WarehouseLocations"
+        ]
+      },
+      "post": {
+        "operationId": "WarehouseLocationsController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWarehouseLocationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseLocationResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "WarehouseLocations"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses/{warehouseId}/locations/transfers": {
+      "post": {
+        "operationId": "WarehouseLocationsController_transfer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferLocationStockDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationStockTransferResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "WarehouseLocations"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses/{warehouseId}/locations/{locationId}": {
+      "patch": {
+        "operationId": "WarehouseLocationsController_rename",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "locationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameWarehouseLocationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseLocationResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "WarehouseLocations"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses/{warehouseId}/locations/{locationId}/inventory": {
+      "get": {
+        "operationId": "WarehouseLocationsController_inventory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "locationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LocationStockItemDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "WarehouseLocations"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses/{warehouseId}/locations/{locationId}/receipts": {
+      "post": {
+        "operationId": "InventoryController_receiveAtLocation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "locationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptStockDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockOperationResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/warehouses/{warehouseId}/locations/{locationId}/status": {
+      "patch": {
+        "operationId": "WarehouseLocationsController_setStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "warehouseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "locationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetWarehouseLocationStatusDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseLocationResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "WarehouseLocations"
         ]
       }
     }

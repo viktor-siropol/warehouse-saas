@@ -896,6 +896,28 @@ export class WarehouseProductionStack
      * =====================================================
      */
 
+    // Migration phase: reuse the exact currently deployed application images.
+    // The migration runner remains a fresh image in both phases.
+    const applicationNames = ["api", "outbox-publisher", "outbox-worker", "data-job-worker", "email-worker"] as const;
+    const pinsRaw = process.env.WAREHOUSE_PINNED_APP_IMAGES;
+    const pins = pinsRaw ? JSON.parse(pinsRaw) as Record<string, string> : undefined;
+    if (pins && (props.previousApiImageUri || Object.keys(pins).length !== applicationNames.length ||
+      applicationNames.some(name => typeof pins[name] !== "string"))) {
+      throw new Error("Migration phase requires exactly five application image digests");
+    }
+    const pinnedApplicationCode = (name: typeof applicationNames[number], cmd?: string[]) => {
+      if (!pins) return undefined;
+      const match = /^(\d{12})\.dkr\.ecr\.([a-z0-9-]+)\.amazonaws\.com\/([a-z0-9._/-]+)@(sha256:[a-f0-9]{64})$/.exec(pins[name]);
+      if (!match || match[1] !== this.account || match[2] !== this.region) {
+        throw new Error(`Invalid migration phase image digest for ${name}`);
+      }
+      const [, , , repositoryName, digest] = match;
+      return lambda.DockerImageCode.fromEcr(
+        ecr.Repository.fromRepositoryName(this, `Pinned-${name}`, repositoryName),
+        { tagOrDigest: digest, ...(cmd ? { cmd } : {}) },
+      );
+    };
+
     let previousApiCode: lambda.DockerImageCode | undefined;
     if (props.previousApiImageUri) {
       const match = /^(\d{12})\.dkr\.ecr\.([a-z0-9-]+)\.amazonaws\.com\/([a-z0-9._/-]+)@(sha256:[a-f0-9]{64})$/.exec(props.previousApiImageUri);
@@ -921,7 +943,7 @@ export class WarehouseProductionStack
             "Warehouse SaaS production NestJS API",
 
           code:
-            previousApiCode ?? lambda.DockerImageCode
+            pinnedApplicationCode("api") ?? previousApiCode ?? lambda.DockerImageCode
               .fromImageAsset(
                 repositoryRoot,
                 {
@@ -992,7 +1014,7 @@ export class WarehouseProductionStack
             "Publishes PostgreSQL transactional outbox events to SQS",
 
           code:
-            lambda.DockerImageCode
+            pinnedApplicationCode("outbox-publisher", ["apps/api/dist/aws/outbox-publisher.handler"]) ?? lambda.DockerImageCode
               .fromImageAsset(
                 repositoryRoot,
                 {
@@ -1073,7 +1095,7 @@ export class WarehouseProductionStack
             "Processes Warehouse domain events from SQS",
 
           code:
-            lambda.DockerImageCode
+            pinnedApplicationCode("outbox-worker", ["apps/api/dist/aws/outbox-worker.handler"]) ?? lambda.DockerImageCode
               .fromImageAsset(
                 repositoryRoot,
                 {
@@ -1168,7 +1190,7 @@ export class WarehouseProductionStack
             "Processes asynchronous Warehouse data jobs",
 
           code:
-            lambda.DockerImageCode
+            pinnedApplicationCode("data-job-worker", ["apps/api/dist/aws/data-job-worker.handler"]) ?? lambda.DockerImageCode
               .fromImageAsset(
                 repositoryRoot,
                 {
@@ -1259,7 +1281,7 @@ export class WarehouseProductionStack
             "Sends Warehouse transactional notification emails through SES",
 
           code:
-            lambda.DockerImageCode
+            pinnedApplicationCode("email-worker", ["apps/api/dist/aws/notification-email.handler"]) ?? lambda.DockerImageCode
               .fromImageAsset(
                 repositoryRoot,
                 {

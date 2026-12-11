@@ -74,7 +74,11 @@ export const ModelName = {
   OutboxEvent: 'OutboxEvent',
   Notification: 'Notification',
   DataJob: 'DataJob',
-  DataJobError: 'DataJobError'
+  DataJobError: 'DataJobError',
+  WarehouseLocation: 'WarehouseLocation',
+  ProductBarcode: 'ProductBarcode',
+  LocationInventory: 'LocationInventory',
+  SalesLocationAllocation: 'SalesLocationAllocation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -452,6 +456,54 @@ export const DataJobErrorScalarFieldEnum = {
 } as const
 
 export type DataJobErrorScalarFieldEnum = (typeof DataJobErrorScalarFieldEnum)[keyof typeof DataJobErrorScalarFieldEnum]
+
+
+export const WarehouseLocationScalarFieldEnum = {
+  id: 'id',
+  warehouseId: 'warehouseId',
+  code: 'code',
+  name: 'name',
+  kind: 'kind',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WarehouseLocationScalarFieldEnum = (typeof WarehouseLocationScalarFieldEnum)[keyof typeof WarehouseLocationScalarFieldEnum]
+
+
+export const ProductBarcodeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  productId: 'productId',
+  value: 'value',
+  createdAt: 'createdAt'
+} as const
+
+export type ProductBarcodeScalarFieldEnum = (typeof ProductBarcodeScalarFieldEnum)[keyof typeof ProductBarcodeScalarFieldEnum]
+
+
+export const LocationInventoryScalarFieldEnum = {
+  warehouseId: 'warehouseId',
+  locationId: 'locationId',
+  productId: 'productId',
+  quantity: 'quantity',
+  reservedQuantity: 'reservedQuantity',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LocationInventoryScalarFieldEnum = (typeof LocationInventoryScalarFieldEnum)[keyof typeof LocationInventoryScalarFieldEnum]
+
+
+export const SalesLocationAllocationScalarFieldEnum = {
+  salesOrderItemId: 'salesOrderItemId',
+  warehouseId: 'warehouseId',
+  locationId: 'locationId',
+  productId: 'productId',
+  quantity: 'quantity'
+} as const
+
+export type SalesLocationAllocationScalarFieldEnum = (typeof SalesLocationAllocationScalarFieldEnum)[keyof typeof SalesLocationAllocationScalarFieldEnum]
 
 
 export const SortOrder = {

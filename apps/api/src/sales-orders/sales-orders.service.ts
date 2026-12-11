@@ -1,3 +1,6 @@
+import { assertUnallocatedAvailable } from '../inventory/location-stock.js';
+import { lockStock, reservePhysical, releasePhysical, consumeShipping, allocatedQuantity, moveAllocation } from './location-allocations.js';
+import { MoveSalesAllocationDto } from './dto/location-allocation.dto.js';
 import {
   BadRequestException,
   ConflictException,
@@ -639,6 +642,7 @@ export class SalesOrdersService {
       salesOrderItemId: item.salesOrderItemId,
 
       quantity: this.parsePositiveQuantity(item.quantity),
+      locationId: item.locationId,
     }));
 
     return this.runSerializableTransaction(() =>
@@ -767,6 +771,13 @@ export class SalesOrdersService {
               throw new ConflictException('Insufficient available stock');
             }
 
+            await lockStock(tx, salesOrder.warehouseId, item.productId);
+            if (line.locationId !== undefined) {
+              await reservePhysical(tx, salesOrder.warehouseId, item, line.locationId, line.quantity);
+            } else {
+              await assertUnallocatedAvailable(tx, salesOrder.warehouseId, item.productId, line.quantity);
+            }
+
             await tx.inventory.update({
               where: {
                 warehouseId_productId: {
@@ -841,6 +852,7 @@ export class SalesOrdersService {
                   salesOrderItemId: item.salesOrderItemId,
 
                   quantity: item.quantity.toString(),
+                  ...(item.locationId === undefined ? {} : { locationId: item.locationId }),
                 })),
               },
             }),
@@ -889,6 +901,7 @@ export class SalesOrdersService {
     userId: string,
 
     dto: FulfillSalesOrderDto,
+    shipping = false,
   ) {
     const uniqueItemIds = new Set(
       dto.items.map((item) => item.salesOrderItemId),
@@ -1029,6 +1042,16 @@ export class SalesOrdersService {
               throw new ConflictException(
                 'Inventory reservation state is inconsistent',
               );
+            }
+
+            await lockStock(tx, salesOrder.warehouseId, item.productId);
+            if (shipping) {
+              await consumeShipping(tx, salesOrder.warehouseId, item, line.quantity);
+            } else {
+              const physical = await allocatedQuantity(tx, item.id);
+              if (item.reservedQuantity.minus(physical).lt(line.quantity)) {
+                throw new ConflictException('Physical reservations must be shipped through the location workflow');
+              }
             }
 
             await tx.inventory.update({
@@ -1280,6 +1303,9 @@ export class SalesOrdersService {
               );
             }
 
+            await lockStock(tx, salesOrder.warehouseId, item.productId);
+            await releasePhysical(tx, salesOrder.warehouseId, item);
+
             await tx.inventory.update({
               where: {
                 warehouseId_productId: {
@@ -1362,6 +1388,61 @@ export class SalesOrdersService {
         },
       ),
     );
+  }
+
+  async listAllocations(organizationId: string, salesOrderId: string) {
+    const order = await this.prisma.salesOrder.findFirst({
+      where: { id: salesOrderId, organizationId },
+      select: { id: true },
+    });
+    if (!order) throw new NotFoundException('Sales order not found in this organization');
+    const rows = await this.prisma.salesLocationAllocation.findMany({
+      where: { salesOrderItem: { salesOrderId: order.id } },
+      include: { inventory: { include: { location: true } } },
+      orderBy: [{ salesOrderItemId: 'asc' }, { locationId: 'asc' }],
+    });
+    return rows.map(row => ({
+      salesOrderItemId: row.salesOrderItemId,
+      warehouseId: row.warehouseId,
+      productId: row.productId,
+      locationId: row.locationId,
+      locationCode: row.inventory.location.code,
+      locationKind: row.inventory.location.kind,
+      quantity: row.quantity.toString(),
+    }));
+  }
+
+  async moveReservedStock(
+    organizationId: string, salesOrderId: string, userId: string,
+    dto: MoveSalesAllocationDto, stage: 'pick' | 'pack' | 'stage',
+  ) {
+    const quantity = this.parsePositiveQuantity(dto.quantity);
+    return this.runSerializableTransaction(() => this.prisma.$transaction(async tx => {
+      const order = await tx.salesOrder.findFirst({
+        where: { id: salesOrderId, organizationId },
+        select: { id: true, warehouseId: true, status: true,
+          warehouse: { select: { isActive: true } },
+          items: { select: { id: true, productId: true, reservedQuantity: true } } },
+      });
+      if (!order) throw new NotFoundException('Sales order not found in this organization');
+      if (!order.warehouse.isActive || ![
+        SalesOrderStatus.PARTIALLY_RESERVED, SalesOrderStatus.RESERVED, SalesOrderStatus.PARTIALLY_FULFILLED,
+      ].some(status => status === order.status)) {
+        throw new ConflictException('Sales order is not open for location operations');
+      }
+      const item = order.items.find(row => row.id === dto.salesOrderItemId);
+      if (!item) throw new BadRequestException('Item does not belong to this sales order');
+      await lockStock(tx, order.warehouseId, item.productId);
+      const result = await moveAllocation(tx, order.warehouseId, item, dto.fromLocationId, dto.toLocationId, quantity, stage);
+      await tx.auditLog.create({ data: createAuditLogData({
+        organizationId, actorUserId: userId,
+        action: stage === 'pick' ? AUDIT_ACTION.SALES_ORDER_PICKED : stage === 'pack' ? AUDIT_ACTION.SALES_ORDER_PACKED : AUDIT_ACTION.SALES_ORDER_STAGED,
+        entityType: AUDIT_ENTITY_TYPE.SALES_ORDER, entityId: order.id,
+        metadata: { salesOrderItemId: item.id, fromLocationId: dto.fromLocationId,
+          toLocationId: dto.toLocationId, quantity: quantity.toString() },
+      }) });
+      return result;
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 5_000, timeout: 10_000 }));
   }
 
   private determineReservationStatus(

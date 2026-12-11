@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/page-header";
 
 import { Badge } from "@/components/ui/badge";
@@ -52,12 +54,15 @@ export default async function InventoryPage({ params }: InventoryPageProps) {
       <PageHeader
         title={inventory.warehouse.name}
         description={`${inventory.warehouse.code} · Inventory operations and stock levels`}
-        actions={<Badge variant="secondary">Active warehouse</Badge>}
+        actions={<div className="flex items-center gap-2">
+          <Badge variant="secondary">Active warehouse</Badge>
+          <Button asChild variant="outline"><Link href={`/organizations/${organizationId}/warehouses/${warehouseId}/locations`}>Locations</Link></Button>
+        </div>}
       />
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Stock operations</CardTitle>
+          <CardTitle className="text-base">Stock operations — unallocated stock</CardTitle>
         </CardHeader>
 
         <CardContent>

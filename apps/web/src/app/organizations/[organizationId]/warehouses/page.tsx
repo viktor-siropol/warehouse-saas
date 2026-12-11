@@ -43,7 +43,8 @@ export default async function WarehousesPage({ params }: WarehousesPageProps) {
     <>
       <PageHeader
         title="Warehouses"
-        description="Manage physical warehouse locations and access their inventory."
+        description="Manage warehouses, physical locations and inventory."
+        actions={<Button asChild variant="outline"><Link href={`/organizations/${organizationId}/products/barcodes`}>Product barcodes</Link></Button>}
       />
 
       {canManage && (
@@ -107,6 +108,10 @@ export default async function WarehousesPage({ params }: WarehousesPageProps) {
                       </Link>
                     </Button>
                   )}
+
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/organizations/${organizationId}/warehouses/${warehouse.id}/locations`}>Locations</Link>
+                  </Button>
 
                   {canManage && (
                     <WarehouseStatusButton

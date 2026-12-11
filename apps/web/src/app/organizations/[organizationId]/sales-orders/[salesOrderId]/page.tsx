@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 
 import { Badge } from "@/components/ui/badge";
@@ -80,7 +81,10 @@ export default async function SalesOrderPage({ params }: Props) {
       <PageHeader
         title={salesOrder.number}
         description={`${salesOrder.customerNameSnapshot} · ${salesOrder.warehouse.code}`}
-        actions={<Badge variant="outline">{salesOrder.status}</Badge>}
+        actions={<div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline">{salesOrder.status}</Badge>
+          <Button asChild variant="outline"><Link href={`/organizations/${organizationId}/sales-orders/${salesOrderId}/locations`}>Physical location workflow</Link></Button>
+        </div>}
       />
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -224,7 +228,7 @@ export default async function SalesOrderPage({ params }: Props) {
       {canReserve && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Reserve stock</CardTitle>
+            <CardTitle className="text-base">Reserve stock — unallocated</CardTitle>
           </CardHeader>
 
           <CardContent>
@@ -239,7 +243,7 @@ export default async function SalesOrderPage({ params }: Props) {
       {canFulfill && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Fulfill order</CardTitle>
+            <CardTitle className="text-base">Fulfill order — unallocated</CardTitle>
           </CardHeader>
 
           <CardContent>
