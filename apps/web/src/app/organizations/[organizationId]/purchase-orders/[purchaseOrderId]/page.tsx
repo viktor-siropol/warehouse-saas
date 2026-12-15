@@ -29,6 +29,10 @@ import { AddPurchaseOrderItemForm } from "@/features/purchase-orders/components/
 import { ReceivePurchaseOrderForm } from "@/features/purchase-orders/components/receive-purchase-order-form";
 
 import { getProducts } from "@/features/products/api/get-products";
+import { getOrderLots } from "@/features/lot-workflow/api";
+import { getLocations } from "@/features/location-workflow/api";
+import type { Location } from "@/features/location-workflow/types";
+import type { LotsByProduct } from "@/features/lot-workflow/types";
 
 type Props = {
   params: Promise<{
@@ -58,6 +62,7 @@ export default async function PurchaseOrderPage({ params }: Props) {
   const canReceive =
     purchaseOrder.status === "SUBMITTED" ||
     purchaseOrder.status === "PARTIALLY_RECEIVED";
+  const [lots, locations]: [LotsByProduct, Location[]] = canReceive ? await Promise.all([getOrderLots(organizationId, purchaseOrder.items.map(item => item.product.id)), getLocations(organizationId, purchaseOrder.warehouse.id)]) : [{}, []];
 
   return (
     <>
@@ -219,6 +224,8 @@ export default async function PurchaseOrderPage({ params }: Props) {
             <ReceivePurchaseOrderForm
               organizationId={organizationId}
               purchaseOrder={purchaseOrder}
+              lots={lots}
+              receivingLocations={locations.filter(row => row.isActive && row.kind === "RECEIVING")}
             />
           </CardContent>
         </Card>

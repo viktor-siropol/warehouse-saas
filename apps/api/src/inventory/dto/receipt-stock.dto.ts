@@ -1,5 +1,7 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsOptional,
+  ValidateIf,
   IsString,
   IsUUID,
   Matches,
@@ -11,6 +13,11 @@ import { UNSIGNED_STOCK_DECIMAL_PATTERN } from './decimal-patterns.js';
 export class ReceiptStockDto {
   @IsUUID()
   productId!: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsUUID()
+  lotId?: string;
 
   @IsString()
   @Matches(UNSIGNED_STOCK_DECIMAL_PATTERN, {

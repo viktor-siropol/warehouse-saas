@@ -104,7 +104,7 @@ AWS_ROLE_ARN
 
 These values are identifiers, not credentials.
 
-## Production deployment order
+## Initial production bootstrap (historical)
 
 1. Build and validate locally.
 2. Authenticate locally to AWS using temporary credentials.
@@ -122,3 +122,32 @@ These values are identifiers, not credentials.
 14. Verify login through the deployed Web application.
 15. Configure the GitHub `production` Environment.
 16. Use the GitHub deployment workflow for subsequent deployments.
+
+## Subsequent production deployments (Step 16)
+
+Use the manual `Deploy production` GitHub workflow, not the initial bootstrap
+procedure. Do not enable public registration or run an ad hoc CDK deploy.
+
+1. Review and stage the Prisma tree and unchanged previous migrations.
+2. Push the reviewed commit to main and require successful CI for that commit.
+3. Create a fresh encrypted manual snapshot of the actual production RDS
+   instance in eu-central-1 and wait until Available. It must be less than
+   24 hours old at workflow execution.
+4. Dispatch Deploy production on main with the snapshot identifier.
+5. The workflow preserves the five deployed application image digests while
+   updating the migration runner, applies the reviewed 17-migration contract,
+   verifies it, then deploys new application images.
+6. Require successful migration status, API readiness and registration HTTP
+   403 after deployment. Verify the Vercel production deployment matches the
+   same commit and run read-only smoke tests.
+
+Vercel Git integration can deploy automatically before AWS. Avoid using the
+application during this rollout; lot-dependent existing order pages may fail
+against the old API. Do not create test stock or orders in production. A smoke
+test may skip detail pages if the production organization has no matching data;
+report skips explicitly rather than calling them passes.
+
+Stop on any failed deployment phase. Inspect the failed job and migration
+status before considering retry or recovery. Never reset the database or
+modify an already-applied migration. See [warehouse locations](WAREHOUSE_LOCATIONS.md)
+and [lot tracking](WAREHOUSE_LOTS.md).

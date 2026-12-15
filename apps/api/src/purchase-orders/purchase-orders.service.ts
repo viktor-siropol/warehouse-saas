@@ -1,3 +1,5 @@
+import { recordLotReceipt } from '../product-lots/lot-stock.js';
+import { transferAvailableLocationStock, UNALLOCATED_CODE } from '../inventory/location-stock.js';
 import {
   BadRequestException,
   ConflictException,
@@ -677,6 +679,8 @@ export class PurchaseOrdersService {
       purchaseOrderItemId: item.purchaseOrderItemId,
 
       quantity: this.parsePositiveQuantity(item.quantity),
+      lotId: item.lotId,
+      receivingLocationId: item.receivingLocationId,
     }));
 
     const note = this.normalizeOptionalText(dto.note);
@@ -825,7 +829,16 @@ export class PurchaseOrdersService {
               },
             });
 
-            await tx.stockMovement.create({
+            if (line.receivingLocationId !== undefined) {
+              const system = await tx.warehouseLocation.findUniqueOrThrow({
+                where: { warehouseId_code: { warehouseId: purchaseOrder.warehouseId, code: UNALLOCATED_CODE } },
+                select: { id: true },
+              });
+              await transferAvailableLocationStock(tx, organizationId, purchaseOrder.warehouseId, item.productId,
+                system.id, line.receivingLocationId, line.quantity, 'receiving');
+            }
+
+            const movement = await tx.stockMovement.create({
               data: {
                 operationId: receipt.id,
 
@@ -846,6 +859,12 @@ export class PurchaseOrdersService {
                   : `PO ${purchaseOrder.number}`,
               },
             });
+            if (line.lotId !== undefined) {
+              await recordLotReceipt(tx, { organizationId, warehouseId: purchaseOrder.warehouseId,
+                productId: item.productId, lotId: line.lotId, locationId: line.receivingLocationId,
+                quantity: line.quantity, userId, operationId: receipt.id, stockMovementId: movement.id,
+                purchaseReceiptId: receipt.id });
+            }
           }
 
           const updatedItems = await tx.purchaseOrderItem.findMany({
@@ -903,6 +922,8 @@ export class PurchaseOrdersService {
                   purchaseOrderItemId: item.purchaseOrderItemId,
 
                   quantity: item.quantity.toString(),
+                  ...(item.lotId !== undefined ? { lotId: item.lotId } : {}),
+                  ...(item.receivingLocationId !== undefined ? { locationId: item.receivingLocationId } : {}),
                 })),
               },
             }),

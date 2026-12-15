@@ -41,6 +41,7 @@ export default async function LocationsPage({ params, searchParams }: {
         actions={<div className="flex flex-wrap gap-2">
           <Button asChild variant="outline"><Link href={`/organizations/${org}/warehouses/${warehouse}/inventory`}>Inventory</Link></Button>
           <Button asChild variant="outline"><Link href={`/organizations/${org}/products/barcodes?warehouse=${warehouse}`}>Scan barcode</Link></Button>
+          <Button asChild variant="outline"><Link href={`/organizations/${org}/products/lots?${new URLSearchParams({ warehouse, ...(selectedProduct ? { product: selectedProduct.id } : {}) })}`}>Lot stock operations</Link></Button>
         </div>} />
       {canManage && <Card>
         <CardHeader><CardTitle className="text-base">Create location</CardTitle></CardHeader>

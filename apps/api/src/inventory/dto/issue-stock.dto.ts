@@ -1,7 +1,8 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsOptional,
   IsString,
-  IsUUID,
+  IsUUID, ValidateIf,
   Matches,
   MaxLength,
 } from 'class-validator';
@@ -11,6 +12,16 @@ import { UNSIGNED_STOCK_DECIMAL_PATTERN } from './decimal-patterns.js';
 export class IssueStockDto {
   @IsUUID()
   productId!: string;
+
+  @ApiPropertyOptional({ type: String, format: 'uuid' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsUUID()
+  lotId?: string;
+
+  @ApiPropertyOptional({ type: String, format: 'uuid' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsUUID()
+  locationId?: string;
 
   @IsString()
   @Matches(UNSIGNED_STOCK_DECIMAL_PATTERN, {

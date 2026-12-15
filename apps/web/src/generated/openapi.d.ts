@@ -484,6 +484,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizations/{organizationId}/products/{productId}/lots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductLotsController_list"];
+        put?: never;
+        post: operations["ProductLotsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/lots/{lotId}/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductLotsController_inventory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/lots/{lotId}/recall": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProductLotsController_recall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/lots/{lotId}/trace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductLotsController_trace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations/{organizationId}/purchase-orders": {
         parameters: {
             query?: never;
@@ -1141,6 +1205,10 @@ export interface components {
         };
         AdjustStockDto: {
             delta: string;
+            /** Format: uuid */
+            locationId?: string;
+            /** Format: uuid */
+            lotId?: string;
             note: string;
             /** Format: uuid */
             productId: string;
@@ -1249,6 +1317,15 @@ export interface components {
         CreateProductImportJobDto: {
             csv: string;
             fileName: string;
+        };
+        CreateProductLotDto: {
+            /** @example LOT-001 */
+            code: string;
+            /**
+             * Format: date
+             * @example 2028-06-30
+             */
+            expiryDate?: string;
         };
         CreatePurchaseOrderDto: {
             currency: string;
@@ -1470,6 +1547,11 @@ export interface components {
             note?: string;
         };
         FulfillSalesOrderLineDto: {
+            /**
+             * Format: uuid
+             * @description Optional named lot for physical shipments only
+             */
+            lotId?: string;
             quantity: string;
             /** Format: uuid */
             salesOrderItemId: string;
@@ -1508,6 +1590,10 @@ export interface components {
             warehouseName: string;
         };
         IssueStockDto: {
+            /** Format: uuid */
+            locationId?: string;
+            /** Format: uuid */
+            lotId?: string;
             note?: string;
             /** Format: uuid */
             productId: string;
@@ -1559,6 +1645,74 @@ export interface components {
             email: string;
             password: string;
         };
+        LotInventoryResponseDto: {
+            availableQuantity: string;
+            locationCode: string;
+            /** Format: uuid */
+            locationId: string;
+            /** Format: uuid */
+            lotId: string;
+            /** Format: uuid */
+            productId: string;
+            quantity: string;
+            reservedQuantity: string;
+            /** Format: date-time */
+            updatedAt: string;
+            warehouseCode: string;
+            /** Format: uuid */
+            warehouseId: string;
+        };
+        LotTraceAllocationDto: {
+            customerId: string;
+            customerName: string;
+            locationCode: string;
+            locationId: string;
+            quantity: string;
+            salesOrderId: string;
+            salesOrderItemId: string;
+            salesOrderNumber: string;
+            salesOrderStatus: string;
+            warehouseId: string;
+        };
+        LotTraceEventDto: {
+            action: string;
+            /** Format: date-time */
+            createdAt: string;
+            customerId: string | null;
+            customerName: string | null;
+            delta: string | null;
+            /** Format: uuid */
+            eventId: string;
+            fromLocationId: string | null;
+            fromWarehouseId: string | null;
+            fulfillmentId: string | null;
+            locationId: string | null;
+            operationId: string | null;
+            purchaseOrderId: string | null;
+            purchaseOrderNumber: string | null;
+            purchaseReceiptId: string | null;
+            quantity: string | null;
+            reason: string | null;
+            salesOrderId: string | null;
+            salesOrderItemId: string | null;
+            salesOrderNumber: string | null;
+            stockMovementId: string | null;
+            supplierId: string | null;
+            supplierName: string | null;
+            toLocationId: string | null;
+            toWarehouseId: string | null;
+            warehouseId: string | null;
+        };
+        LotTraceResponseDto: {
+            allocations: components["schemas"]["LotTraceAllocationDto"][];
+            events: components["schemas"]["LotTraceEventDto"][];
+            expired: boolean;
+            inventory: components["schemas"]["LotInventoryResponseDto"][];
+            lot: components["schemas"]["ProductLotResponseDto"];
+            quantity: string;
+            reservedQuantity: string;
+            usableQuantity: string;
+        };
         LowStockItemResponseDto: {
             /** @description Decimal serialized as a string */
             availableQuantity: string;
@@ -1585,6 +1739,8 @@ export interface components {
         MoveSalesAllocationDto: {
             /** Format: uuid */
             fromLocationId: string;
+            /** Format: uuid */
+            lotId?: string;
             quantity: string;
             /** Format: uuid */
             salesOrderItemId: string;
@@ -1758,6 +1914,23 @@ export interface components {
             csv: string;
             fileName: string;
         };
+        ProductLotResponseDto: {
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            expiryDate: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organizationId: string;
+            /** Format: uuid */
+            productId: string;
+            /** Format: date-time */
+            recalledAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         ProductReferenceResponseDto: {
             /** Format: uuid */
             id: string;
@@ -1920,7 +2093,13 @@ export interface components {
             /** @enum {string} */
             status: "ok";
         };
+        RecallProductLotDto: {
+            /** @example Supplier quality alert */
+            reason: string;
+        };
         ReceiptStockDto: {
+            /** Format: uuid */
+            lotId?: string;
             note?: string;
             /** Format: uuid */
             productId: string;
@@ -1932,8 +2111,12 @@ export interface components {
         };
         ReceivePurchaseOrderLineDto: {
             /** Format: uuid */
+            lotId?: string;
+            /** Format: uuid */
             purchaseOrderItemId: string;
             quantity: string;
+            /** Format: uuid */
+            receivingLocationId?: string;
         };
         RefreshTokenDto: {
             refreshToken: string;
@@ -1966,8 +2149,12 @@ export interface components {
             items: components["schemas"]["ReserveSalesOrderLineDto"][];
         };
         ReserveSalesOrderLineDto: {
+            /** @description Reserve named stock by earliest expiry in physical storage */
+            fefo?: boolean;
             /** Format: uuid */
             locationId?: string;
+            /** Format: uuid */
+            lotId?: string;
             quantity: string;
             /** Format: uuid */
             salesOrderItemId: string;
@@ -1977,6 +2164,7 @@ export interface components {
             /** Format: uuid */
             locationId: string;
             locationKind: components["schemas"]["WarehouseLocationKind"];
+            lots?: components["schemas"]["SalesLotAllocationDto"][];
             /** Format: uuid */
             productId: string;
             quantity: string;
@@ -1988,6 +2176,7 @@ export interface components {
         SalesAllocationMoveResponseDto: {
             /** Format: uuid */
             fromLocationId: string;
+            lots?: components["schemas"]["SalesLotAllocationDto"][];
             quantity: string;
             /** Format: uuid */
             salesOrderItemId: string;
@@ -2001,6 +2190,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             note: string | null;
+        };
+        SalesLotAllocationDto: {
+            /** Format: uuid */
+            lotId: string;
+            quantity: string;
         };
         SalesOrderCountResponseDto: {
             fulfillments: number;
@@ -2249,6 +2443,8 @@ export interface components {
             /** Format: uuid */
             fromLocationId: string;
             /** Format: uuid */
+            lotId?: string;
+            /** Format: uuid */
             productId: string;
             /** @example 2.125 */
             quantity: string;
@@ -2257,11 +2453,17 @@ export interface components {
         };
         TransferStockDto: {
             /** Format: uuid */
+            fromLocationId?: string;
+            /** Format: uuid */
             fromWarehouseId: string;
+            /** Format: uuid */
+            lotId?: string;
             note?: string;
             /** Format: uuid */
             productId: string;
             quantity: string;
+            /** Format: uuid */
+            toLocationId?: string;
             /** Format: uuid */
             toWarehouseId: string;
         };
@@ -3089,6 +3291,127 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ProductLotsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductLotResponseDto"][];
+                };
+            };
+        };
+    };
+    ProductLotsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProductLotDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductLotResponseDto"];
+                };
+            };
+        };
+    };
+    ProductLotsController_inventory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+                lotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotInventoryResponseDto"][];
+                };
+            };
+        };
+    };
+    ProductLotsController_recall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+                lotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecallProductLotDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductLotResponseDto"];
+                };
+            };
+        };
+    };
+    ProductLotsController_trace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+                lotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotTraceResponseDto"];
+                };
             };
         };
     };

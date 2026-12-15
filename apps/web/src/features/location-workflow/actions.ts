@@ -120,17 +120,23 @@ export async function salesOperation(
     const base = `/organizations/${id(org)}/sales-orders/${id(order)}`;
     const salesOrderItemId = id(item);
     const amount = quantity(form);
+    const lotId = field(form, "lotId") ? id(field(form, "lotId")) : undefined;
     let endpoint: string;
     let body: object;
     switch (operation) {
       case "reserve":
         endpoint = "reservations";
-        body = { items: [{ salesOrderItemId, quantity: amount,
-          locationId: id(field(form, "locationId")) }] };
+        {
+          const fefo = field(form, "fefo") === "true";
+          const rawLocation = field(form, "locationId");
+          if (fefo && lotId) return { error: "Select either FEFO or a specific lot", success: null };
+          if (!rawLocation && !fefo && !lotId) return { error: "Select a storage location", success: null };
+          body = { items: [{ salesOrderItemId, quantity: amount, locationId: rawLocation ? id(rawLocation) : undefined, lotId, fefo: fefo || undefined }] } satisfies Schemas["ReserveSalesOrderDto"];
+        }
         break;
       case "ship":
         endpoint = "shipments";
-        body = { items: [{ salesOrderItemId, quantity: amount }],
+        body = { items: [{ salesOrderItemId, quantity: amount, lotId }],
           note: field(form, "note") || undefined };
         break;
       case "pick":
@@ -138,7 +144,7 @@ export async function salesOperation(
       case "stage":
         endpoint = operation === "pick" ? "picks" : operation === "pack" ? "packs" : "shipping-staging";
         body = { salesOrderItemId, fromLocationId: id(location ?? ""),
-          toLocationId: id(field(form, "toLocationId")), quantity: amount } satisfies Schemas["MoveSalesAllocationDto"];
+          toLocationId: id(field(form, "toLocationId")), quantity: amount, lotId } satisfies Schemas["MoveSalesAllocationDto"];
         break;
       default: throw new Error("Unknown operation");
     }

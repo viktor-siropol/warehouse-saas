@@ -195,6 +195,7 @@ model Product {
   salesOrderItems    SalesOrderItem[]
 
   barcodes ProductBarcode[]
+  lots     ProductLot[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, sku])
@@ -641,6 +642,7 @@ model LocationInventory {
   inventory Inventory         @relation(fields: [warehouseId, productId], references: [warehouseId, productId], onDelete: Cascade)
 
   salesAllocations SalesLocationAllocation[]
+  lotInventories   LotInventory[]
 
   @@id([warehouseId, locationId, productId])
   @@index([warehouseId, productId])
@@ -656,6 +658,60 @@ model SalesLocationAllocation {
   salesOrderItem SalesOrderItem @relation(fields: [salesOrderItemId], references: [id], onDelete: Restrict)
   inventory LocationInventory @relation(fields: [warehouseId, locationId, productId], references: [warehouseId, locationId, productId], onDelete: Restrict)
 
+  lotAllocations SalesLotAllocation[]
+
+  @@unique([salesOrderItemId, warehouseId, locationId, productId], map: "SalesLocationAllocation_full_key")
   @@id([salesOrderItemId, locationId])
   @@index([warehouseId, locationId, productId])
+}
+
+model ProductLot {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  productId      String    @db.Uuid
+  code           String    @db.VarChar(128)
+  expiryDate     DateTime? @db.Date
+  recalledAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  product     Product        @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  inventories LotInventory[]
+
+  @@unique([organizationId, productId, code])
+  @@unique([productId, id])
+  @@index([organizationId, productId, expiryDate])
+}
+
+model LotInventory {
+  warehouseId      String   @db.Uuid
+  locationId       String   @db.Uuid
+  productId        String   @db.Uuid
+  lotId            String   @db.Uuid
+  quantity         Decimal  @default(0) @db.Decimal(18, 3)
+  reservedQuantity Decimal  @default(0) @db.Decimal(18, 3)
+  updatedAt        DateTime @updatedAt
+
+  inventory LocationInventory @relation(fields: [warehouseId, locationId, productId], references: [warehouseId, locationId, productId], onDelete: Restrict)
+  lot       ProductLot        @relation(fields: [productId, lotId], references: [productId, id], onDelete: Restrict)
+
+  salesAllocations SalesLotAllocation[]
+
+  @@id([warehouseId, locationId, productId, lotId])
+  @@index([productId, lotId])
+}
+
+model SalesLotAllocation {
+  salesOrderItemId String  @db.Uuid
+  warehouseId      String  @db.Uuid
+  locationId       String  @db.Uuid
+  productId        String  @db.Uuid
+  lotId            String  @db.Uuid
+  quantity         Decimal @db.Decimal(18, 3)
+
+  allocation SalesLocationAllocation @relation(fields: [salesOrderItemId, warehouseId, locationId, productId], references: [salesOrderItemId, warehouseId, locationId, productId], onDelete: Restrict, map: "SalesLotAllocation_parent_fkey")
+  lotInventory LotInventory @relation(fields: [warehouseId, locationId, productId, lotId], references: [warehouseId, locationId, productId, lotId], onDelete: Restrict, map: "SalesLotAllocation_stock_fkey")
+
+  @@id([salesOrderItemId, locationId, lotId])
+  @@index([warehouseId, locationId, productId, lotId], map: "SalesLotAllocation_stock_idx")
 }

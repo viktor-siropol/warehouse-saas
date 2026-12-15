@@ -4,6 +4,7 @@ import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   ValidateIf,
   IsString,
   IsUUID,
@@ -21,6 +22,16 @@ export class ReserveSalesOrderLineDto {
   @ValidateIf((_, value) => value !== undefined)
   @IsUUID()
   locationId?: string;
+
+  @ApiPropertyOptional({ type: String, format: 'uuid' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsUUID()
+  lotId?: string;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Reserve named stock by earliest expiry in physical storage' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  fefo?: boolean;
 
   @IsString()
   @Matches(UNSIGNED_STOCK_DECIMAL_PATTERN)

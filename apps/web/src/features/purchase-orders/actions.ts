@@ -148,6 +148,8 @@ export async function receivePurchaseOrderAction(
       purchaseOrderItemId: itemId,
 
       quantity: String(formData.get(`quantity-${itemId}`) ?? "").trim(),
+      lotId: String(formData.get(`lot-${itemId}`) ?? "").trim() || undefined,
+      receivingLocationId: String(formData.get(`receiving-${itemId}`) ?? "").trim() || undefined,
     }))
     .filter((item) => item.quantity !== "");
 

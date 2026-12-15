@@ -1,3 +1,4 @@
+import { assertUntrackedLocationAvailable, requireStockLot } from '../product-lots/lot-stock.js';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Prisma, WarehouseLocationKind } from '../generated/prisma/client.js';
 import { UNALLOCATED_CODE } from '../inventory/location-stock.js';
@@ -49,6 +50,101 @@ async function subtractAllocation(tx: Tx, item: Item, locationId: string, quanti
   }
 }
 
+type LotPart = { lotId: string; quantity: Decimal };
+type LotTrace = { lotId: string; locationId: string; quantity: string };
+type LotDate = { id: string; expiryDate: Date | null; createdAt: Date; recalledAt: Date | null };
+const zero = () => new Prisma.Decimal(0);
+const min = (a: Decimal, b: Decimal) => a.lt(b) ? a : b;
+const today = () => new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z');
+function usable(lot: LotDate, day: Date) {
+  return !lot.recalledAt && (!lot.expiryDate || lot.expiryDate >= day);
+}
+function fefoCompare(a: LotDate, b: LotDate) {
+  return (a.expiryDate?.getTime() ?? Infinity) - (b.expiryDate?.getTime() ?? Infinity)
+    || a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id);
+}
+function namedKey(item: Item, locationId: string, lotId: string) {
+  return { salesOrderItemId_locationId_lotId: { salesOrderItemId: item.id, locationId, lotId } };
+}
+function lotKey(warehouseId: string, locationId: string, productId: string, lotId: string) {
+  return { warehouseId_locationId_productId_lotId: { warehouseId, locationId, productId, lotId } };
+}
+async function addNamed(tx: Tx, warehouseId: string, item: Item, locationId: string, part: LotPart) {
+  await tx.salesLotAllocation.upsert({ where: namedKey(item, locationId, part.lotId),
+    create: { salesOrderItemId: item.id, warehouseId, locationId, productId: item.productId, lotId: part.lotId, quantity: part.quantity },
+    update: { quantity: { increment: part.quantity } } });
+}
+async function subtractNamed(tx: Tx, warehouseId: string, item: Item, locationId: string, part: LotPart, consume: boolean) {
+  const where = namedKey(item, locationId, part.lotId);
+  const row = await tx.salesLotAllocation.findUniqueOrThrow({ where });
+  if (row.quantity.lt(part.quantity)) throw new ConflictException('Insufficient named allocation');
+  if (row.quantity.eq(part.quantity)) await tx.salesLotAllocation.delete({ where });
+  else await tx.salesLotAllocation.update({ where, data: { quantity: { decrement: part.quantity } } });
+  await tx.lotInventory.update({ where: lotKey(warehouseId, locationId, item.productId, part.lotId), data: {
+    reservedQuantity: { decrement: part.quantity },
+    ...(consume ? { quantity: { decrement: part.quantity } } : {}),
+  } });
+}
+
+// The caller holds the aggregate Inventory write lock in a serializable transaction.
+// Named FEFO never silently substitutes untracked stock or stock in a system bin.
+export async function reserveNamed(tx: Tx, organizationId: string, warehouseId: string, item: Item,
+  quantity: Decimal, locationId?: string, lotId?: string): Promise<LotTrace[]> {
+  if (lotId !== undefined) await requireStockLot(tx, organizationId, item.productId, lotId, true);
+  if (locationId !== undefined) {
+    const location = await tx.warehouseLocation.findFirst({ where: { id: locationId, warehouseId, isActive: true } });
+    if (!location) throw new NotFoundException('Location not found in this warehouse');
+    if (location.kind !== WarehouseLocationKind.STORAGE || location.code === UNALLOCATED_CODE) {
+      throw new BadRequestException('Named reservations require a physical storage location');
+    }
+  }
+  const day = today();
+  const rows = await tx.lotInventory.findMany({ where: {
+    warehouseId, productId: item.productId, quantity: { gt: 0 },
+    ...(locationId === undefined ? {} : { locationId }), ...(lotId === undefined ? {} : { lotId }),
+    lot: { organizationId, recalledAt: null, OR: [{ expiryDate: null }, { expiryDate: { gte: day } }] },
+    inventory: { location: { isActive: true, kind: WarehouseLocationKind.STORAGE, code: { not: UNALLOCATED_CODE } } },
+  }, include: { lot: true } });
+  rows.sort((a,b) => fefoCompare(a.lot,b.lot) || a.locationId.localeCompare(b.locationId));
+  let remaining = quantity;
+  const result: LotTrace[] = [];
+  for (const row of rows) {
+    if (remaining.isZero()) break;
+    const take = min(remaining, row.quantity.minus(row.reservedQuantity));
+    if (take.lte(0)) continue;
+    await tx.locationInventory.update({ where: stockKey(warehouseId, row.locationId, item.productId), data: { reservedQuantity: { increment: take } } });
+    await tx.lotInventory.update({ where: lotKey(warehouseId, row.locationId, item.productId, row.lotId), data: { reservedQuantity: { increment: take } } });
+    await addAllocation(tx, warehouseId, item, row.locationId, take);
+    await addNamed(tx, warehouseId, item, row.locationId, { lotId: row.lotId, quantity: take });
+    result.push({ lotId: row.lotId, locationId: row.locationId, quantity: take.toString() });
+    remaining = remaining.minus(take);
+  }
+  if (!remaining.isZero()) throw new ConflictException('Insufficient usable named lot stock');
+  return result;
+}
+
+// Choose only this order item's own usable named reservations, then its untracked remainder.
+// An explicit lot never substitutes another lot or untracked stock.
+async function selectReservedParts(tx: Tx, item: Item, locationId: string, total: Decimal, requested: Decimal, lotId?: string) {
+  const rows = await tx.salesLotAllocation.findMany({ where: { salesOrderItemId: item.id, locationId },
+    include: { lotInventory: { include: { lot: true } } } });
+  const named = rows.reduce((sum,row) => sum.plus(row.quantity), zero());
+  if (named.gt(total)) throw new ConflictException('Named reservation state is inconsistent');
+  const day = today();
+  rows.sort((a,b) => fefoCompare(a.lotInventory.lot,b.lotInventory.lot));
+  const parts: LotPart[] = [];
+  let remaining = requested;
+  for (const row of rows) {
+    if (remaining.isZero()) break;
+    if ((lotId !== undefined && row.lotId !== lotId) || !usable(row.lotInventory.lot, day)) continue;
+    const take = min(remaining, row.quantity);
+    parts.push({ lotId: row.lotId, quantity: take });
+    remaining = remaining.minus(take);
+  }
+  if (lotId === undefined) remaining = remaining.minus(min(remaining, total.minus(named)));
+  return { parts, taken: requested.minus(remaining) };
+}
+
 export async function reservePhysical(tx: Tx, warehouseId: string, item: Item, locationId: string, quantity: Decimal) {
   const location = await tx.warehouseLocation.findFirst({ where: { id: locationId, warehouseId, isActive: true } });
   if (!location) throw new NotFoundException('Location not found in this warehouse');
@@ -60,13 +156,14 @@ export async function reservePhysical(tx: Tx, warehouseId: string, item: Item, l
   if (!row || row.quantity.minus(row.reservedQuantity).lt(quantity)) {
     throw new ConflictException('Insufficient available stock in this location');
   }
+  await assertUntrackedLocationAvailable(tx, warehouseId, locationId, item.productId, quantity);
   await tx.locationInventory.update({ where: key, data: { reservedQuantity: { increment: quantity } } });
   await addAllocation(tx, warehouseId, item, locationId, quantity);
 }
 
 export async function moveAllocation(
   tx: Tx, warehouseId: string, item: Item, fromLocationId: string, toLocationId: string,
-  quantity: Decimal, stage: 'pick' | 'pack' | 'stage',
+  quantity: Decimal, stage: 'pick' | 'pack' | 'stage', lotId?: string,
 ) {
   if (fromLocationId === toLocationId) throw new BadRequestException('Locations must differ');
   const kinds = {
@@ -91,6 +188,9 @@ export async function moveAllocation(
   if (!source || source.quantity.lt(quantity) || source.reservedQuantity.lt(quantity)) {
     throw new ConflictException('Location reservation state is inconsistent');
   }
+  const selected = await selectReservedParts(tx, item, fromLocationId, allocation.quantity, quantity, lotId);
+  if (!selected.taken.eq(quantity)) throw new ConflictException('Insufficient usable reservation in this location');
+  for (const part of selected.parts) await subtractNamed(tx, warehouseId, item, fromLocationId, part, true);
   await subtractAllocation(tx, item, fromLocationId, quantity, allocation.quantity);
   await tx.locationInventory.update({ where: sourceKey, data: {
     quantity: { decrement: quantity }, reservedQuantity: { decrement: quantity },
@@ -101,23 +201,37 @@ export async function moveAllocation(
     update: { quantity: { increment: quantity }, reservedQuantity: { increment: quantity } },
   });
   await addAllocation(tx, warehouseId, item, toLocationId, quantity);
-  return { salesOrderItemId: item.id, fromLocationId, toLocationId, quantity: quantity.toString() };
+  for (const part of selected.parts) {
+    await tx.lotInventory.upsert({ where: lotKey(warehouseId, toLocationId, item.productId, part.lotId),
+      create: { warehouseId, locationId: toLocationId, productId: item.productId, lotId: part.lotId, quantity: part.quantity, reservedQuantity: part.quantity },
+      update: { quantity: { increment: part.quantity }, reservedQuantity: { increment: part.quantity } } });
+    await addNamed(tx, warehouseId, item, toLocationId, part);
+  }
+  return { salesOrderItemId: item.id, fromLocationId, toLocationId, quantity: quantity.toString(),
+    ...(selected.parts.length ? { lots: selected.parts.map(part => ({ lotId: part.lotId, quantity: part.quantity.toString() })) } : {}) };
 }
 
 export async function releasePhysical(tx: Tx, warehouseId: string, item: Item) {
   const rows = await tx.salesLocationAllocation.findMany({ where: { salesOrderItemId: item.id } });
   const total = rows.reduce((sum, row) => sum.plus(row.quantity), new Prisma.Decimal(0));
   if (total.gt(item.reservedQuantity)) throw new ConflictException('Order reservation state is inconsistent');
+  const released: LotTrace[] = [];
   for (const row of rows) {
+    const named = await tx.salesLotAllocation.findMany({ where: { salesOrderItemId: item.id, locationId: row.locationId } });
+    for (const part of named) {
+      await subtractNamed(tx, warehouseId, item, row.locationId, part, false);
+      released.push({ lotId: part.lotId, locationId: row.locationId, quantity: part.quantity.toString() });
+    }
     const key = stockKey(warehouseId, row.locationId, item.productId);
     const stock = await tx.locationInventory.findUnique({ where: key });
     if (!stock || stock.reservedQuantity.lt(row.quantity)) throw new ConflictException('Location reservation state is inconsistent');
     await tx.salesLocationAllocation.delete({ where: allocationKey(item.id, row.locationId) });
     await tx.locationInventory.update({ where: key, data: { reservedQuantity: { decrement: row.quantity } } });
   }
+  return released;
 }
 
-export async function consumeShipping(tx: Tx, warehouseId: string, item: Item, quantity: Decimal) {
+export async function consumeShipping(tx: Tx, warehouseId: string, item: Item, quantity: Decimal, lotId?: string) {
   const rows = await tx.salesLocationAllocation.findMany({
     where: { salesOrderItemId: item.id, inventory: { location: { kind: WarehouseLocationKind.SHIPPING, isActive: true } } },
     orderBy: { locationId: 'asc' },
@@ -125,13 +239,20 @@ export async function consumeShipping(tx: Tx, warehouseId: string, item: Item, q
   const available = rows.reduce((sum, row) => sum.plus(row.quantity), new Prisma.Decimal(0));
   if (available.lt(quantity)) throw new ConflictException('Insufficient reserved stock staged for shipping');
   let remaining = quantity;
+  const shipped: LotTrace[] = [];
   for (const row of rows) {
     if (remaining.isZero()) break;
-    const take = row.quantity.lt(remaining) ? row.quantity : remaining;
+    const selected = await selectReservedParts(tx, item, row.locationId, row.quantity, min(row.quantity, remaining), lotId);
+    const take = selected.taken;
+    if (take.isZero()) continue;
     const key = stockKey(warehouseId, row.locationId, item.productId);
     const stock = await tx.locationInventory.findUnique({ where: key });
     if (!stock || stock.quantity.lt(take) || stock.reservedQuantity.lt(take)) {
       throw new ConflictException('Location reservation state is inconsistent');
+    }
+    for (const part of selected.parts) {
+      await subtractNamed(tx, warehouseId, item, row.locationId, part, true);
+      shipped.push({ lotId: part.lotId, locationId: row.locationId, quantity: part.quantity.toString() });
     }
     await subtractAllocation(tx, item, row.locationId, take, row.quantity);
     await tx.locationInventory.update({ where: key, data: {
@@ -139,4 +260,6 @@ export async function consumeShipping(tx: Tx, warehouseId: string, item: Item, q
     } });
     remaining = remaining.minus(take);
   }
+  if (!remaining.isZero()) throw new ConflictException('Insufficient usable stock staged for shipping');
+  return shipped;
 }

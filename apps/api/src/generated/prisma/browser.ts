@@ -157,3 +157,18 @@ export type LocationInventory = Prisma.LocationInventoryModel
  * 
  */
 export type SalesLocationAllocation = Prisma.SalesLocationAllocationModel
+/**
+ * Model ProductLot
+ * 
+ */
+export type ProductLot = Prisma.ProductLotModel
+/**
+ * Model LotInventory
+ * 
+ */
+export type LotInventory = Prisma.LotInventoryModel
+/**
+ * Model SalesLotAllocation
+ * 
+ */
+export type SalesLotAllocation = Prisma.SalesLotAllocationModel

@@ -78,7 +78,10 @@ export const ModelName = {
   WarehouseLocation: 'WarehouseLocation',
   ProductBarcode: 'ProductBarcode',
   LocationInventory: 'LocationInventory',
-  SalesLocationAllocation: 'SalesLocationAllocation'
+  SalesLocationAllocation: 'SalesLocationAllocation',
+  ProductLot: 'ProductLot',
+  LotInventory: 'LotInventory',
+  SalesLotAllocation: 'SalesLotAllocation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -504,6 +507,45 @@ export const SalesLocationAllocationScalarFieldEnum = {
 } as const
 
 export type SalesLocationAllocationScalarFieldEnum = (typeof SalesLocationAllocationScalarFieldEnum)[keyof typeof SalesLocationAllocationScalarFieldEnum]
+
+
+export const ProductLotScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  productId: 'productId',
+  code: 'code',
+  expiryDate: 'expiryDate',
+  recalledAt: 'recalledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductLotScalarFieldEnum = (typeof ProductLotScalarFieldEnum)[keyof typeof ProductLotScalarFieldEnum]
+
+
+export const LotInventoryScalarFieldEnum = {
+  warehouseId: 'warehouseId',
+  locationId: 'locationId',
+  productId: 'productId',
+  lotId: 'lotId',
+  quantity: 'quantity',
+  reservedQuantity: 'reservedQuantity',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LotInventoryScalarFieldEnum = (typeof LotInventoryScalarFieldEnum)[keyof typeof LotInventoryScalarFieldEnum]
+
+
+export const SalesLotAllocationScalarFieldEnum = {
+  salesOrderItemId: 'salesOrderItemId',
+  warehouseId: 'warehouseId',
+  locationId: 'locationId',
+  productId: 'productId',
+  lotId: 'lotId',
+  quantity: 'quantity'
+} as const
+
+export type SalesLotAllocationScalarFieldEnum = (typeof SalesLotAllocationScalarFieldEnum)[keyof typeof SalesLotAllocationScalarFieldEnum]
 
 
 export const SortOrder = {

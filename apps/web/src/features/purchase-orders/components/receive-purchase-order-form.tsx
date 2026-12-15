@@ -1,6 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
+import { LotSelect } from "@/features/lot-workflow/fields";
+import type { LotsByProduct } from "@/features/lot-workflow/types";
+import type { Location } from "@/features/location-workflow/types";
+import { Field, selectClass } from "@/features/location-workflow/fields";
 
 import { Button } from "@/components/ui/button";
 
@@ -16,6 +20,8 @@ type Props = {
   organizationId: string;
 
   purchaseOrder: PurchaseOrderDetail;
+  lots: LotsByProduct;
+  receivingLocations: Location[];
 };
 
 const initialState: ProcurementActionState = {
@@ -25,7 +31,7 @@ const initialState: ProcurementActionState = {
 
 export function ReceivePurchaseOrderForm({
   organizationId,
-  purchaseOrder,
+  purchaseOrder, lots, receivingLocations,
 }: Props) {
   const receivableItems = purchaseOrder.items.filter(
     (item) => item.remainingQuantity !== "0",
@@ -64,6 +70,10 @@ export function ReceivePurchaseOrderForm({
               <Label>Receive</Label>
 
               <Input name={`quantity-${item.id}`} placeholder="0.000" />
+              <LotSelect lots={lots[item.product.id] ?? []} name={`lot-${item.id}`} />
+              <Field label="Receiving location (optional)"><select name={`receiving-${item.id}`} className={selectClass} defaultValue="">
+                <option value="">Unallocated stock</option>{receivingLocations.map(row => <option key={row.id} value={row.id}>{row.code}</option>)}
+              </select></Field>
             </div>
           </div>
         ))}

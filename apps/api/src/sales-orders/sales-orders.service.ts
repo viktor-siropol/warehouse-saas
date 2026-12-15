@@ -1,5 +1,5 @@
 import { assertUnallocatedAvailable } from '../inventory/location-stock.js';
-import { lockStock, reservePhysical, releasePhysical, consumeShipping, allocatedQuantity, moveAllocation } from './location-allocations.js';
+import { lockStock, reservePhysical, reserveNamed, releasePhysical, consumeShipping, allocatedQuantity, moveAllocation } from './location-allocations.js';
 import { MoveSalesAllocationDto } from './dto/location-allocation.dto.js';
 import {
   BadRequestException,
@@ -643,6 +643,8 @@ export class SalesOrdersService {
 
       quantity: this.parsePositiveQuantity(item.quantity),
       locationId: item.locationId,
+      lotId: item.lotId,
+      fefo: item.fefo,
     }));
 
     return this.runSerializableTransaction(() =>
@@ -749,6 +751,7 @@ export class SalesOrdersService {
           const inventoryByProduct = new Map(
             inventories.map((inventory) => [inventory.productId, inventory]),
           );
+          const namedReservations = new Map<string, Awaited<ReturnType<typeof reserveNamed>>>();
 
           for (const line of parsedItems) {
             const item = itemsById.get(line.salesOrderItemId);
@@ -772,7 +775,11 @@ export class SalesOrdersService {
             }
 
             await lockStock(tx, salesOrder.warehouseId, item.productId);
-            if (line.locationId !== undefined) {
+            if (line.fefo && line.lotId !== undefined) throw new BadRequestException('Choose FEFO or a specific lot, not both');
+            if (line.fefo || line.lotId !== undefined) {
+              const lots = await reserveNamed(tx, organizationId, salesOrder.warehouseId, item, line.quantity, line.locationId, line.lotId);
+              namedReservations.set(item.id, lots);
+            } else if (line.locationId !== undefined) {
               await reservePhysical(tx, salesOrder.warehouseId, item, line.locationId, line.quantity);
             } else {
               await assertUnallocatedAvailable(tx, salesOrder.warehouseId, item.productId, line.quantity);
@@ -853,6 +860,8 @@ export class SalesOrdersService {
 
                   quantity: item.quantity.toString(),
                   ...(item.locationId === undefined ? {} : { locationId: item.locationId }),
+                  ...(item.fefo ? { fefo: true } : {}),
+                  ...(namedReservations.has(item.salesOrderItemId) ? { lots: namedReservations.get(item.salesOrderItemId)! } : {}),
                 })),
               },
             }),
@@ -917,8 +926,10 @@ export class SalesOrdersService {
       salesOrderItemId: item.salesOrderItemId,
 
       quantity: this.parsePositiveQuantity(item.quantity),
+      lotId: item.lotId,
     }));
 
+    if (!shipping && parsedItems.some(line => line.lotId !== undefined)) throw new BadRequestException('lotId requires physical shipment');
     const note = this.normalizeOptionalText(dto.note);
 
     return this.runSerializableTransaction(() =>
@@ -1045,8 +1056,9 @@ export class SalesOrdersService {
             }
 
             await lockStock(tx, salesOrder.warehouseId, item.productId);
+            let shippedLots: Awaited<ReturnType<typeof consumeShipping>> = [];
             if (shipping) {
-              await consumeShipping(tx, salesOrder.warehouseId, item, line.quantity);
+              shippedLots = await consumeShipping(tx, salesOrder.warehouseId, item, line.quantity, line.lotId);
             } else {
               const physical = await allocatedQuantity(tx, item.id);
               if (item.reservedQuantity.minus(physical).lt(line.quantity)) {
@@ -1100,7 +1112,7 @@ export class SalesOrdersService {
               },
             });
 
-            await tx.stockMovement.create({
+            const movement = await tx.stockMovement.create({
               data: {
                 operationId: fulfillment.id,
 
@@ -1121,6 +1133,15 @@ export class SalesOrdersService {
                   : `SO ${salesOrder.number}`,
               },
             });
+            for (const lot of shippedLots) {
+              await tx.auditLog.create({ data: createAuditLogData({
+                organizationId, actorUserId: userId, action: AUDIT_ACTION.PRODUCT_LOT_SHIPPED,
+                entityType: AUDIT_ENTITY_TYPE.PRODUCT_LOT, entityId: lot.lotId,
+                metadata: { productId: item.productId, warehouseId: salesOrder.warehouseId,
+                  salesOrderId: salesOrder.id, salesOrderItemId: item.id, fulfillmentId: fulfillment.id,
+                  stockMovementId: movement.id, locationId: lot.locationId, quantity: lot.quantity },
+              }) });
+            }
           }
 
           const updatedItems = await tx.salesOrderItem.findMany({
@@ -1278,6 +1299,7 @@ export class SalesOrdersService {
             );
           }
 
+          const releasedLots: Array<{ salesOrderItemId: string; lotId: string; locationId: string; quantity: string }> = [];
           for (const item of salesOrder.items) {
             if (item.reservedQuantity.isZero()) {
               continue;
@@ -1304,7 +1326,8 @@ export class SalesOrdersService {
             }
 
             await lockStock(tx, salesOrder.warehouseId, item.productId);
-            await releasePhysical(tx, salesOrder.warehouseId, item);
+            const released = await releasePhysical(tx, salesOrder.warehouseId, item);
+            releasedLots.push(...released.map(lot => ({ ...lot, salesOrderItemId: item.id })));
 
             await tx.inventory.update({
               where: {
@@ -1356,6 +1379,7 @@ export class SalesOrdersService {
               entityType: AUDIT_ENTITY_TYPE.SALES_ORDER,
 
               entityId: salesOrder.id,
+              ...(releasedLots.length ? { metadata: { releasedLots } } : {}),
             }),
           });
 
@@ -1398,7 +1422,7 @@ export class SalesOrdersService {
     if (!order) throw new NotFoundException('Sales order not found in this organization');
     const rows = await this.prisma.salesLocationAllocation.findMany({
       where: { salesOrderItem: { salesOrderId: order.id } },
-      include: { inventory: { include: { location: true } } },
+      include: { inventory: { include: { location: true } }, lotAllocations: { orderBy: { lotId: 'asc' } } },
       orderBy: [{ salesOrderItemId: 'asc' }, { locationId: 'asc' }],
     });
     return rows.map(row => ({
@@ -1409,6 +1433,7 @@ export class SalesOrdersService {
       locationCode: row.inventory.location.code,
       locationKind: row.inventory.location.kind,
       quantity: row.quantity.toString(),
+      ...(row.lotAllocations.length ? { lots: row.lotAllocations.map(lot => ({ lotId: lot.lotId, quantity: lot.quantity.toString() })) } : {}),
     }));
   }
 
@@ -1433,13 +1458,13 @@ export class SalesOrdersService {
       const item = order.items.find(row => row.id === dto.salesOrderItemId);
       if (!item) throw new BadRequestException('Item does not belong to this sales order');
       await lockStock(tx, order.warehouseId, item.productId);
-      const result = await moveAllocation(tx, order.warehouseId, item, dto.fromLocationId, dto.toLocationId, quantity, stage);
+      const result = await moveAllocation(tx, order.warehouseId, item, dto.fromLocationId, dto.toLocationId, quantity, stage, dto.lotId);
       await tx.auditLog.create({ data: createAuditLogData({
         organizationId, actorUserId: userId,
         action: stage === 'pick' ? AUDIT_ACTION.SALES_ORDER_PICKED : stage === 'pack' ? AUDIT_ACTION.SALES_ORDER_PACKED : AUDIT_ACTION.SALES_ORDER_STAGED,
         entityType: AUDIT_ENTITY_TYPE.SALES_ORDER, entityId: order.id,
         metadata: { salesOrderItemId: item.id, fromLocationId: dto.fromLocationId,
-          toLocationId: dto.toLocationId, quantity: quantity.toString() },
+          toLocationId: dto.toLocationId, quantity: quantity.toString(), ...(result.lots ? { lots: result.lots } : {}) },
       }) });
       return result;
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 5_000, timeout: 10_000 }));

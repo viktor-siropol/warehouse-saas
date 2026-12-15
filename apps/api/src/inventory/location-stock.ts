@@ -1,3 +1,4 @@
+import { assertUntrackedLocationAvailable, creditLot, debitLot, requireStockLot } from '../product-lots/lot-stock.js';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Prisma, WarehouseLocationKind } from '../generated/prisma/client.js';
 
@@ -8,11 +9,12 @@ export async function assertUnallocatedAvailable(
 ) {
   const row = await tx.locationInventory.findFirst({
     where: { warehouseId, productId, location: { code: UNALLOCATED_CODE, isActive: true } },
-    select: { quantity: true, reservedQuantity: true },
+    select: { locationId: true, quantity: true, reservedQuantity: true },
   });
   if (!row || row.quantity.minus(row.reservedQuantity).lt(quantity)) {
     throw new ConflictException('Insufficient unallocated stock; allocated stock requires a location-aware operation');
   }
+  await assertUntrackedLocationAvailable(tx, warehouseId, row.locationId, productId, quantity);
 }
 
 // A transfer changes location balances only. The aggregate row is touched to
@@ -26,6 +28,7 @@ export async function transferAvailableLocationStock(
   toLocationId: string,
   quantity: Prisma.Decimal,
   mode: 'putaway' | 'receiving',
+  lotId?: string,
 ) {
   if (fromLocationId === toLocationId) throw new BadRequestException('Source and destination locations must be different');
   if (!quantity.isFinite() || quantity.lte(0) || quantity.decimalPlaces() > 3) {
@@ -68,6 +71,13 @@ export async function transferAvailableLocationStock(
   if (!source || source.quantity.minus(source.reservedQuantity).lt(quantity)) {
     throw new ConflictException('Insufficient available stock in source location');
   }
+  if (lotId === undefined) {
+    await assertUntrackedLocationAvailable(tx, warehouseId, fromLocationId, productId, quantity);
+  } else {
+    if (mode !== 'putaway') throw new BadRequestException('Lot transfer requires putaway mode');
+    await requireStockLot(tx, organizationId, productId, lotId, false);
+    await debitLot(tx, warehouseId, fromLocationId, productId, lotId, quantity);
+  }
   const sourceAfter = await tx.locationInventory.update({
     where: { warehouseId_locationId_productId: { warehouseId, locationId: fromLocationId, productId } },
     data: { quantity: { decrement: quantity } },
@@ -77,6 +87,9 @@ export async function transferAvailableLocationStock(
     create: { warehouseId, locationId: toLocationId, productId, quantity },
     update: { quantity: { increment: quantity } },
   });
+  if (lotId !== undefined) {
+    await creditLot(tx, warehouseId, toLocationId, productId, lotId, quantity);
+  }
   const serialize = (row: typeof sourceAfter) => ({
     warehouseId: row.warehouseId, locationId: row.locationId, productId: row.productId,
     quantity: row.quantity.toString(), reservedQuantity: row.reservedQuantity.toString(),

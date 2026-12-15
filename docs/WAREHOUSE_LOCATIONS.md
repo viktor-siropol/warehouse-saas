@@ -11,8 +11,9 @@ perform authorized stock operations. Organization boundaries are enforced by API
 ## Stock workflow
 
 - Receive products into RECEIVING, then move available stock into STORAGE.
-- Purchase order receipts and legacy inventory operations continue to use the
-  unallocated location. They do not automatically select a physical bin.
+- Purchase order receipts default to unallocated stock; Step 16 permits a
+  specific lot and optional RECEIVING location. Legacy operations still support
+  stock without a lot. See [lot workflow](WAREHOUSE_LOTS.md).
 - Reserve an order item from a storage bin. Move its reserved allocation through
   PICKING, PACKING and SHIPPING. Ship from the shipping allocation to complete
   fulfillment; intermediate moves do not change warehouse totals.
@@ -27,8 +28,8 @@ Use Products > Product barcodes or Warehouse locations > Scan barcode. Assign
 codes to an active product, then enter or scan a barcode/decoded QR value and
 press Enter. Codes are case-sensitive strings, unique within an organization;
 leading zeros are preserved. Keyboard-wedge scanners are supported. Camera
-scanning, label printing, courier integration and lot/serial tracking are not
-part of this step. Packing/shipping are warehouse workflow stages, not carrier
+scanning, label printing and courier integration are outside this workflow.
+Lot tracking is covered in Step 16; serial tracking is not implemented here. Packing/shipping are warehouse workflow stages, not carrier
 booking.
 
 ## Deployment
@@ -51,7 +52,9 @@ it does not prove permissions or live AWS deployment success.
 If any phase fails, stop and inspect GitHub Actions/CloudWatch. Do not retry a
 failed migration blindly or reset/restore production. An RDS snapshot restore
 creates a separate instance and may lose changes made after the snapshot; review
-recovery explicitly. The workflow currently approves exactly 15 migrations.
-Future schema changes require a new migration review and approval. The older
-web routes remain available during the rollout; do not use the new location
-routes until the AWS API is ready. Vercel may deploy the frontend first.
+recovery explicitly. The Step 16 workflow approves exactly 17 migrations and preserves the 15
+previous migrations from commit `1927b0c`. Future schema changes require a new
+migration review and approval. Vercel may deploy the frontend before AWS;
+new lot routes and existing order pages that fetch lot data can temporarily
+fail against the old API. Avoid warehouse operations during the rollout until
+both deployments and smoke checks succeed.

@@ -95,6 +95,14 @@
           "delta": {
             "type": "string"
           },
+          "locationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lotId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "note": {
             "maxLength": 500,
             "minLength": 3,
@@ -505,6 +513,26 @@
         "required": [
           "fileName",
           "csv"
+        ],
+        "type": "object"
+      },
+      "CreateProductLotDto": {
+        "properties": {
+          "code": {
+            "example": "LOT-001",
+            "maxLength": 128,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "expiryDate": {
+            "example": "2028-06-30",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
         ],
         "type": "object"
       },
@@ -1364,6 +1392,11 @@
       },
       "FulfillSalesOrderLineDto": {
         "properties": {
+          "lotId": {
+            "description": "Optional named lot for physical shipments only",
+            "format": "uuid",
+            "type": "string"
+          },
           "quantity": {
             "type": "string"
           },
@@ -1485,6 +1518,14 @@
       },
       "IssueStockDto": {
         "properties": {
+          "locationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lotId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "note": {
             "maxLength": 500,
             "type": "string"
@@ -1653,6 +1694,284 @@
         ],
         "type": "object"
       },
+      "LotInventoryResponseDto": {
+        "properties": {
+          "availableQuantity": {
+            "type": "string"
+          },
+          "locationCode": {
+            "type": "string"
+          },
+          "locationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lotId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "reservedQuantity": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "warehouseCode": {
+            "type": "string"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "warehouseId",
+          "locationId",
+          "productId",
+          "lotId",
+          "warehouseCode",
+          "locationCode",
+          "quantity",
+          "reservedQuantity",
+          "availableQuantity",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "LotTraceAllocationDto": {
+        "properties": {
+          "customerId": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "locationCode": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "salesOrderId": {
+            "type": "string"
+          },
+          "salesOrderItemId": {
+            "type": "string"
+          },
+          "salesOrderNumber": {
+            "type": "string"
+          },
+          "salesOrderStatus": {
+            "type": "string"
+          },
+          "warehouseId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderId",
+          "salesOrderNumber",
+          "salesOrderStatus",
+          "salesOrderItemId",
+          "customerId",
+          "customerName",
+          "warehouseId",
+          "locationId",
+          "locationCode",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "LotTraceEventDto": {
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "customerId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "delta": {
+            "nullable": true,
+            "type": "string"
+          },
+          "eventId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "fromLocationId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fromWarehouseId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fulfillmentId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "locationId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "operationId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "purchaseOrderId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "purchaseOrderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "purchaseReceiptId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "quantity": {
+            "nullable": true,
+            "type": "string"
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "salesOrderId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "salesOrderItemId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "salesOrderNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "stockMovementId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "supplierId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "supplierName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "toLocationId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "toWarehouseId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "warehouseId": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId",
+          "action",
+          "createdAt",
+          "quantity",
+          "delta",
+          "reason",
+          "warehouseId",
+          "locationId",
+          "fromWarehouseId",
+          "toWarehouseId",
+          "fromLocationId",
+          "toLocationId",
+          "stockMovementId",
+          "operationId",
+          "purchaseReceiptId",
+          "purchaseOrderId",
+          "purchaseOrderNumber",
+          "supplierId",
+          "supplierName",
+          "salesOrderId",
+          "salesOrderNumber",
+          "salesOrderItemId",
+          "fulfillmentId",
+          "customerId",
+          "customerName"
+        ],
+        "type": "object"
+      },
+      "LotTraceResponseDto": {
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/LotTraceAllocationDto"
+            },
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/LotTraceEventDto"
+            },
+            "type": "array"
+          },
+          "expired": {
+            "type": "boolean"
+          },
+          "inventory": {
+            "items": {
+              "$ref": "#/components/schemas/LotInventoryResponseDto"
+            },
+            "type": "array"
+          },
+          "lot": {
+            "$ref": "#/components/schemas/ProductLotResponseDto"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "reservedQuantity": {
+            "type": "string"
+          },
+          "usableQuantity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lot",
+          "inventory",
+          "allocations",
+          "events",
+          "quantity",
+          "reservedQuantity",
+          "usableQuantity",
+          "expired"
+        ],
+        "type": "object"
+      },
       "LowStockItemResponseDto": {
         "properties": {
           "availableQuantity": {
@@ -1729,6 +2048,10 @@
       "MoveSalesAllocationDto": {
         "properties": {
           "fromLocationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lotId": {
             "format": "uuid",
             "type": "string"
           },
@@ -2372,6 +2695,54 @@
         ],
         "type": "object"
       },
+      "ProductLotResponseDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiryDate": {
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "organizationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "recalledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "productId",
+          "code",
+          "expiryDate",
+          "recalledAt",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "ProductReferenceResponseDto": {
         "properties": {
           "id": {
@@ -2927,8 +3298,26 @@
         ],
         "type": "object"
       },
+      "RecallProductLotDto": {
+        "properties": {
+          "reason": {
+            "example": "Supplier quality alert",
+            "maxLength": 500,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
       "ReceiptStockDto": {
         "properties": {
+          "lotId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "note": {
             "maxLength": 500,
             "type": "string"
@@ -2968,11 +3357,19 @@
       },
       "ReceivePurchaseOrderLineDto": {
         "properties": {
+          "lotId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "purchaseOrderItemId": {
             "format": "uuid",
             "type": "string"
           },
           "quantity": {
+            "type": "string"
+          },
+          "receivingLocationId": {
+            "format": "uuid",
             "type": "string"
           }
         },
@@ -3103,7 +3500,15 @@
       },
       "ReserveSalesOrderLineDto": {
         "properties": {
+          "fefo": {
+            "description": "Reserve named stock by earliest expiry in physical storage",
+            "type": "boolean"
+          },
           "locationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lotId": {
             "format": "uuid",
             "type": "string"
           },
@@ -3137,6 +3542,12 @@
               }
             ]
           },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/SalesLotAllocationDto"
+            },
+            "type": "array"
+          },
           "productId": {
             "format": "uuid",
             "type": "string"
@@ -3169,6 +3580,12 @@
           "fromLocationId": {
             "format": "uuid",
             "type": "string"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/SalesLotAllocationDto"
+            },
+            "type": "array"
           },
           "quantity": {
             "type": "string"
@@ -3219,6 +3636,22 @@
           "note",
           "createdAt",
           "fulfilledBy"
+        ],
+        "type": "object"
+      },
+      "SalesLotAllocationDto": {
+        "properties": {
+          "lotId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lotId",
+          "quantity"
         ],
         "type": "object"
       },
@@ -4061,6 +4494,10 @@
             "format": "uuid",
             "type": "string"
           },
+          "lotId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "productId": {
             "format": "uuid",
             "type": "string"
@@ -4085,7 +4522,15 @@
       },
       "TransferStockDto": {
         "properties": {
+          "fromLocationId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "fromWarehouseId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lotId": {
             "format": "uuid",
             "type": "string"
           },
@@ -4098,6 +4543,10 @@
             "type": "string"
           },
           "quantity": {
+            "type": "string"
+          },
+          "toLocationId": {
+            "format": "uuid",
             "type": "string"
           },
           "toWarehouseId": {
@@ -5768,6 +6217,269 @@
         ],
         "tags": [
           "ProductBarcodes"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/products/{productId}/lots": {
+      "get": {
+        "operationId": "ProductLotsController_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProductLotResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ProductLots"
+        ]
+      },
+      "post": {
+        "operationId": "ProductLotsController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductLotDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductLotResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ProductLots"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/products/{productId}/lots/{lotId}/inventory": {
+      "get": {
+        "operationId": "ProductLotsController_inventory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lotId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LotInventoryResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ProductLots"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/products/{productId}/lots/{lotId}/recall": {
+      "post": {
+        "operationId": "ProductLotsController_recall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lotId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecallProductLotDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductLotResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ProductLots"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/products/{productId}/lots/{lotId}/trace": {
+      "get": {
+        "operationId": "ProductLotsController_trace",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lotId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LotTraceResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ProductLots"
         ]
       }
     },

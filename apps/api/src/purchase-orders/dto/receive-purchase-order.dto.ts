@@ -1,9 +1,11 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
 import {
   ArrayMinSize,
   IsArray,
   IsOptional,
+  ValidateIf,
   IsString,
   IsUUID,
   Matches,
@@ -16,6 +18,16 @@ import { UNSIGNED_STOCK_DECIMAL_PATTERN } from '../../inventory/dto/decimal-patt
 export class ReceivePurchaseOrderLineDto {
   @IsUUID()
   purchaseOrderItemId!: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsUUID()
+  lotId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsUUID()
+  receivingLocationId?: string;
 
   @IsString()
   @Matches(UNSIGNED_STOCK_DECIMAL_PATTERN)

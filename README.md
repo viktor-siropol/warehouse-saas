@@ -62,3 +62,11 @@ Run the seed from `apps/api`:
 
 ```bash
 npx prisma db seed --config prisma7.config.ts
+```
+
+## Warehouse workflows
+
+- [Warehouse locations and barcode workflow](docs/WAREHOUSE_LOCATIONS.md)
+- [Lot tracking, expiry, FEFO, recall and traceability](docs/WAREHOUSE_LOTS.md)
+- [API contracts and automated testing](docs/TESTING.md)
+- [Production deployment](docs/DEPLOYMENT.md)

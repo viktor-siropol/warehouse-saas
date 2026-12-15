@@ -60,6 +60,7 @@ export default async function BarcodesPage({ params, searchParams }: {
       </form>
       {product && <>
         <h3 className="font-medium">{product.sku} — {product.name}</h3>
+        <Button asChild variant="outline"><Link href={`/organizations/${org}/products/lots?${new URLSearchParams({ product: product.id, ...(warehouse ? { warehouse: warehouse.id } : {}) })}`}>Manage product lots</Link></Button>
         {barcodes.length === 0 && <p className="text-sm text-muted-foreground">No barcodes assigned</p>}
         {barcodes.map(row => <div key={row.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-2">
           <code>{row.value}</code>

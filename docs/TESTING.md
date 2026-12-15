@@ -58,8 +58,11 @@ Step 15 adds locations, barcode ownership and lookup, decimal location balances,
 receiving/putaway, physical sales allocations, picking/packing/shipping,
 partial shipments, cancellation, concurrent stock operations and safe location
 activation/deactivation. The fourth browser test covers the full physical
-workflow, including barcode lookup with Enter. The expected suites contain
-32 unit tests, 26 API E2E tests and 4 browser E2E tests.
+workflow, including barcode lookup with Enter. Step 16 adds lot inventory, expiry, lot-aware receipts/adjustments/issues/transfers,
+FEFO and specific-lot reservation, physical lot allocations, recall, and supplier
+and customer traceability. The fifth browser test covers the lot workflow from
+creation and receiving through FEFO shipment and recall. The expected suites
+contain 32 unit tests, 38 API E2E tests and 5 browser E2E tests (75 total).
 The CI workflow runs contract checks and the tests against its dedicated
 `warehouse_ci` database. Local success does not prove CI success.
 

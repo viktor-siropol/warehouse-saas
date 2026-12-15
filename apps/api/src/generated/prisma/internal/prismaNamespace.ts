@@ -424,7 +424,10 @@ export const ModelName = {
   WarehouseLocation: 'WarehouseLocation',
   ProductBarcode: 'ProductBarcode',
   LocationInventory: 'LocationInventory',
-  SalesLocationAllocation: 'SalesLocationAllocation'
+  SalesLocationAllocation: 'SalesLocationAllocation',
+  ProductLot: 'ProductLot',
+  LotInventory: 'LotInventory',
+  SalesLotAllocation: 'SalesLotAllocation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -440,7 +443,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "refreshSession" | "membership" | "warehouse" | "category" | "product" | "inventory" | "stockMovement" | "supplier" | "purchaseOrder" | "purchaseOrderItem" | "purchaseReceipt" | "purchaseReceiptItem" | "customer" | "salesOrder" | "salesOrderItem" | "salesFulfillment" | "salesFulfillmentItem" | "auditLog" | "outboxEvent" | "notification" | "dataJob" | "dataJobError" | "warehouseLocation" | "productBarcode" | "locationInventory" | "salesLocationAllocation"
+    modelProps: "organization" | "user" | "refreshSession" | "membership" | "warehouse" | "category" | "product" | "inventory" | "stockMovement" | "supplier" | "purchaseOrder" | "purchaseOrderItem" | "purchaseReceipt" | "purchaseReceiptItem" | "customer" | "salesOrder" | "salesOrderItem" | "salesFulfillment" | "salesFulfillmentItem" | "auditLog" | "outboxEvent" | "notification" | "dataJob" | "dataJobError" | "warehouseLocation" | "productBarcode" | "locationInventory" | "salesLocationAllocation" | "productLot" | "lotInventory" | "salesLotAllocation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2516,6 +2519,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ProductLot: {
+      payload: Prisma.$ProductLotPayload<ExtArgs>
+      fields: Prisma.ProductLotFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductLotFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductLotFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload>
+        }
+        findFirst: {
+          args: Prisma.ProductLotFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductLotFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload>
+        }
+        findMany: {
+          args: Prisma.ProductLotFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload>[]
+        }
+        create: {
+          args: Prisma.ProductLotCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload>
+        }
+        createMany: {
+          args: Prisma.ProductLotCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProductLotCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload>[]
+        }
+        delete: {
+          args: Prisma.ProductLotDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload>
+        }
+        update: {
+          args: Prisma.ProductLotUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductLotDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductLotUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductLotUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProductLotUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload>
+        }
+        aggregate: {
+          args: Prisma.ProductLotAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductLot>
+        }
+        groupBy: {
+          args: Prisma.ProductLotGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductLotGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductLotCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductLotCountAggregateOutputType> | number
+        }
+      }
+    }
+    LotInventory: {
+      payload: Prisma.$LotInventoryPayload<ExtArgs>
+      fields: Prisma.LotInventoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LotInventoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LotInventoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LotInventoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LotInventoryPayload>
+        }
+        findFirst: {
+          args: Prisma.LotInventoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LotInventoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LotInventoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LotInventoryPayload>
+        }
+        findMany: {
+          args: Prisma.LotInventoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LotInventoryPayload>[]
+        }
+        create: {
+          args: Prisma.LotInventoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LotInventoryPayload>
+        }
+        createMany: {
+          args: Prisma.LotInventoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LotInventoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LotInventoryPayload>[]
+        }
+        delete: {
+          args: Prisma.LotInventoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LotInventoryPayload>
+        }
+        update: {
+          args: Prisma.LotInventoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LotInventoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.LotInventoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LotInventoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LotInventoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LotInventoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.LotInventoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LotInventoryPayload>
+        }
+        aggregate: {
+          args: Prisma.LotInventoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLotInventory>
+        }
+        groupBy: {
+          args: Prisma.LotInventoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LotInventoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LotInventoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LotInventoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    SalesLotAllocation: {
+      payload: Prisma.$SalesLotAllocationPayload<ExtArgs>
+      fields: Prisma.SalesLotAllocationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SalesLotAllocationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesLotAllocationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SalesLotAllocationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesLotAllocationPayload>
+        }
+        findFirst: {
+          args: Prisma.SalesLotAllocationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesLotAllocationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SalesLotAllocationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesLotAllocationPayload>
+        }
+        findMany: {
+          args: Prisma.SalesLotAllocationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesLotAllocationPayload>[]
+        }
+        create: {
+          args: Prisma.SalesLotAllocationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesLotAllocationPayload>
+        }
+        createMany: {
+          args: Prisma.SalesLotAllocationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SalesLotAllocationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesLotAllocationPayload>[]
+        }
+        delete: {
+          args: Prisma.SalesLotAllocationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesLotAllocationPayload>
+        }
+        update: {
+          args: Prisma.SalesLotAllocationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesLotAllocationPayload>
+        }
+        deleteMany: {
+          args: Prisma.SalesLotAllocationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SalesLotAllocationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SalesLotAllocationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesLotAllocationPayload>[]
+        }
+        upsert: {
+          args: Prisma.SalesLotAllocationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesLotAllocationPayload>
+        }
+        aggregate: {
+          args: Prisma.SalesLotAllocationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSalesLotAllocation>
+        }
+        groupBy: {
+          args: Prisma.SalesLotAllocationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SalesLotAllocationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SalesLotAllocationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SalesLotAllocationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2962,6 +3187,45 @@ export const SalesLocationAllocationScalarFieldEnum = {
 } as const
 
 export type SalesLocationAllocationScalarFieldEnum = (typeof SalesLocationAllocationScalarFieldEnum)[keyof typeof SalesLocationAllocationScalarFieldEnum]
+
+
+export const ProductLotScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  productId: 'productId',
+  code: 'code',
+  expiryDate: 'expiryDate',
+  recalledAt: 'recalledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductLotScalarFieldEnum = (typeof ProductLotScalarFieldEnum)[keyof typeof ProductLotScalarFieldEnum]
+
+
+export const LotInventoryScalarFieldEnum = {
+  warehouseId: 'warehouseId',
+  locationId: 'locationId',
+  productId: 'productId',
+  lotId: 'lotId',
+  quantity: 'quantity',
+  reservedQuantity: 'reservedQuantity',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LotInventoryScalarFieldEnum = (typeof LotInventoryScalarFieldEnum)[keyof typeof LotInventoryScalarFieldEnum]
+
+
+export const SalesLotAllocationScalarFieldEnum = {
+  salesOrderItemId: 'salesOrderItemId',
+  warehouseId: 'warehouseId',
+  locationId: 'locationId',
+  productId: 'productId',
+  lotId: 'lotId',
+  quantity: 'quantity'
+} as const
+
+export type SalesLotAllocationScalarFieldEnum = (typeof SalesLotAllocationScalarFieldEnum)[keyof typeof SalesLotAllocationScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -3413,6 +3677,9 @@ export type GlobalOmitConfig = {
   productBarcode?: Prisma.ProductBarcodeOmit
   locationInventory?: Prisma.LocationInventoryOmit
   salesLocationAllocation?: Prisma.SalesLocationAllocationOmit
+  productLot?: Prisma.ProductLotOmit
+  lotInventory?: Prisma.LotInventoryOmit
+  salesLotAllocation?: Prisma.SalesLotAllocationOmit
 }
 
 /* Types for Logging */

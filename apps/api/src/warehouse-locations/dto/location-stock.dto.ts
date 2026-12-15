@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsUUID, Matches } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsString, IsUUID, Matches, ValidateIf } from 'class-validator';
 
 export class TransferLocationStockDto {
   @ApiProperty({ type: String, format: 'uuid' })
@@ -13,6 +13,11 @@ export class TransferLocationStockDto {
   @ApiProperty({ type: String, format: 'uuid' })
   @IsUUID()
   productId!: string;
+
+  @ApiPropertyOptional({ type: String, format: 'uuid' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsUUID()
+  lotId?: string;
 
   @ApiProperty({ type: String, example: '2.125' })
   @IsString()

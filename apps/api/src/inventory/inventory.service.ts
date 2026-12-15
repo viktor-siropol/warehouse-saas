@@ -1,3 +1,4 @@
+import { recordLotReceipt, debitWarehouseLot, creditWarehouseLot } from '../product-lots/lot-stock.js';
 import {
   BadRequestException,
   ConflictException,
@@ -227,6 +228,12 @@ export class InventoryService {
             },
           });
 
+          if (dto.lotId !== undefined) {
+            await recordLotReceipt(tx, { organizationId, warehouseId, productId: dto.productId,
+              lotId: dto.lotId, locationId: receivingLocationId, quantity, userId,
+              operationId, stockMovementId: movement.id });
+          }
+
           await tx.auditLog.create({
             data: createAuditLogData({
               organizationId,
@@ -248,6 +255,7 @@ export class InventoryService {
 
                 note: note ?? null,
                 ...(receivingLocationId !== undefined ? { locationId: receivingLocationId } : {}),
+                ...(dto.lotId !== undefined ? { lotId: dto.lotId } : {}),
               },
             }),
           });
@@ -275,6 +283,9 @@ export class InventoryService {
     userId: string,
     dto: IssueStockDto,
   ) {
+    if (dto.lotId === undefined && dto.locationId !== undefined) {
+      throw new BadRequestException('locationId requires lotId');
+    }
     const quantity = this.parsePositiveQuantity(dto.quantity);
 
     const operationId = randomUUID();
@@ -344,7 +355,14 @@ export class InventoryService {
             throw new ConflictException('Insufficient available stock');
           }
 
-          await assertUnallocatedAvailable(tx, warehouseId, dto.productId, quantity);
+          let lotLocationId: string | undefined;
+          if (dto.lotId === undefined) {
+            await assertUnallocatedAvailable(tx, warehouseId, dto.productId, quantity);
+          } else {
+            lotLocationId = await debitWarehouseLot(tx, { organizationId, warehouseId,
+              productId: dto.productId, lotId: dto.lotId, locationId: dto.locationId,
+              quantity, requireUsable: true });
+          }
 
           const inventory = await tx.inventory.update({
             where: {
@@ -399,6 +417,7 @@ export class InventoryService {
                 quantity: quantity.toString(),
 
                 note: note ?? null,
+                ...(dto.lotId !== undefined ? { lotId: dto.lotId, locationId: lotLocationId!, stockMovementId: movement.id } : {}),
               },
             }),
           });
@@ -426,6 +445,9 @@ export class InventoryService {
     userId: string,
     dto: AdjustStockDto,
   ) {
+    if (dto.lotId === undefined && dto.locationId !== undefined) {
+      throw new BadRequestException('locationId requires lotId');
+    }
     const delta = this.parseNonZeroDelta(dto.delta);
 
     const operationId = randomUUID();
@@ -473,6 +495,7 @@ export class InventoryService {
             );
           }
 
+          let lotLocationId: string | undefined;
           if (delta.gt(0)) {
             await tx.inventory.upsert({
               where: {
@@ -497,6 +520,10 @@ export class InventoryService {
                 },
               },
             });
+            if (dto.lotId !== undefined) {
+              lotLocationId = await creditWarehouseLot(tx, { organizationId, warehouseId,
+                productId: dto.productId, lotId: dto.lotId, locationId: dto.locationId, quantity: delta });
+            }
           } else {
             const amount = delta.abs();
 
@@ -526,7 +553,13 @@ export class InventoryService {
               );
             }
 
-            await assertUnallocatedAvailable(tx, warehouseId, dto.productId, amount);
+            if (dto.lotId === undefined) {
+              await assertUnallocatedAvailable(tx, warehouseId, dto.productId, amount);
+            } else {
+              lotLocationId = await debitWarehouseLot(tx, { organizationId, warehouseId,
+                productId: dto.productId, lotId: dto.lotId, locationId: dto.locationId,
+                quantity: amount, requireUsable: false });
+            }
 
             await tx.inventory.update({
               where: {
@@ -595,7 +628,7 @@ export class InventoryService {
                 productId: dto.productId,
 
                 delta: delta.toString(),
-
+                ...(dto.lotId !== undefined ? { lotId: dto.lotId, locationId: lotLocationId!, stockMovementId: movement.id } : {}),
                 note,
               },
             }),
@@ -623,6 +656,9 @@ export class InventoryService {
     userId: string,
     dto: TransferStockDto,
   ) {
+    if (dto.lotId === undefined && (dto.fromLocationId !== undefined || dto.toLocationId !== undefined)) {
+      throw new BadRequestException('Location identifiers require lotId');
+    }
     if (dto.fromWarehouseId === dto.toWarehouseId) {
       throw new BadRequestException(
         'Source and destination warehouses must be different',
@@ -704,7 +740,14 @@ export class InventoryService {
             );
           }
 
-          await assertUnallocatedAvailable(tx, dto.fromWarehouseId, dto.productId, quantity);
+          let fromLotLocationId: string | undefined;
+          let toLotLocationId: string | undefined;
+          if (dto.lotId === undefined) {
+            await assertUnallocatedAvailable(tx, dto.fromWarehouseId, dto.productId, quantity);
+          } else {
+            fromLotLocationId = await debitWarehouseLot(tx, { organizationId, warehouseId: dto.fromWarehouseId,
+              productId: dto.productId, lotId: dto.lotId, locationId: dto.fromLocationId, quantity, requireUsable: true });
+          }
 
           const sourceInventory = await tx.inventory.update({
             where: {
@@ -745,6 +788,11 @@ export class InventoryService {
               },
             },
           });
+
+          if (dto.lotId !== undefined) {
+            toLotLocationId = await creditWarehouseLot(tx, { organizationId, warehouseId: dto.toWarehouseId,
+              productId: dto.productId, lotId: dto.lotId, locationId: dto.toLocationId, quantity });
+          }
 
           await tx.stockMovement.createMany({
             data: [
@@ -804,6 +852,7 @@ export class InventoryService {
                 quantity: quantity.toString(),
 
                 note: note ?? null,
+                ...(dto.lotId !== undefined ? { lotId: dto.lotId, fromLocationId: fromLotLocationId!, toLocationId: toLotLocationId! } : {}),
               },
             }),
           });

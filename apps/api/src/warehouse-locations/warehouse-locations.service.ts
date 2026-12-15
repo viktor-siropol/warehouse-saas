@@ -130,13 +130,14 @@ export class WarehouseLocationsService {
       try {
         return await this.prisma.$transaction(async tx => {
           const result = await transferAvailableLocationStock(
-            tx, organizationId, warehouseId, dto.productId, dto.fromLocationId, dto.toLocationId, quantity, 'putaway',
+            tx, organizationId, warehouseId, dto.productId, dto.fromLocationId, dto.toLocationId, quantity, 'putaway', dto.lotId,
           );
           await tx.auditLog.create({ data: createAuditLogData({
             organizationId, actorUserId: userId, action: AUDIT_ACTION.LOCATION_STOCK_TRANSFERRED,
             entityType: AUDIT_ENTITY_TYPE.INVENTORY_OPERATION, entityId: operationId,
             metadata: { warehouseId, productId: dto.productId, fromLocationId: dto.fromLocationId,
-              toLocationId: dto.toLocationId, quantity: quantity.toString() },
+              toLocationId: dto.toLocationId, quantity: quantity.toString(),
+              ...(dto.lotId !== undefined ? { lotId: dto.lotId } : {}) },
           }) });
           return { operationId, ...result };
         }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 5_000, timeout: 10_000 });

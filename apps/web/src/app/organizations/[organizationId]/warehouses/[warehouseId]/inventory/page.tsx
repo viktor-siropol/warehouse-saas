@@ -56,6 +56,7 @@ export default async function InventoryPage({ params }: InventoryPageProps) {
         description={`${inventory.warehouse.code} · Inventory operations and stock levels`}
         actions={<div className="flex items-center gap-2">
           <Badge variant="secondary">Active warehouse</Badge>
+          <Button asChild variant="outline"><Link href={`/organizations/${organizationId}/products/lots?warehouse=${warehouseId}`}>Lot stock operations</Link></Button>
           <Button asChild variant="outline"><Link href={`/organizations/${organizationId}/warehouses/${warehouseId}/locations`}>Locations</Link></Button>
         </div>}
       />
