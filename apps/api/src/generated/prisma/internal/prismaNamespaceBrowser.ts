@@ -81,7 +81,9 @@ export const ModelName = {
   SalesLocationAllocation: 'SalesLocationAllocation',
   ProductLot: 'ProductLot',
   LotInventory: 'LotInventory',
-  SalesLotAllocation: 'SalesLotAllocation'
+  SalesLotAllocation: 'SalesLotAllocation',
+  ProductSerial: 'ProductSerial',
+  SerialReturn: 'SerialReturn'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -546,6 +548,41 @@ export const SalesLotAllocationScalarFieldEnum = {
 } as const
 
 export type SalesLotAllocationScalarFieldEnum = (typeof SalesLotAllocationScalarFieldEnum)[keyof typeof SalesLotAllocationScalarFieldEnum]
+
+
+export const ProductSerialScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  productId: 'productId',
+  serialNumber: 'serialNumber',
+  lotId: 'lotId',
+  warehouseId: 'warehouseId',
+  locationId: 'locationId',
+  salesOrderItemId: 'salesOrderItemId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductSerialScalarFieldEnum = (typeof ProductSerialScalarFieldEnum)[keyof typeof ProductSerialScalarFieldEnum]
+
+
+export const SerialReturnScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  productId: 'productId',
+  serialId: 'serialId',
+  shipmentEventId: 'shipmentEventId',
+  warehouseId: 'warehouseId',
+  restockLocationId: 'restockLocationId',
+  reason: 'reason',
+  status: 'status',
+  createdAt: 'createdAt',
+  receivedAt: 'receivedAt',
+  resolvedAt: 'resolvedAt'
+} as const
+
+export type SerialReturnScalarFieldEnum = (typeof SerialReturnScalarFieldEnum)[keyof typeof SerialReturnScalarFieldEnum]
 
 
 export const SortOrder = {

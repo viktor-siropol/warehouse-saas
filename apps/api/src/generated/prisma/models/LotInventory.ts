@@ -239,6 +239,7 @@ export type LotInventoryWhereInput = {
   inventory?: Prisma.XOR<Prisma.LocationInventoryScalarRelationFilter, Prisma.LocationInventoryWhereInput>
   lot?: Prisma.XOR<Prisma.ProductLotScalarRelationFilter, Prisma.ProductLotWhereInput>
   salesAllocations?: Prisma.SalesLotAllocationListRelationFilter
+  serials?: Prisma.ProductSerialListRelationFilter
 }
 
 export type LotInventoryOrderByWithRelationInput = {
@@ -252,6 +253,7 @@ export type LotInventoryOrderByWithRelationInput = {
   inventory?: Prisma.LocationInventoryOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
   salesAllocations?: Prisma.SalesLotAllocationOrderByRelationAggregateInput
+  serials?: Prisma.ProductSerialOrderByRelationAggregateInput
 }
 
 export type LotInventoryWhereUniqueInput = Prisma.AtLeast<{
@@ -269,6 +271,7 @@ export type LotInventoryWhereUniqueInput = Prisma.AtLeast<{
   inventory?: Prisma.XOR<Prisma.LocationInventoryScalarRelationFilter, Prisma.LocationInventoryWhereInput>
   lot?: Prisma.XOR<Prisma.ProductLotScalarRelationFilter, Prisma.ProductLotWhereInput>
   salesAllocations?: Prisma.SalesLotAllocationListRelationFilter
+  serials?: Prisma.ProductSerialListRelationFilter
 }, "warehouseId_locationId_productId_lotId">
 
 export type LotInventoryOrderByWithAggregationInput = {
@@ -306,6 +309,7 @@ export type LotInventoryCreateInput = {
   inventory: Prisma.LocationInventoryCreateNestedOneWithoutLotInventoriesInput
   lot: Prisma.ProductLotCreateNestedOneWithoutInventoriesInput
   salesAllocations?: Prisma.SalesLotAllocationCreateNestedManyWithoutLotInventoryInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutLotInventoryInput
 }
 
 export type LotInventoryUncheckedCreateInput = {
@@ -317,6 +321,7 @@ export type LotInventoryUncheckedCreateInput = {
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
   salesAllocations?: Prisma.SalesLotAllocationUncheckedCreateNestedManyWithoutLotInventoryInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutLotInventoryInput
 }
 
 export type LotInventoryUpdateInput = {
@@ -326,6 +331,7 @@ export type LotInventoryUpdateInput = {
   inventory?: Prisma.LocationInventoryUpdateOneRequiredWithoutLotInventoriesNestedInput
   lot?: Prisma.ProductLotUpdateOneRequiredWithoutInventoriesNestedInput
   salesAllocations?: Prisma.SalesLotAllocationUpdateManyWithoutLotInventoryNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutLotInventoryNestedInput
 }
 
 export type LotInventoryUncheckedUpdateInput = {
@@ -337,6 +343,7 @@ export type LotInventoryUncheckedUpdateInput = {
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   salesAllocations?: Prisma.SalesLotAllocationUncheckedUpdateManyWithoutLotInventoryNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutLotInventoryNestedInput
 }
 
 export type LotInventoryCreateManyInput = {
@@ -425,6 +432,11 @@ export type LotInventorySumOrderByAggregateInput = {
 export type LotInventoryScalarRelationFilter = {
   is?: Prisma.LotInventoryWhereInput
   isNot?: Prisma.LotInventoryWhereInput
+}
+
+export type LotInventoryNullableScalarRelationFilter = {
+  is?: Prisma.LotInventoryWhereInput | null
+  isNot?: Prisma.LotInventoryWhereInput | null
 }
 
 export type LotInventoryCreateNestedManyWithoutInventoryInput = {
@@ -525,12 +537,29 @@ export type LotInventoryUpdateOneRequiredWithoutSalesAllocationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LotInventoryUpdateToOneWithWhereWithoutSalesAllocationsInput, Prisma.LotInventoryUpdateWithoutSalesAllocationsInput>, Prisma.LotInventoryUncheckedUpdateWithoutSalesAllocationsInput>
 }
 
+export type LotInventoryCreateNestedOneWithoutSerialsInput = {
+  create?: Prisma.XOR<Prisma.LotInventoryCreateWithoutSerialsInput, Prisma.LotInventoryUncheckedCreateWithoutSerialsInput>
+  connectOrCreate?: Prisma.LotInventoryCreateOrConnectWithoutSerialsInput
+  connect?: Prisma.LotInventoryWhereUniqueInput
+}
+
+export type LotInventoryUpdateOneWithoutSerialsNestedInput = {
+  create?: Prisma.XOR<Prisma.LotInventoryCreateWithoutSerialsInput, Prisma.LotInventoryUncheckedCreateWithoutSerialsInput>
+  connectOrCreate?: Prisma.LotInventoryCreateOrConnectWithoutSerialsInput
+  upsert?: Prisma.LotInventoryUpsertWithoutSerialsInput
+  disconnect?: Prisma.LotInventoryWhereInput | boolean
+  delete?: Prisma.LotInventoryWhereInput | boolean
+  connect?: Prisma.LotInventoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LotInventoryUpdateToOneWithWhereWithoutSerialsInput, Prisma.LotInventoryUpdateWithoutSerialsInput>, Prisma.LotInventoryUncheckedUpdateWithoutSerialsInput>
+}
+
 export type LotInventoryCreateWithoutInventoryInput = {
   quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
   lot: Prisma.ProductLotCreateNestedOneWithoutInventoriesInput
   salesAllocations?: Prisma.SalesLotAllocationCreateNestedManyWithoutLotInventoryInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutLotInventoryInput
 }
 
 export type LotInventoryUncheckedCreateWithoutInventoryInput = {
@@ -539,6 +568,7 @@ export type LotInventoryUncheckedCreateWithoutInventoryInput = {
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
   salesAllocations?: Prisma.SalesLotAllocationUncheckedCreateNestedManyWithoutLotInventoryInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutLotInventoryInput
 }
 
 export type LotInventoryCreateOrConnectWithoutInventoryInput = {
@@ -586,6 +616,7 @@ export type LotInventoryCreateWithoutLotInput = {
   updatedAt?: Date | string
   inventory: Prisma.LocationInventoryCreateNestedOneWithoutLotInventoriesInput
   salesAllocations?: Prisma.SalesLotAllocationCreateNestedManyWithoutLotInventoryInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutLotInventoryInput
 }
 
 export type LotInventoryUncheckedCreateWithoutLotInput = {
@@ -595,6 +626,7 @@ export type LotInventoryUncheckedCreateWithoutLotInput = {
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
   salesAllocations?: Prisma.SalesLotAllocationUncheckedCreateNestedManyWithoutLotInventoryInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutLotInventoryInput
 }
 
 export type LotInventoryCreateOrConnectWithoutLotInput = {
@@ -629,6 +661,7 @@ export type LotInventoryCreateWithoutSalesAllocationsInput = {
   updatedAt?: Date | string
   inventory: Prisma.LocationInventoryCreateNestedOneWithoutLotInventoriesInput
   lot: Prisma.ProductLotCreateNestedOneWithoutInventoriesInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutLotInventoryInput
 }
 
 export type LotInventoryUncheckedCreateWithoutSalesAllocationsInput = {
@@ -639,6 +672,7 @@ export type LotInventoryUncheckedCreateWithoutSalesAllocationsInput = {
   quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutLotInventoryInput
 }
 
 export type LotInventoryCreateOrConnectWithoutSalesAllocationsInput = {
@@ -663,6 +697,7 @@ export type LotInventoryUpdateWithoutSalesAllocationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inventory?: Prisma.LocationInventoryUpdateOneRequiredWithoutLotInventoriesNestedInput
   lot?: Prisma.ProductLotUpdateOneRequiredWithoutInventoriesNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutLotInventoryNestedInput
 }
 
 export type LotInventoryUncheckedUpdateWithoutSalesAllocationsInput = {
@@ -673,6 +708,63 @@ export type LotInventoryUncheckedUpdateWithoutSalesAllocationsInput = {
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutLotInventoryNestedInput
+}
+
+export type LotInventoryCreateWithoutSerialsInput = {
+  quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedAt?: Date | string
+  inventory: Prisma.LocationInventoryCreateNestedOneWithoutLotInventoriesInput
+  lot: Prisma.ProductLotCreateNestedOneWithoutInventoriesInput
+  salesAllocations?: Prisma.SalesLotAllocationCreateNestedManyWithoutLotInventoryInput
+}
+
+export type LotInventoryUncheckedCreateWithoutSerialsInput = {
+  warehouseId: string
+  locationId: string
+  productId: string
+  lotId: string
+  quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedAt?: Date | string
+  salesAllocations?: Prisma.SalesLotAllocationUncheckedCreateNestedManyWithoutLotInventoryInput
+}
+
+export type LotInventoryCreateOrConnectWithoutSerialsInput = {
+  where: Prisma.LotInventoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.LotInventoryCreateWithoutSerialsInput, Prisma.LotInventoryUncheckedCreateWithoutSerialsInput>
+}
+
+export type LotInventoryUpsertWithoutSerialsInput = {
+  update: Prisma.XOR<Prisma.LotInventoryUpdateWithoutSerialsInput, Prisma.LotInventoryUncheckedUpdateWithoutSerialsInput>
+  create: Prisma.XOR<Prisma.LotInventoryCreateWithoutSerialsInput, Prisma.LotInventoryUncheckedCreateWithoutSerialsInput>
+  where?: Prisma.LotInventoryWhereInput
+}
+
+export type LotInventoryUpdateToOneWithWhereWithoutSerialsInput = {
+  where?: Prisma.LotInventoryWhereInput
+  data: Prisma.XOR<Prisma.LotInventoryUpdateWithoutSerialsInput, Prisma.LotInventoryUncheckedUpdateWithoutSerialsInput>
+}
+
+export type LotInventoryUpdateWithoutSerialsInput = {
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inventory?: Prisma.LocationInventoryUpdateOneRequiredWithoutLotInventoriesNestedInput
+  lot?: Prisma.ProductLotUpdateOneRequiredWithoutInventoriesNestedInput
+  salesAllocations?: Prisma.SalesLotAllocationUpdateManyWithoutLotInventoryNestedInput
+}
+
+export type LotInventoryUncheckedUpdateWithoutSerialsInput = {
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  lotId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  salesAllocations?: Prisma.SalesLotAllocationUncheckedUpdateManyWithoutLotInventoryNestedInput
 }
 
 export type LotInventoryCreateManyInventoryInput = {
@@ -688,6 +780,7 @@ export type LotInventoryUpdateWithoutInventoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lot?: Prisma.ProductLotUpdateOneRequiredWithoutInventoriesNestedInput
   salesAllocations?: Prisma.SalesLotAllocationUpdateManyWithoutLotInventoryNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutLotInventoryNestedInput
 }
 
 export type LotInventoryUncheckedUpdateWithoutInventoryInput = {
@@ -696,6 +789,7 @@ export type LotInventoryUncheckedUpdateWithoutInventoryInput = {
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   salesAllocations?: Prisma.SalesLotAllocationUncheckedUpdateManyWithoutLotInventoryNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutLotInventoryNestedInput
 }
 
 export type LotInventoryUncheckedUpdateManyWithoutInventoryInput = {
@@ -719,6 +813,7 @@ export type LotInventoryUpdateWithoutLotInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inventory?: Prisma.LocationInventoryUpdateOneRequiredWithoutLotInventoriesNestedInput
   salesAllocations?: Prisma.SalesLotAllocationUpdateManyWithoutLotInventoryNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutLotInventoryNestedInput
 }
 
 export type LotInventoryUncheckedUpdateWithoutLotInput = {
@@ -728,6 +823,7 @@ export type LotInventoryUncheckedUpdateWithoutLotInput = {
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   salesAllocations?: Prisma.SalesLotAllocationUncheckedUpdateManyWithoutLotInventoryNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutLotInventoryNestedInput
 }
 
 export type LotInventoryUncheckedUpdateManyWithoutLotInput = {
@@ -745,10 +841,12 @@ export type LotInventoryUncheckedUpdateManyWithoutLotInput = {
 
 export type LotInventoryCountOutputType = {
   salesAllocations: number
+  serials: number
 }
 
 export type LotInventoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   salesAllocations?: boolean | LotInventoryCountOutputTypeCountSalesAllocationsArgs
+  serials?: boolean | LotInventoryCountOutputTypeCountSerialsArgs
 }
 
 /**
@@ -768,6 +866,13 @@ export type LotInventoryCountOutputTypeCountSalesAllocationsArgs<ExtArgs extends
   where?: Prisma.SalesLotAllocationWhereInput
 }
 
+/**
+ * LotInventoryCountOutputType without action
+ */
+export type LotInventoryCountOutputTypeCountSerialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProductSerialWhereInput
+}
+
 
 export type LotInventorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   warehouseId?: boolean
@@ -780,6 +885,7 @@ export type LotInventorySelect<ExtArgs extends runtime.Types.Extensions.Internal
   inventory?: boolean | Prisma.LocationInventoryDefaultArgs<ExtArgs>
   lot?: boolean | Prisma.ProductLotDefaultArgs<ExtArgs>
   salesAllocations?: boolean | Prisma.LotInventory$salesAllocationsArgs<ExtArgs>
+  serials?: boolean | Prisma.LotInventory$serialsArgs<ExtArgs>
   _count?: boolean | Prisma.LotInventoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lotInventory"]>
 
@@ -822,6 +928,7 @@ export type LotInventoryInclude<ExtArgs extends runtime.Types.Extensions.Interna
   inventory?: boolean | Prisma.LocationInventoryDefaultArgs<ExtArgs>
   lot?: boolean | Prisma.ProductLotDefaultArgs<ExtArgs>
   salesAllocations?: boolean | Prisma.LotInventory$salesAllocationsArgs<ExtArgs>
+  serials?: boolean | Prisma.LotInventory$serialsArgs<ExtArgs>
   _count?: boolean | Prisma.LotInventoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LotInventoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -839,6 +946,7 @@ export type $LotInventoryPayload<ExtArgs extends runtime.Types.Extensions.Intern
     inventory: Prisma.$LocationInventoryPayload<ExtArgs>
     lot: Prisma.$ProductLotPayload<ExtArgs>
     salesAllocations: Prisma.$SalesLotAllocationPayload<ExtArgs>[]
+    serials: Prisma.$ProductSerialPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     warehouseId: string
@@ -1245,6 +1353,7 @@ export interface Prisma__LotInventoryClient<T, Null = never, ExtArgs extends run
   inventory<T extends Prisma.LocationInventoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LocationInventoryDefaultArgs<ExtArgs>>): Prisma.Prisma__LocationInventoryClient<runtime.Types.Result.GetResult<Prisma.$LocationInventoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   lot<T extends Prisma.ProductLotDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductLotDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductLotClient<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   salesAllocations<T extends Prisma.LotInventory$salesAllocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LotInventory$salesAllocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesLotAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  serials<T extends Prisma.LotInventory$serialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LotInventory$serialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductSerialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1703,6 +1812,30 @@ export type LotInventory$salesAllocationsArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.SalesLotAllocationScalarFieldEnum | Prisma.SalesLotAllocationScalarFieldEnum[]
+}
+
+/**
+ * LotInventory.serials
+ */
+export type LotInventory$serialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductSerial
+   */
+  select?: Prisma.ProductSerialSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductSerial
+   */
+  omit?: Prisma.ProductSerialOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductSerialInclude<ExtArgs> | null
+  where?: Prisma.ProductSerialWhereInput
+  orderBy?: Prisma.ProductSerialOrderByWithRelationInput | Prisma.ProductSerialOrderByWithRelationInput[]
+  cursor?: Prisma.ProductSerialWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProductSerialScalarFieldEnum | Prisma.ProductSerialScalarFieldEnum[]
 }
 
 /**

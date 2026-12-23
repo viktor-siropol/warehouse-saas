@@ -427,7 +427,9 @@ export const ModelName = {
   SalesLocationAllocation: 'SalesLocationAllocation',
   ProductLot: 'ProductLot',
   LotInventory: 'LotInventory',
-  SalesLotAllocation: 'SalesLotAllocation'
+  SalesLotAllocation: 'SalesLotAllocation',
+  ProductSerial: 'ProductSerial',
+  SerialReturn: 'SerialReturn'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -443,7 +445,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "refreshSession" | "membership" | "warehouse" | "category" | "product" | "inventory" | "stockMovement" | "supplier" | "purchaseOrder" | "purchaseOrderItem" | "purchaseReceipt" | "purchaseReceiptItem" | "customer" | "salesOrder" | "salesOrderItem" | "salesFulfillment" | "salesFulfillmentItem" | "auditLog" | "outboxEvent" | "notification" | "dataJob" | "dataJobError" | "warehouseLocation" | "productBarcode" | "locationInventory" | "salesLocationAllocation" | "productLot" | "lotInventory" | "salesLotAllocation"
+    modelProps: "organization" | "user" | "refreshSession" | "membership" | "warehouse" | "category" | "product" | "inventory" | "stockMovement" | "supplier" | "purchaseOrder" | "purchaseOrderItem" | "purchaseReceipt" | "purchaseReceiptItem" | "customer" | "salesOrder" | "salesOrderItem" | "salesFulfillment" | "salesFulfillmentItem" | "auditLog" | "outboxEvent" | "notification" | "dataJob" | "dataJobError" | "warehouseLocation" | "productBarcode" | "locationInventory" | "salesLocationAllocation" | "productLot" | "lotInventory" | "salesLotAllocation" | "productSerial" | "serialReturn"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2741,6 +2743,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ProductSerial: {
+      payload: Prisma.$ProductSerialPayload<ExtArgs>
+      fields: Prisma.ProductSerialFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductSerialFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductSerialPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductSerialFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductSerialPayload>
+        }
+        findFirst: {
+          args: Prisma.ProductSerialFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductSerialPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductSerialFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductSerialPayload>
+        }
+        findMany: {
+          args: Prisma.ProductSerialFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductSerialPayload>[]
+        }
+        create: {
+          args: Prisma.ProductSerialCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductSerialPayload>
+        }
+        createMany: {
+          args: Prisma.ProductSerialCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProductSerialCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductSerialPayload>[]
+        }
+        delete: {
+          args: Prisma.ProductSerialDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductSerialPayload>
+        }
+        update: {
+          args: Prisma.ProductSerialUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductSerialPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductSerialDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductSerialUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductSerialUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductSerialPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProductSerialUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductSerialPayload>
+        }
+        aggregate: {
+          args: Prisma.ProductSerialAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductSerial>
+        }
+        groupBy: {
+          args: Prisma.ProductSerialGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductSerialGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductSerialCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductSerialCountAggregateOutputType> | number
+        }
+      }
+    }
+    SerialReturn: {
+      payload: Prisma.$SerialReturnPayload<ExtArgs>
+      fields: Prisma.SerialReturnFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SerialReturnFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerialReturnPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SerialReturnFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerialReturnPayload>
+        }
+        findFirst: {
+          args: Prisma.SerialReturnFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerialReturnPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SerialReturnFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerialReturnPayload>
+        }
+        findMany: {
+          args: Prisma.SerialReturnFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerialReturnPayload>[]
+        }
+        create: {
+          args: Prisma.SerialReturnCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerialReturnPayload>
+        }
+        createMany: {
+          args: Prisma.SerialReturnCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SerialReturnCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerialReturnPayload>[]
+        }
+        delete: {
+          args: Prisma.SerialReturnDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerialReturnPayload>
+        }
+        update: {
+          args: Prisma.SerialReturnUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerialReturnPayload>
+        }
+        deleteMany: {
+          args: Prisma.SerialReturnDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SerialReturnUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SerialReturnUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerialReturnPayload>[]
+        }
+        upsert: {
+          args: Prisma.SerialReturnUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerialReturnPayload>
+        }
+        aggregate: {
+          args: Prisma.SerialReturnAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSerialReturn>
+        }
+        groupBy: {
+          args: Prisma.SerialReturnGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SerialReturnGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SerialReturnCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SerialReturnCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3228,6 +3378,41 @@ export const SalesLotAllocationScalarFieldEnum = {
 export type SalesLotAllocationScalarFieldEnum = (typeof SalesLotAllocationScalarFieldEnum)[keyof typeof SalesLotAllocationScalarFieldEnum]
 
 
+export const ProductSerialScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  productId: 'productId',
+  serialNumber: 'serialNumber',
+  lotId: 'lotId',
+  warehouseId: 'warehouseId',
+  locationId: 'locationId',
+  salesOrderItemId: 'salesOrderItemId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductSerialScalarFieldEnum = (typeof ProductSerialScalarFieldEnum)[keyof typeof ProductSerialScalarFieldEnum]
+
+
+export const SerialReturnScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  productId: 'productId',
+  serialId: 'serialId',
+  shipmentEventId: 'shipmentEventId',
+  warehouseId: 'warehouseId',
+  restockLocationId: 'restockLocationId',
+  reason: 'reason',
+  status: 'status',
+  createdAt: 'createdAt',
+  receivedAt: 'receivedAt',
+  resolvedAt: 'resolvedAt'
+} as const
+
+export type SerialReturnScalarFieldEnum = (typeof SerialReturnScalarFieldEnum)[keyof typeof SerialReturnScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3486,6 +3671,34 @@ export type ListEnumWarehouseLocationKindFieldRefInput<$PrismaModel> = FieldRefI
 
 
 /**
+ * Reference to a field of type 'ProductSerialStatus'
+ */
+export type EnumProductSerialStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProductSerialStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ProductSerialStatus[]'
+ */
+export type ListEnumProductSerialStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProductSerialStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SerialReturnStatus'
+ */
+export type EnumSerialReturnStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SerialReturnStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SerialReturnStatus[]'
+ */
+export type ListEnumSerialReturnStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SerialReturnStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -3680,6 +3893,8 @@ export type GlobalOmitConfig = {
   productLot?: Prisma.ProductLotOmit
   lotInventory?: Prisma.LotInventoryOmit
   salesLotAllocation?: Prisma.SalesLotAllocationOmit
+  productSerial?: Prisma.ProductSerialOmit
+  serialReturn?: Prisma.SerialReturnOmit
 }
 
 /* Types for Logging */

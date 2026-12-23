@@ -548,6 +548,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizations/{organizationId}/products/{productId}/serials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductSerialsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/serials/{serialId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductSerialsController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/serials/{serialId}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SerialReturnsController_list"];
+        put?: never;
+        post: operations["SerialReturnsController_authorize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/serials/{serialId}/returns/{returnId}/dispose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SerialReturnsController_dispose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/serials/{serialId}/returns/{returnId}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SerialReturnsController_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/serials/{serialId}/returns/{returnId}/restock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SerialReturnsController_restock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/serials/{serialId}/traceability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SerialReturnsController_trace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations/{organizationId}/purchase-orders": {
         parameters: {
             query?: never;
@@ -1212,6 +1324,8 @@ export interface components {
             note: string;
             /** Format: uuid */
             productId: string;
+            /** @description Exact serials, all in the specified lot (or without a lot); one per unit */
+            serialNumbers?: string[];
         };
         AuditLogPageResponseDto: {
             items: components["schemas"]["AuditLogResponseDto"][];
@@ -1259,6 +1373,11 @@ export interface components {
             id: string;
             lastName: string;
             memberships: components["schemas"]["AuthMembershipDto"][];
+        };
+        AuthorizeSerialReturnDto: {
+            reason: string;
+            /** Format: uuid */
+            shipmentEventId: string;
         };
         BarcodeLookupResponseDto: {
             /** Format: date-time */
@@ -1555,6 +1674,8 @@ export interface components {
             quantity: string;
             /** Format: uuid */
             salesOrderItemId: string;
+            /** @description Exact case-sensitive serial numbers */
+            serialNumbers?: string[];
         };
         InventoryProductResponseDto: {
             category: components["schemas"]["CategoryReferenceResponseDto"];
@@ -1598,6 +1719,8 @@ export interface components {
             /** Format: uuid */
             productId: string;
             quantity: string;
+            /** @description Exact serials, all in the specified lot (or without a lot); one per unit */
+            serialNumbers?: string[];
         };
         LivenessResponseDto: {
             /** @enum {string} */
@@ -1744,6 +1867,8 @@ export interface components {
             quantity: string;
             /** Format: uuid */
             salesOrderItemId: string;
+            /** @description Exact case-sensitive serial numbers */
+            serialNumbers?: string[];
             /** Format: uuid */
             toLocationId: string;
         };
@@ -1954,6 +2079,29 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        ProductSerialResponseDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            locationId: string | null;
+            /** Format: uuid */
+            lotId: string | null;
+            /** Format: uuid */
+            organizationId: string;
+            /** Format: uuid */
+            productId: string;
+            /** Format: uuid */
+            salesOrderItemId: string | null;
+            serialNumber: string;
+            /** @enum {string} */
+            status: "AVAILABLE" | "RESERVED" | "SHIPPED" | "ISSUED" | "QUARANTINED" | "DISPOSED";
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            warehouseId: string | null;
+        };
         PurchaseOrderCountResponseDto: {
             items: number;
             receipts: number;
@@ -2104,6 +2252,8 @@ export interface components {
             /** Format: uuid */
             productId: string;
             quantity: string;
+            /** @description One case-sensitive serial number per whole unit; whitespace at the ends is trimmed */
+            serialNumbers?: string[];
         };
         ReceivePurchaseOrderDto: {
             items: components["schemas"]["ReceivePurchaseOrderLineDto"][];
@@ -2117,6 +2267,8 @@ export interface components {
             quantity: string;
             /** Format: uuid */
             receivingLocationId?: string;
+            /** @description One case-sensitive serial number per whole unit; whitespace at the ends is trimmed */
+            serialNumbers?: string[];
         };
         RefreshTokenDto: {
             refreshToken: string;
@@ -2158,6 +2310,12 @@ export interface components {
             quantity: string;
             /** Format: uuid */
             salesOrderItemId: string;
+            /** @description Exact case-sensitive serial numbers */
+            serialNumbers?: string[];
+        };
+        RestockSerialReturnDto: {
+            /** Format: uuid */
+            locationId: string;
         };
         SalesAllocationDto: {
             locationCode: string;
@@ -2344,6 +2502,41 @@ export interface components {
             count: number;
             status: components["schemas"]["SalesOrderStatus"];
         };
+        SerialHistoryEventDto: {
+            action: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            references: {
+                [key: string]: string;
+            };
+        };
+        SerialReturnResponseDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organizationId: string;
+            /** Format: uuid */
+            productId: string;
+            reason: string;
+            /** Format: date-time */
+            receivedAt: string | null;
+            /** Format: date-time */
+            resolvedAt: string | null;
+            /** Format: uuid */
+            restockLocationId: string | null;
+            /** Format: uuid */
+            serialId: string;
+            /** Format: uuid */
+            shipmentEventId: string;
+            /** @enum {string} */
+            status: "AUTHORIZED" | "RECEIVED" | "RESTOCKED" | "DISPOSED";
+            /** Format: uuid */
+            warehouseId: string;
+        };
         SetReorderPointDto: {
             reorderPoint: string;
         };
@@ -2448,6 +2641,8 @@ export interface components {
             productId: string;
             /** @example 2.125 */
             quantity: string;
+            /** @description Exact serials, all in the specified lot (or without a lot); one per unit */
+            serialNumbers?: string[];
             /** Format: uuid */
             toLocationId: string;
         };
@@ -2462,6 +2657,8 @@ export interface components {
             /** Format: uuid */
             productId: string;
             quantity: string;
+            /** @description Exact serials, all in the specified lot (or without a lot); one per unit */
+            serialNumbers?: string[];
             /** Format: uuid */
             toLocationId?: string;
             /** Format: uuid */
@@ -3411,6 +3608,211 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LotTraceResponseDto"];
+                };
+            };
+        };
+    };
+    ProductSerialsController_list: {
+        parameters: {
+            query?: {
+                /** @description Exact, case-sensitive serial number */
+                serialNumber?: string;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductSerialResponseDto"][];
+                };
+            };
+        };
+    };
+    ProductSerialsController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+                serialId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductSerialResponseDto"];
+                };
+            };
+        };
+    };
+    SerialReturnsController_list: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+                serialId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SerialReturnResponseDto"][];
+                };
+            };
+        };
+    };
+    SerialReturnsController_authorize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+                serialId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthorizeSerialReturnDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SerialReturnResponseDto"];
+                };
+            };
+        };
+    };
+    SerialReturnsController_dispose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+                serialId: string;
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SerialReturnResponseDto"];
+                };
+            };
+        };
+    };
+    SerialReturnsController_receive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+                serialId: string;
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SerialReturnResponseDto"];
+                };
+            };
+        };
+    };
+    SerialReturnsController_restock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+                serialId: string;
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestockSerialReturnDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SerialReturnResponseDto"];
+                };
+            };
+        };
+    };
+    SerialReturnsController_trace: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+                serialId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SerialHistoryEventDto"][];
                 };
             };
         };

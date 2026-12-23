@@ -159,6 +159,10 @@ model Warehouse {
 
   locations WarehouseLocation[]
 
+  serials ProductSerial[]
+  serialReturns SerialReturn[]
+
+  @@unique([organizationId, id])
   @@unique([organizationId, code])
   @@index([organizationId, isActive])
 }
@@ -196,6 +200,8 @@ model Product {
 
   barcodes ProductBarcode[]
   lots     ProductLot[]
+
+  serials ProductSerial[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, sku])
@@ -471,6 +477,7 @@ model AuditLog {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   actorUser    User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  serialReturn SerialReturn?
 
   @@index([organizationId, createdAt])
   @@index([organizationId, action, createdAt])
@@ -610,6 +617,7 @@ model WarehouseLocation {
   warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
 
   inventories LocationInventory[]
+  restockedSerialReturns SerialReturn[]
 
   @@unique([warehouseId, code])
   @@unique([warehouseId, id])
@@ -644,6 +652,8 @@ model LocationInventory {
   salesAllocations SalesLocationAllocation[]
   lotInventories   LotInventory[]
 
+  serials ProductSerial[]
+
   @@id([warehouseId, locationId, productId])
   @@index([warehouseId, productId])
 }
@@ -659,6 +669,8 @@ model SalesLocationAllocation {
   inventory LocationInventory @relation(fields: [warehouseId, locationId, productId], references: [warehouseId, locationId, productId], onDelete: Restrict)
 
   lotAllocations SalesLotAllocation[]
+
+  serials ProductSerial[]
 
   @@unique([salesOrderItemId, warehouseId, locationId, productId], map: "SalesLocationAllocation_full_key")
   @@id([salesOrderItemId, locationId])
@@ -677,6 +689,8 @@ model ProductLot {
 
   product     Product        @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
   inventories LotInventory[]
+
+  serials ProductSerial[]
 
   @@unique([organizationId, productId, code])
   @@unique([productId, id])
@@ -697,6 +711,8 @@ model LotInventory {
 
   salesAllocations SalesLotAllocation[]
 
+  serials ProductSerial[]
+
   @@id([warehouseId, locationId, productId, lotId])
   @@index([productId, lotId])
 }
@@ -712,6 +728,76 @@ model SalesLotAllocation {
   allocation SalesLocationAllocation @relation(fields: [salesOrderItemId, warehouseId, locationId, productId], references: [salesOrderItemId, warehouseId, locationId, productId], onDelete: Restrict, map: "SalesLotAllocation_parent_fkey")
   lotInventory LotInventory @relation(fields: [warehouseId, locationId, productId, lotId], references: [warehouseId, locationId, productId, lotId], onDelete: Restrict, map: "SalesLotAllocation_stock_fkey")
 
+  serials ProductSerial[]
+
   @@id([salesOrderItemId, locationId, lotId])
   @@index([warehouseId, locationId, productId, lotId], map: "SalesLotAllocation_stock_idx")
+}
+
+enum ProductSerialStatus {
+  AVAILABLE
+  RESERVED
+  SHIPPED
+  ISSUED
+  QUARANTINED
+  DISPOSED
+}
+
+model ProductSerial {
+  id               String              @id @default(uuid()) @db.Uuid
+  organizationId   String              @db.Uuid
+  productId        String              @db.Uuid
+  serialNumber     String              @db.VarChar(128)
+  lotId            String?             @db.Uuid
+  warehouseId      String?             @db.Uuid
+  locationId       String?             @db.Uuid
+  salesOrderItemId String?             @db.Uuid
+  status           ProductSerialStatus @default(AVAILABLE)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  product Product @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction, map: "ProductSerial_product_fkey")
+  warehouse Warehouse? @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction, map: "ProductSerial_warehouse_fkey")
+  lot ProductLot? @relation(fields: [productId, lotId], references: [productId, id], onDelete: Restrict, onUpdate: NoAction, map: "ProductSerial_lot_fkey")
+  locationInventory LocationInventory? @relation(fields: [warehouseId, locationId, productId], references: [warehouseId, locationId, productId], onDelete: NoAction, onUpdate: NoAction, map: "ProductSerial_location_stock_fkey")
+  lotInventory LotInventory? @relation(fields: [warehouseId, locationId, productId, lotId], references: [warehouseId, locationId, productId, lotId], onDelete: NoAction, onUpdate: NoAction, map: "ProductSerial_lot_stock_fkey")
+  allocation SalesLocationAllocation? @relation(fields: [salesOrderItemId, warehouseId, locationId, productId], references: [salesOrderItemId, warehouseId, locationId, productId], onDelete: NoAction, onUpdate: NoAction, map: "ProductSerial_allocation_fkey")
+  lotAllocation SalesLotAllocation? @relation(fields: [salesOrderItemId, locationId, lotId], references: [salesOrderItemId, locationId, lotId], onDelete: NoAction, onUpdate: NoAction, map: "ProductSerial_lot_allocation_fkey")
+  returns SerialReturn[]
+
+  @@unique([organizationId, productId, serialNumber])
+  @@index([warehouseId, locationId, productId, lotId], map: "ProductSerial_stock_idx")
+  @@index([salesOrderItemId, locationId, lotId], map: "ProductSerial_allocation_idx")
+  @@index([productId, lotId], map: "ProductSerial_lot_idx")
+  @@index([organizationId, warehouseId], map: "ProductSerial_warehouse_idx")
+  @@unique([organizationId, productId, id], map: "ProductSerial_org_product_id_key")
+}
+
+enum SerialReturnStatus {
+  AUTHORIZED
+  RECEIVED
+  RESTOCKED
+  DISPOSED
+}
+
+model SerialReturn {
+  id                String             @id @default(uuid()) @db.Uuid
+  organizationId    String             @db.Uuid
+  productId         String             @db.Uuid
+  serialId          String             @db.Uuid
+  shipmentEventId   String             @unique @db.Uuid
+  warehouseId       String             @db.Uuid
+  restockLocationId String?            @db.Uuid
+  reason            String             @db.VarChar(500)
+  status            SerialReturnStatus @default(AUTHORIZED)
+  createdAt         DateTime           @default(now())
+  receivedAt        DateTime?
+  resolvedAt        DateTime?
+
+  serial          ProductSerial      @relation(fields: [organizationId, productId, serialId], references: [organizationId, productId, id], onDelete: Restrict, onUpdate: NoAction, map: "SerialReturn_serial_fkey")
+  shipment        AuditLog           @relation(fields: [shipmentEventId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "SerialReturn_shipment_fkey")
+  warehouse       Warehouse          @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction, map: "SerialReturn_warehouse_fkey")
+  restockLocation WarehouseLocation? @relation(fields: [warehouseId, restockLocationId], references: [warehouseId, id], onDelete: Restrict, onUpdate: NoAction, map: "SerialReturn_location_fkey")
+
+  @@index([organizationId, productId, serialId, createdAt], map: "SerialReturn_scope_idx")
 }

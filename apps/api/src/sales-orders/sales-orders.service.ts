@@ -1,4 +1,5 @@
 import { assertUnallocatedAvailable } from '../inventory/location-stock.js';
+import { reserveSerials, moveSerials, shipSerials, releaseSerials, guardSerialAllocation } from './location-allocations.js';
 import { lockStock, reservePhysical, reserveNamed, releasePhysical, consumeShipping, allocatedQuantity, moveAllocation } from './location-allocations.js';
 import { MoveSalesAllocationDto } from './dto/location-allocation.dto.js';
 import {
@@ -644,6 +645,7 @@ export class SalesOrdersService {
       quantity: this.parsePositiveQuantity(item.quantity),
       locationId: item.locationId,
       lotId: item.lotId,
+      serialNumbers: item.serialNumbers,
       fefo: item.fefo,
     }));
 
@@ -776,7 +778,11 @@ export class SalesOrdersService {
 
             await lockStock(tx, salesOrder.warehouseId, item.productId);
             if (line.fefo && line.lotId !== undefined) throw new BadRequestException('Choose FEFO or a specific lot, not both');
-            if (line.fefo || line.lotId !== undefined) {
+            if (line.serialNumbers !== undefined) {
+              if (line.fefo) throw new BadRequestException('Choose serialNumbers or FEFO');
+              await reserveSerials(tx, { organizationId, userId, orderId: salesOrder.id },
+                salesOrder.warehouseId, item, line.locationId, line.lotId, line.serialNumbers, line.quantity);
+            } else if (line.fefo || line.lotId !== undefined) {
               const lots = await reserveNamed(tx, organizationId, salesOrder.warehouseId, item, line.quantity, line.locationId, line.lotId);
               namedReservations.set(item.id, lots);
             } else if (line.locationId !== undefined) {
@@ -927,8 +933,10 @@ export class SalesOrdersService {
 
       quantity: this.parsePositiveQuantity(item.quantity),
       lotId: item.lotId,
+      serialNumbers: item.serialNumbers,
     }));
 
+    if (!shipping && parsedItems.some(line => line.serialNumbers !== undefined)) throw new BadRequestException('Serials require physical shipping');
     if (!shipping && parsedItems.some(line => line.lotId !== undefined)) throw new BadRequestException('lotId requires physical shipment');
     const note = this.normalizeOptionalText(dto.note);
 
@@ -1058,7 +1066,13 @@ export class SalesOrdersService {
             await lockStock(tx, salesOrder.warehouseId, item.productId);
             let shippedLots: Awaited<ReturnType<typeof consumeShipping>> = [];
             if (shipping) {
-              shippedLots = await consumeShipping(tx, salesOrder.warehouseId, item, line.quantity, line.lotId);
+              if (line.serialNumbers !== undefined) {
+                shippedLots = await shipSerials(tx, { organizationId, userId, orderId: salesOrder.id, fulfillmentId: fulfillment.id },
+                  salesOrder.warehouseId, item, line.quantity, line.lotId, line.serialNumbers);
+              } else {
+                await guardSerialAllocation(tx, item, undefined, true);
+                shippedLots = await consumeShipping(tx, salesOrder.warehouseId, item, line.quantity, line.lotId);
+              }
             } else {
               const physical = await allocatedQuantity(tx, item.id);
               if (item.reservedQuantity.minus(physical).lt(line.quantity)) {
@@ -1326,6 +1340,7 @@ export class SalesOrdersService {
             }
 
             await lockStock(tx, salesOrder.warehouseId, item.productId);
+            await releaseSerials(tx, { organizationId, userId, orderId: salesOrder.id }, item);
             const released = await releasePhysical(tx, salesOrder.warehouseId, item);
             releasedLots.push(...released.map(lot => ({ ...lot, salesOrderItemId: item.id })));
 
@@ -1458,7 +1473,11 @@ export class SalesOrdersService {
       const item = order.items.find(row => row.id === dto.salesOrderItemId);
       if (!item) throw new BadRequestException('Item does not belong to this sales order');
       await lockStock(tx, order.warehouseId, item.productId);
-      const result = await moveAllocation(tx, order.warehouseId, item, dto.fromLocationId, dto.toLocationId, quantity, stage, dto.lotId);
+      const ctx = { organizationId, userId, orderId: order.id };
+      if (dto.serialNumbers === undefined) await guardSerialAllocation(tx, item, dto.fromLocationId);
+      const result = dto.serialNumbers !== undefined
+        ? await moveSerials(tx, ctx, order.warehouseId, item, dto.fromLocationId, dto.toLocationId, quantity, stage, dto.lotId, dto.serialNumbers)
+        : await moveAllocation(tx, order.warehouseId, item, dto.fromLocationId, dto.toLocationId, quantity, stage, dto.lotId);
       await tx.auditLog.create({ data: createAuditLogData({
         organizationId, actorUserId: userId,
         action: stage === 'pick' ? AUDIT_ACTION.SALES_ORDER_PICKED : stage === 'pack' ? AUDIT_ACTION.SALES_ORDER_PACKED : AUDIT_ACTION.SALES_ORDER_STAGED,

@@ -1,3 +1,4 @@
+import { selectSerialStock, changeSerialStock } from '../product-serials/serial-stock.js';
 import { assertUntrackedLocationAvailable, creditLot, debitLot, requireStockLot } from '../product-lots/lot-stock.js';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Prisma, WarehouseLocationKind } from '../generated/prisma/client.js';
@@ -29,6 +30,7 @@ export async function transferAvailableLocationStock(
   quantity: Prisma.Decimal,
   mode: 'putaway' | 'receiving',
   lotId?: string,
+  serialContext?: { serialNumbers: string[]; userId: string; operationId: string },
 ) {
   if (fromLocationId === toLocationId) throw new BadRequestException('Source and destination locations must be different');
   if (!quantity.isFinite() || quantity.lte(0) || quantity.decimalPlaces() > 3) {
@@ -71,12 +73,17 @@ export async function transferAvailableLocationStock(
   if (!source || source.quantity.minus(source.reservedQuantity).lt(quantity)) {
     throw new ConflictException('Insufficient available stock in source location');
   }
+  if (serialContext && mode !== 'putaway') throw new BadRequestException('Serial transfers require putaway mode');
+  const selected = serialContext ? await selectSerialStock(tx, {
+    organizationId, warehouseId, productId, locationId: fromLocationId, lotId, serialNumbers: serialContext.serialNumbers,
+  }) : [];
+  const selectedIds = selected.map(row => row.id);
   if (lotId === undefined) {
-    await assertUntrackedLocationAvailable(tx, warehouseId, fromLocationId, productId, quantity);
+    await assertUntrackedLocationAvailable(tx, warehouseId, fromLocationId, productId, quantity, selectedIds);
   } else {
     if (mode !== 'putaway') throw new BadRequestException('Lot transfer requires putaway mode');
     await requireStockLot(tx, organizationId, productId, lotId, false);
-    await debitLot(tx, warehouseId, fromLocationId, productId, lotId, quantity);
+    await debitLot(tx, warehouseId, fromLocationId, productId, lotId, quantity, selectedIds);
   }
   const sourceAfter = await tx.locationInventory.update({
     where: { warehouseId_locationId_productId: { warehouseId, locationId: fromLocationId, productId } },
@@ -90,6 +97,11 @@ export async function transferAvailableLocationStock(
   if (lotId !== undefined) {
     await creditLot(tx, warehouseId, toLocationId, productId, lotId, quantity);
   }
+  if (serialContext) await changeSerialStock(tx, selected, {
+    organizationId, userId: serialContext.userId, operationId: serialContext.operationId,
+    action: 'PRODUCT_SERIAL_LOCATION_TRANSFERRED', status: 'AVAILABLE',
+    warehouseId, locationId: toLocationId,
+  });
   const serialize = (row: typeof sourceAfter) => ({
     warehouseId: row.warehouseId, locationId: row.locationId, productId: row.productId,
     quantity: row.quantity.toString(), reservedQuantity: row.reservedQuantity.toString(),

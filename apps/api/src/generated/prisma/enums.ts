@@ -101,3 +101,25 @@ export const WarehouseLocationKind = {
 } as const
 
 export type WarehouseLocationKind = (typeof WarehouseLocationKind)[keyof typeof WarehouseLocationKind]
+
+
+export const ProductSerialStatus = {
+  AVAILABLE: 'AVAILABLE',
+  RESERVED: 'RESERVED',
+  SHIPPED: 'SHIPPED',
+  ISSUED: 'ISSUED',
+  QUARANTINED: 'QUARANTINED',
+  DISPOSED: 'DISPOSED'
+} as const
+
+export type ProductSerialStatus = (typeof ProductSerialStatus)[keyof typeof ProductSerialStatus]
+
+
+export const SerialReturnStatus = {
+  AUTHORIZED: 'AUTHORIZED',
+  RECEIVED: 'RECEIVED',
+  RESTOCKED: 'RESTOCKED',
+  DISPOSED: 'DISPOSED'
+} as const
+
+export type SerialReturnStatus = (typeof SerialReturnStatus)[keyof typeof SerialReturnStatus]

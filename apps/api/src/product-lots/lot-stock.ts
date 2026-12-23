@@ -18,7 +18,7 @@ export function parseExpiryDate(value: string | undefined): Date | null {
 }
 
 export async function assertUntrackedLocationAvailable(
-  tx: Tx, warehouseId: string, locationId: string, productId: string, quantity: Prisma.Decimal,
+  tx: Tx, warehouseId: string, locationId: string, productId: string, quantity: Prisma.Decimal, selectedIds: string[] = [],
 ) {
   const where = { warehouseId, locationId, productId };
   const stock = await tx.locationInventory.findUnique({
@@ -27,10 +27,15 @@ export async function assertUntrackedLocationAvailable(
   });
   if (!stock) throw new ConflictException('Insufficient untracked stock');
   const lots = await tx.lotInventory.aggregate({ where, _sum: { quantity: true, reservedQuantity: true } });
+  // Serialized units without a named lot are part of the untracked balance,
+  // but cannot be spent by quantity-only operations.
+  const serials = await tx.productSerial.count({ where: {
+    ...where, lotId: null, status: { not: 'RESERVED' }, id: { notIn: selectedIds },
+  } });
   const available = stock.quantity.minus(stock.reservedQuantity)
-    .minus(lots._sum.quantity ?? 0).plus(lots._sum.reservedQuantity ?? 0);
+    .minus(lots._sum.quantity ?? 0).plus(lots._sum.reservedQuantity ?? 0).minus(serials);
   if (available.lt(quantity)) {
-    throw new ConflictException('Insufficient untracked stock; named lots require a lot-aware operation');
+    throw new ConflictException('Insufficient untracked stock; named lots or serials require a tracked operation');
   }
 }
 
@@ -82,12 +87,13 @@ export async function requireStockLot(tx: Tx, organizationId: string, productId:
 }
 
 export async function debitLot(tx: Tx, warehouseId: string, locationId: string,
-  productId: string, lotId: string, quantity: Prisma.Decimal) {
+  productId: string, lotId: string, quantity: Prisma.Decimal, selectedIds: string[] = []) {
   const key = { warehouseId, locationId, productId, lotId };
   const where = { warehouseId_locationId_productId_lotId: key };
   const row = await tx.lotInventory.findUnique({ where });
-  if (!row || row.quantity.minus(row.reservedQuantity).lt(quantity)) {
-    throw new ConflictException('Insufficient available stock in this lot and location');
+  const serials = await tx.productSerial.count({ where: { ...key, status: { not: 'RESERVED' }, id: { notIn: selectedIds } } });
+  if (!row || row.quantity.minus(row.reservedQuantity).minus(serials).lt(quantity)) {
+    throw new ConflictException('Insufficient available non-serialized stock in this lot and location');
   }
   await tx.lotInventory.update({ where, data: { quantity: { decrement: quantity } } });
 }
@@ -115,15 +121,19 @@ async function requireLotLocation(tx: Tx, organizationId: string, warehouseId: s
 // Debit before the aggregate quantity decreases. For physical locations the
 // aggregate trigger computes the unallocated remainder from the new physical sum.
 export async function debitWarehouseLot(tx: Tx, input: {
-  organizationId: string; warehouseId: string; productId: string; lotId: string;
-  locationId?: string; quantity: Prisma.Decimal; requireUsable: boolean;
+  organizationId: string; warehouseId: string; productId: string; lotId?: string;
+  locationId?: string; quantity: Prisma.Decimal; requireUsable: boolean; selectedIds?: string[];
 }) {
   const { organizationId, warehouseId, productId, lotId, quantity } = input;
-  await requireStockLot(tx, organizationId, productId, lotId, input.requireUsable);
+  if (lotId !== undefined) await requireStockLot(tx, organizationId, productId, lotId, input.requireUsable);
   const locked = await tx.inventory.updateMany({ where: { warehouseId, productId }, data: { updatedAt: new Date() } });
   if (locked.count !== 1) throw new ConflictException('Insufficient available stock');
   const location = await requireLotLocation(tx, organizationId, warehouseId, input.locationId, input.requireUsable);
-  await debitLot(tx, warehouseId, location.id, productId, lotId, quantity);
+  if (lotId === undefined) {
+    await assertUntrackedLocationAvailable(tx, warehouseId, location.id, productId, quantity, input.selectedIds);
+  } else {
+    await debitLot(tx, warehouseId, location.id, productId, lotId, quantity, input.selectedIds);
+  }
   if (location.code !== '__SYSTEM_UNALLOCATED__') {
     await tx.locationInventory.update({ where: { warehouseId_locationId_productId: {
       warehouseId, locationId: location.id, productId,
@@ -136,11 +146,11 @@ export async function debitWarehouseLot(tx: Tx, input: {
 // Move only the newly added untracked quantity into an optional storage bin,
 // then label it with the original lot. No synthetic receipt or extra movement.
 export async function creditWarehouseLot(tx: Tx, input: {
-  organizationId: string; warehouseId: string; productId: string; lotId: string;
+  organizationId: string; warehouseId: string; productId: string; lotId?: string;
   locationId?: string; quantity: Prisma.Decimal;
 }) {
   const { organizationId, warehouseId, productId, lotId, quantity } = input;
-  await requireStockLot(tx, organizationId, productId, lotId, true);
+  if (lotId !== undefined) await requireStockLot(tx, organizationId, productId, lotId, true);
   const system = await requireLotLocation(tx, organizationId, warehouseId, undefined, true);
   const location = input.locationId === undefined ? system :
     await requireLotLocation(tx, organizationId, warehouseId, input.locationId, true);
@@ -153,6 +163,6 @@ export async function creditWarehouseLot(tx: Tx, input: {
     await tx.locationInventory.upsert({ where: { warehouseId_locationId_productId: key },
       create: { ...key, quantity }, update: { quantity: { increment: quantity } } });
   }
-  await creditLot(tx, warehouseId, location.id, productId, lotId, quantity);
+  if (lotId !== undefined) await creditLot(tx, warehouseId, location.id, productId, lotId, quantity);
   return location.id;
 }

@@ -1,3 +1,4 @@
+import { parseReceiptSerialNumbers } from '../product-serials/serial-receiving.js';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { transferAvailableLocationStock, UNALLOCATED_CODE } from '../inventory/location-stock.js';
@@ -125,19 +126,22 @@ export class WarehouseLocationsService {
 
   async transfer(organizationId: string, warehouseId: string, userId: string, dto: TransferLocationStockDto) {
     const quantity = new Prisma.Decimal(dto.quantity);
+    const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, quantity);
     const operationId = randomUUID();
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         return await this.prisma.$transaction(async tx => {
           const result = await transferAvailableLocationStock(
             tx, organizationId, warehouseId, dto.productId, dto.fromLocationId, dto.toLocationId, quantity, 'putaway', dto.lotId,
+            serialNumbers === undefined ? undefined : { serialNumbers, userId, operationId },
           );
           await tx.auditLog.create({ data: createAuditLogData({
             organizationId, actorUserId: userId, action: AUDIT_ACTION.LOCATION_STOCK_TRANSFERRED,
             entityType: AUDIT_ENTITY_TYPE.INVENTORY_OPERATION, entityId: operationId,
             metadata: { warehouseId, productId: dto.productId, fromLocationId: dto.fromLocationId,
               toLocationId: dto.toLocationId, quantity: quantity.toString(),
-              ...(dto.lotId !== undefined ? { lotId: dto.lotId } : {}) },
+              ...(dto.lotId !== undefined ? { lotId: dto.lotId } : {}),
+              ...(serialNumbers === undefined ? {} : { serialCount: serialNumbers.length }) },
           }) });
           return { operationId, ...result };
         }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 5_000, timeout: 10_000 });

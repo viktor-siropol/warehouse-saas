@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsUUID, Matches, ValidateIf } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, MaxLength, IsString, IsUUID, Matches, ValidateIf } from 'class-validator';
 
 export class TransferLocationStockDto {
   @ApiProperty({ type: String, format: 'uuid' })
@@ -18,6 +18,16 @@ export class TransferLocationStockDto {
   @ValidateIf((_, value) => value !== undefined)
   @IsUUID()
   lotId?: string;
+
+  @ApiPropertyOptional({ type: [String], minItems: 1, maxItems: 100,
+    description: 'Exact serials, all in the specified lot (or without a lot); one per unit' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @IsString({ each: true })
+  @MaxLength(128, { each: true })
+  serialNumbers?: string[];
 
   @ApiProperty({ type: String, example: '2.125' })
   @IsString()

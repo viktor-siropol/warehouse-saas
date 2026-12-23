@@ -1549,4 +1549,526 @@ describe('Warehouse API integration', () => {
     ]));
     expect(trace.events.filter((row: { action: string }) => row.action === 'PRODUCT_LOT_SHIPPED')).toHaveLength(1);
   });
+
+  it('receives exact serial identities in system and named receiving locations without double counting stock', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    const base = '/warehouses/' + warehouse.id;
+    const serialPath = '/products/' + product.id + '/serials';
+    const lot = (await postAsOwner('/products/' + product.id + '/lots', { code: 'SERIAL-LOT' }).expect(201)).body;
+    const receiving = await createFlowLocation(warehouse.id, 'SER-REC', 'RECEIVING');
+    const storage = await createFlowLocation(warehouse.id, 'SER-BIN', 'STORAGE');
+    const prisma = await getPrisma();
+    const direct = await postAsOwner(base + '/inventory/receipts', {
+      productId: product.id, quantity: '2.000', serialNumbers: [' 0001 ', 'AbC'],
+    }).expect(201);
+    const system = await prisma.warehouseLocation.findUniqueOrThrow({ where: {
+      warehouseId_code: { warehouseId: warehouse.id, code: '__SYSTEM_UNALLOCATED__' },
+    } });
+    await postAsOwner(base + '/locations/' + receiving + '/receipts', {
+      productId: product.id, quantity: '2', lotId: lot.id, serialNumbers: ['abc', 'LOT-2'],
+    }).expect(201);
+    await postAsOwner(base + '/inventory/receipts', { productId: product.id, quantity: '0.5' }).expect(201);
+    const list = (await getAsOwner(serialPath).expect(200)).body;
+    expect(list).toHaveLength(4);
+    expect(list).toEqual(expect.arrayContaining([
+      expect.objectContaining({ serialNumber: '0001', lotId: null, warehouseId: warehouse.id, locationId: system.id, status: 'AVAILABLE' }),
+      expect.objectContaining({ serialNumber: 'abc', lotId: lot.id, warehouseId: warehouse.id, locationId: receiving, status: 'AVAILABLE' }),
+      expect.objectContaining({ serialNumber: 'AbC', locationId: system.id }),
+    ]));
+    const exact = (await getAsOwner(serialPath + '?serialNumber=0001').expect(200)).body;
+    expect(exact).toHaveLength(1);
+    expect((await getAsOwner(serialPath + '/' + exact[0].id).expect(200)).body).toEqual(exact[0]);
+    expect((await getAsOwner(serialPath + '?limit=1&offset=1').expect(200)).body).toEqual([list[1]]);
+    await getAsOwner(serialPath + '?limit=201').expect(400);
+    expect(Number((await readInventory(warehouse.id, product.id, 'locations')).quantity)).toBe(4.5);
+    expect((await getAsOwner('/products/' + product.id + '/lots/' + lot.id + '/inventory').expect(200)).body)
+      .toEqual([expect.objectContaining({ locationId: receiving, quantity: '2' })]);
+    const audit = await prisma.auditLog.findMany({ where: {
+      organizationId: organizationA, entityType: 'ProductSerial', action: 'PRODUCT_SERIAL_RECEIVED',
+      entityId: { in: list.map((row: { id: string }) => row.id) },
+    } });
+    expect(audit).toHaveLength(4);
+    for (const log of audit) {
+      const metadata = log.metadata as { stockMovementId: string; operationId: string; quantity: string; purchaseReceiptId: string | null };
+      const movement = await prisma.stockMovement.findUniqueOrThrow({ where: { id: metadata.stockMovementId } });
+      expect(movement.productId).toBe(product.id);
+      expect(movement.operationId).toBe(metadata.operationId);
+      expect(metadata.quantity).toBe('1');
+      expect(metadata.purchaseReceiptId).toBeNull();
+      if (log.entityId === exact[0].id) expect(metadata.operationId).toBe(direct.body.operationId);
+    }
+    await postAsOwner(base + '/locations/transfers', {
+      productId: product.id, lotId: lot.id, quantity: '1', fromLocationId: receiving, toLocationId: storage,
+    }).expect(409);
+  });
+
+  it('rejects invalid serialized receipts and duplicate identities atomically, including across warehouses', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    const other = await createBusinessFixture();
+    const base = '/warehouses/' + warehouse.id + '/inventory/receipts';
+    const prisma = await getPrisma();
+    const valid = { productId: product.id, quantity: '2', serialNumbers: ['DUP', 'UNIQUE'] };
+    await postAsOwner(base, valid).expect(201);
+    for (const serialNumbers of [null, [], [''], ['  '], ['a', ' a '], ['a'], ['a', 2], ['a', 'bad\nserial'], ['a', 'x'.repeat(129)], Array.from({ length: 101 }, (_, i) => String(i))]) {
+      await postAsOwner(base, { ...valid, serialNumbers }).expect(400);
+    }
+    await postAsOwner(base, { ...valid, quantity: '1.5' }).expect(400);
+    await postAsOwner(base, { ...valid, serialNumbers: ['NEW', 'DUP'] }).expect(409);
+    await postAsOwner('/warehouses/' + other.warehouse.id + '/inventory/receipts', {
+      productId: product.id, quantity: '1', serialNumbers: ['DUP'],
+    }).expect(409);
+    expect(await prisma.inventory.count({ where: { warehouseId: other.warehouse.id, productId: product.id } })).toBe(0);
+    expect(await prisma.stockMovement.count({ where: { warehouseId: warehouse.id, productId: product.id } })).toBe(1);
+    expect(await prisma.productSerial.count({ where: { organizationId: organizationA, productId: product.id } })).toBe(2);
+    expect(Number((await readInventory(warehouse.id, product.id)).quantity)).toBe(2);
+    const expired = (await postAsOwner('/products/' + product.id + '/lots', { code: 'SER-EXP', expiryDate: '2000-01-01' }).expect(201)).body;
+    await postAsOwner(base, { productId: product.id, quantity: '1', serialNumbers: ['EXPIRED'], lotId: expired.id }).expect(409);
+    expect(await prisma.productSerial.count({ where: { organizationId: organizationA, productId: product.id } })).toBe(2);
+    // Same text is valid on a different product, not a second unit of this product.
+    await postAsOwner('/warehouses/' + other.warehouse.id + '/inventory/receipts', {
+      productId: other.product.id, quantity: '1', serialNumbers: ['DUP'],
+    }).expect(201);
+    const serialPath = '/products/' + product.id + '/serials';
+    const first = (await getAsOwner(serialPath + '?serialNumber=DUP').expect(200)).body[0];
+    const cross = await request(app.getHttpServer()).get('/organizations/' + organizationA + serialPath)
+      .set('Authorization', 'Bearer ' + tokenB);
+    expect([403, 404]).toContain(cross.status);
+    await request(app.getHttpServer()).get('/organizations/' + organizationB + serialPath)
+      .set('Authorization', 'Bearer ' + tokenB).expect(404);
+    await getAsOwner('/products/' + other.product.id + '/serials/' + first.id).expect(404);
+    await request(app.getHttpServer()).get('/organizations/' + organizationA + serialPath).expect(401);
+  });
+
+  it('records purchase receipt identity and rolls back every PO line on serial conflicts', async () => {
+    const { warehouse, product, supplier } = await createBusinessFixture();
+    const other = await createBusinessFixture();
+    const receiving = await createFlowLocation(warehouse.id, 'SER-PO-REC', 'RECEIVING');
+    const lot = (await postAsOwner('/products/' + product.id + '/lots', { code: 'SER-PO-LOT' }).expect(201)).body;
+    await postAsOwner('/warehouses/' + warehouse.id + '/inventory/receipts', {
+      productId: other.product.id, quantity: '1', serialNumbers: ['EXISTING'],
+    }).expect(201);
+    const po = (await postAsOwner('/purchase-orders', { supplierId: supplier.id, warehouseId: warehouse.id, currency: 'PLN' }).expect(201)).body;
+    const path = '/purchase-orders/' + po.id;
+    const item1 = (await postAsOwner(path + '/items', { productId: product.id, orderedQuantity: '2', unitCost: '10' }).expect(201)).body;
+    const item2 = (await postAsOwner(path + '/items', { productId: other.product.id, orderedQuantity: '1', unitCost: '10' }).expect(201)).body;
+    await postAsOwner(path + '/submit').expect(201);
+    const line1 = { purchaseOrderItemId: item1.id, quantity: '2', lotId: lot.id, receivingLocationId: receiving, serialNumbers: ['PO-001', 'PO-002'] };
+    const line2 = { purchaseOrderItemId: item2.id, quantity: '1', serialNumbers: ['EXISTING'] };
+    const prisma = await getPrisma();
+    await postAsOwner(path + '/receipts', { items: [line1, line2] }).expect(409);
+    expect(await prisma.purchaseReceipt.count({ where: { purchaseOrderId: po.id } })).toBe(0);
+    expect(await prisma.productSerial.count({ where: { organizationId: organizationA, productId: product.id } })).toBe(0);
+    expect(await prisma.inventory.count({ where: { warehouseId: warehouse.id, productId: product.id } })).toBe(0);
+    expect((await getAsOwner(path).expect(200)).body.status).toBe('SUBMITTED');
+    const first = await postAsOwner(path + '/receipts', { items: [line1] }).expect(201);
+    expect(first.body.status).toBe('PARTIALLY_RECEIVED');
+    const second = await postAsOwner(path + '/receipts', { items: [{ ...line2, serialNumbers: ['PO-003'] }] }).expect(201);
+    expect(second.body.status).toBe('RECEIVED');
+    const rows = await prisma.productSerial.findMany({ where: { organizationId: organizationA, productId: product.id } });
+    expect(rows).toHaveLength(2);
+    const logs = await prisma.auditLog.findMany({ where: { organizationId: organizationA,
+      action: 'PRODUCT_SERIAL_RECEIVED', entityId: { in: rows.map(row => row.id) } } });
+    expect(logs).toHaveLength(2);
+    for (const row of rows) {
+      expect(row.locationId).toBe(receiving);
+      expect(row.lotId).toBe(lot.id);
+    }
+    for (const log of logs) {
+      const metadata = log.metadata as { purchaseReceiptId: string; stockMovementId: string };
+      const movement = await prisma.stockMovement.findUniqueOrThrow({ where: { id: metadata.stockMovementId } });
+      expect(movement.purchaseReceiptId).toBe(metadata.purchaseReceiptId);
+      const receipt = await prisma.purchaseReceipt.findUniqueOrThrow({ where: { id: metadata.purchaseReceiptId } });
+      expect(receipt.purchaseOrderId).toBe(po.id);
+    }
+    expect(Number((await readInventory(warehouse.id, product.id, 'locations')).quantity)).toBe(2);
+    expect(Number((await readInventory(warehouse.id, other.product.id, 'locations')).quantity)).toBe(2);
+  });
+
+  it('protects serialized residuals from legacy issue adjustment transfer and reservation while allowing ordinary units', async () => {
+    const fixture = await createBusinessFixture();
+    const { warehouse, product } = fixture;
+    const other = await createBusinessFixture();
+    const base = '/warehouses/' + warehouse.id;
+    await postAsOwner(base + '/inventory/receipts', { productId: product.id, quantity: '2', serialNumbers: ['S1', 'S2'] }).expect(201);
+    await postAsOwner(base + '/inventory/receipts', { productId: product.id, quantity: '1.5' }).expect(201);
+    await postAsOwner(base + '/inventory/issues', { productId: product.id, quantity: '2' }).expect(409);
+    await postAsOwner(base + '/inventory/adjustments', { productId: product.id, delta: '-2', note: 'Serial protection' }).expect(409);
+    await postAsOwner('/inventory/transfers', { productId: product.id, quantity: '2', fromWarehouseId: warehouse.id, toWarehouseId: other.warehouse.id }).expect(409);
+    const order = await createLocationOrder(fixture, '3');
+    await postAsOwner(order.base + '/reservations', { items: [{ salesOrderItemId: order.itemId, quantity: '2' }] }).expect(409);
+    await postAsOwner(order.base + '/reservations', { items: [{ salesOrderItemId: order.itemId, quantity: '1' }] }).expect(201);
+    await postAsOwner(order.base + '/cancel').expect(201);
+    await postAsOwner(base + '/inventory/issues', { productId: product.id, quantity: '1.5' }).expect(201);
+    await postAsOwner(base + '/inventory/issues', { productId: product.id, quantity: '0.001' }).expect(409);
+    expect(Number((await readInventory(warehouse.id, product.id)).quantity)).toBe(2);
+    const serials = (await getAsOwner('/products/' + product.id + '/serials').expect(200)).body;
+    expect(serials).toHaveLength(2);
+    expect(serials.every((row: { status: string }) => row.status === 'AVAILABLE')).toBe(true);
+  });
+
+  it('excludes serialized units when FEFO allocates non-serialized named stock', async () => {
+    const fixture = await createBusinessFixture();
+    const { warehouse, product } = fixture;
+    const prisma = await getPrisma();
+    const bin = await createFlowLocation(warehouse.id, 'SER-FEFO-A', 'STORAGE');
+    const destination = await createFlowLocation(warehouse.id, 'SER-FEFO-B', 'STORAGE');
+    const future = (days: number) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+    const early = await createFefoLot(fixture, bin, 'SER-EARLY', '3', future(10));
+    const late = await createFefoLot(fixture, bin, 'SER-LATE', '2', future(30));
+    // Isolated fixture only: serial-aware putaway is not available in this phase.
+    await prisma.productSerial.createMany({ data: ['EARLY-1', 'EARLY-2'].map(serialNumber => ({
+      organizationId: organizationA, productId: product.id, warehouseId: warehouse.id,
+      locationId: bin, lotId: early, serialNumber,
+    })) });
+    const base = '/warehouses/' + warehouse.id;
+    await postAsOwner(base + '/inventory/issues', { productId: product.id, locationId: bin, lotId: early, quantity: '2' }).expect(409);
+    await postAsOwner(base + '/locations/transfers', {
+      productId: product.id, lotId: early, fromLocationId: bin, toLocationId: destination, quantity: '2',
+    }).expect(409);
+    const order = await createLocationOrder(fixture, '4');
+    const reserve = (quantity: string, options: Record<string, unknown>) => ({
+      items: [{ salesOrderItemId: order.itemId, quantity, ...options }],
+    });
+    await postAsOwner(order.base + '/reservations', reserve('2', { lotId: early })).expect(409);
+    await postAsOwner(order.base + '/reservations', reserve('4', { fefo: true })).expect(409);
+    expect(await prisma.salesLotAllocation.count({ where: { salesOrderItemId: order.itemId } })).toBe(0);
+    await postAsOwner(order.base + '/reservations', reserve('3', { fefo: true })).expect(201);
+    const rows = await prisma.salesLotAllocation.findMany({ where: { salesOrderItemId: order.itemId } });
+    expect(rows.map(row => ({ lotId: row.lotId, quantity: row.quantity.toString() }))).toEqual(expect.arrayContaining([
+      { lotId: early, quantity: '1' }, { lotId: late, quantity: '2' },
+    ]));
+    await postAsOwner(order.base + '/cancel').expect(201);
+    expect(await prisma.productSerial.count({ where: { productId: product.id, status: 'AVAILABLE' } })).toBe(2);
+  });
+
+  it('serializes competing receipts of the same identity without orphan stock or movement', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    const other = await createBusinessFixture();
+    const payload = { productId: product.id, quantity: '1', serialNumbers: ['RACE'] };
+    const results = await Promise.all([warehouse.id, other.warehouse.id].map(id =>
+      postAsOwner('/warehouses/' + id + '/inventory/receipts', payload)));
+    expect(results.map(response => response.status).sort()).toEqual([201, 409]);
+    const prisma = await getPrisma();
+    expect(await prisma.productSerial.count({ where: { organizationId: organizationA, productId: product.id } })).toBe(1);
+    expect(await prisma.stockMovement.count({ where: { productId: product.id } })).toBe(1);
+    const inventory = await prisma.inventory.findMany({ where: { productId: product.id } });
+    expect(inventory).toHaveLength(1);
+    expect(inventory[0].quantity.toString()).toBe('1');
+  });
+
+  it('puts away exact named and untracked serials without changing warehouse totals', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    const base = '/warehouses/' + warehouse.id;
+    const receiving = await createFlowLocation(warehouse.id, 'EXACT-REC', 'RECEIVING');
+    const storage = await createFlowLocation(warehouse.id, 'EXACT-BIN', 'STORAGE');
+    const prisma = await getPrisma();
+    const lot = (await postAsOwner('/products/' + product.id + '/lots', { code: 'EXACT-LOT' }).expect(201)).body;
+    await postAsOwner(base + '/locations/' + receiving + '/receipts', {
+      productId: product.id, lotId: lot.id, quantity: '2', serialNumbers: ['001', '002'],
+    }).expect(201);
+    await postAsOwner(base + '/locations/' + receiving + '/receipts', {
+      productId: product.id, quantity: '1', serialNumbers: ['003'],
+    }).expect(201);
+    const move = { productId: product.id, lotId: lot.id, fromLocationId: receiving, toLocationId: storage, quantity: '1', serialNumbers: ['001'] };
+    await postAsOwner(base + '/locations/transfers', { ...move, serialNumbers: ['003'] }).expect(409);
+    await postAsOwner(base + '/locations/transfers', { ...move, quantity: '2' }).expect(400);
+    const original = await prisma.productSerial.findFirstOrThrow({ where: { productId: product.id, serialNumber: '001' } });
+    const result = await postAsOwner(base + '/locations/transfers', move).expect(201);
+    await postAsOwner(base + '/locations/transfers', move).expect(409);
+    await postAsOwner(base + '/locations/transfers', { ...move, lotId: undefined, serialNumbers: ['003'] }).expect(201);
+    const rows = await prisma.productSerial.findMany({ where: { productId: product.id } });
+    expect(rows).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: original.id, serialNumber: '001', locationId: storage, lotId: lot.id, status: 'AVAILABLE' }),
+      expect.objectContaining({ serialNumber: '002', locationId: receiving, lotId: lot.id }),
+      expect.objectContaining({ serialNumber: '003', locationId: storage, lotId: null }),
+    ]));
+    expect(Number((await readInventory(warehouse.id, product.id, 'locations')).quantity)).toBe(3);
+    expect(await prisma.stockMovement.count({ where: { operationId: result.body.operationId } })).toBe(0);
+    const event = await prisma.auditLog.findFirstOrThrow({ where: { entityId: original.id, action: 'PRODUCT_SERIAL_LOCATION_TRANSFERRED' } });
+    expect(event.metadata).toMatchObject({ operationId: result.body.operationId, fromLocationId: receiving, toLocationId: storage });
+  });
+
+  it('transfers serial identity across warehouses with and without a lot and rolls back an invalid destination', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    const other = await createBusinessFixture();
+    const source = await createFlowLocation(warehouse.id, 'EXACT-FROM', 'STORAGE');
+    const dest = await createFlowLocation(other.warehouse.id, 'EXACT-TO', 'STORAGE');
+    const base = '/warehouses/' + warehouse.id;
+    const lot = (await postAsOwner('/products/' + product.id + '/lots', { code: 'EXACT-CROSS' }).expect(201)).body;
+    await postAsOwner(base + '/inventory/adjustments', { productId: product.id, lotId: lot.id,
+      locationId: source, delta: '2', serialNumbers: ['N-1', 'N-2'], note: 'Counted exact units' }).expect(201);
+    await postAsOwner(base + '/inventory/receipts', { productId: product.id, quantity: '1', serialNumbers: ['U-1'] }).expect(201);
+    const prisma = await getPrisma();
+    const original = await prisma.productSerial.findFirstOrThrow({ where: { productId: product.id, serialNumber: 'N-1' } });
+    const body = { productId: product.id, lotId: lot.id, fromWarehouseId: warehouse.id, toWarehouseId: other.warehouse.id,
+      fromLocationId: source, toLocationId: dest, quantity: '1', serialNumbers: ['N-1'] };
+    await postAsOwner('/inventory/transfers', { ...body, toLocationId: source }).expect(404);
+    expect((await prisma.productSerial.findUniqueOrThrow({ where: { id: original.id } })).locationId).toBe(source);
+    expect(await prisma.inventory.count({ where: { warehouseId: other.warehouse.id, productId: product.id } })).toBe(0);
+    const moved = await postAsOwner('/inventory/transfers', body).expect(201);
+    await postAsOwner('/inventory/transfers', body).expect(409);
+    await postAsOwner('/inventory/transfers', { ...body, lotId: undefined, fromLocationId: undefined, toLocationId: undefined, serialNumbers: ['U-1'] }).expect(201);
+    expect(await prisma.productSerial.findUniqueOrThrow({ where: { id: original.id } })).toMatchObject({
+      warehouseId: other.warehouse.id, locationId: dest, lotId: lot.id, status: 'AVAILABLE',
+    });
+    expect(Number((await readInventory(warehouse.id, product.id, 'locations')).quantity)).toBe(1);
+    expect(Number((await readInventory(other.warehouse.id, product.id, 'locations')).quantity)).toBe(2);
+    const logs = await prisma.auditLog.findMany({ where: { entityId: original.id, action: 'PRODUCT_SERIAL_TRANSFERRED' } });
+    expect(logs).toHaveLength(1);
+    const movements = await prisma.stockMovement.findMany({ where: { operationId: moved.body.operationId } });
+    expect(movements).toHaveLength(2);
+    expect(logs[0].metadata).toMatchObject({ operationId: moved.body.operationId,
+      stockMovementId: movements.find(m => m.type === 'TRANSFER_OUT')!.id,
+      destinationStockMovementId: movements.find(m => m.type === 'TRANSFER_IN')!.id });
+  });
+
+  it('issues a particular serial from physical stock and keeps its lifetime identity', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    const base = '/warehouses/' + warehouse.id;
+    const bin = await createFlowLocation(warehouse.id, 'EXACT-ISSUE', 'STORAGE');
+    const prisma = await getPrisma();
+    await postAsOwner(base + '/inventory/adjustments', { productId: product.id, locationId: bin,
+      delta: '2', serialNumbers: ['OUT-A', 'OUT-B'], note: 'Physical count' }).expect(201);
+    const body = { productId: product.id, locationId: bin, quantity: '1', serialNumbers: ['OUT-A'] };
+    await postAsOwner(base + '/inventory/issues', { ...body, serialNumbers: ['OUT-A', 'OUT-B'] }).expect(400);
+    await postAsOwner(base + '/inventory/issues', { ...body, locationId: undefined }).expect(409);
+    const serial = await prisma.productSerial.findFirstOrThrow({ where: { productId: product.id, serialNumber: 'OUT-A' } });
+    const response = await postAsOwner(base + '/inventory/issues', body).expect(201);
+    await postAsOwner(base + '/inventory/issues', body).expect(409);
+    await postAsOwner(base + '/inventory/receipts', { productId: product.id, quantity: '1', serialNumbers: ['OUT-A'] }).expect(409);
+    expect(await prisma.productSerial.findUniqueOrThrow({ where: { id: serial.id } })).toMatchObject({ status: 'ISSUED', warehouseId: null, locationId: null });
+    expect(Number((await readInventory(warehouse.id, product.id, 'locations')).quantity)).toBe(1);
+    const audit = await prisma.auditLog.findFirstOrThrow({ where: { entityId: serial.id, action: 'PRODUCT_SERIAL_ISSUED' } });
+    expect(audit.metadata).toMatchObject({ stockMovementId: response.body.movement.id, fromLocationId: bin, status: 'ISSUED' });
+  });
+
+  it('adjusts whole serial units and preserves recalled lot restrictions and disposal history', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    const base = '/warehouses/' + warehouse.id;
+    const bin = await createFlowLocation(warehouse.id, 'EXACT-COUNT', 'STORAGE');
+    const lot = (await postAsOwner('/products/' + product.id + '/lots', { code: 'EXACT-COUNT-LOT' }).expect(201)).body;
+    const prisma = await getPrisma();
+    const body = { productId: product.id, lotId: lot.id, locationId: bin, note: 'Count correction' };
+    await postAsOwner(base + '/inventory/adjustments', { ...body, delta: '1.5', serialNumbers: ['COUNT-A'] }).expect(400);
+    const added = await postAsOwner(base + '/inventory/adjustments', { ...body, delta: '2', serialNumbers: ['COUNT-A', 'COUNT-B'] }).expect(201);
+    await postAsOwner(base + '/inventory/adjustments', { ...body, delta: '2', serialNumbers: ['COUNT-C', 'COUNT-A'] }).expect(409);
+    expect(await prisma.productSerial.count({ where: { productId: product.id } })).toBe(2);
+    await prisma.productLot.update({ where: { id: lot.id }, data: { recalledAt: new Date() } });
+    await postAsOwner(base + '/inventory/issues', { ...body, quantity: '1', serialNumbers: ['COUNT-A'] }).expect(409);
+    await postAsOwner(base + '/inventory/adjustments', { ...body, delta: '1', serialNumbers: ['COUNT-C'] }).expect(409);
+    const removed = await postAsOwner(base + '/inventory/adjustments', { ...body, delta: '-1', serialNumbers: ['COUNT-A'] }).expect(201);
+    await postAsOwner(base + '/inventory/adjustments', { ...body, delta: '-1', serialNumbers: ['COUNT-A'] }).expect(409);
+    const row = await prisma.productSerial.findFirstOrThrow({ where: { productId: product.id, serialNumber: 'COUNT-A' } });
+    expect(row).toMatchObject({ status: 'DISPOSED', lotId: lot.id, warehouseId: null, locationId: null });
+    const events = await prisma.auditLog.findMany({ where: { entityId: row.id } });
+    expect(events).toEqual(expect.arrayContaining([
+      expect.objectContaining({ action: 'PRODUCT_SERIAL_ADJUSTED_IN', metadata: expect.objectContaining({ stockMovementId: added.body.movement.id }) }),
+      expect.objectContaining({ action: 'PRODUCT_SERIAL_ADJUSTED_OUT', metadata: expect.objectContaining({ stockMovementId: removed.body.movement.id }) }),
+    ]));
+    expect(Number((await readInventory(warehouse.id, product.id, 'locations')).quantity)).toBe(1);
+  });
+
+  it('allows only one concurrent issue of the same serial and leaves ordinary stock unchanged', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    const base = '/warehouses/' + warehouse.id;
+    await postAsOwner(base + '/inventory/receipts', { productId: product.id, quantity: '1', serialNumbers: ['RACE-ISSUE'] }).expect(201);
+    await postAsOwner(base + '/inventory/receipts', { productId: product.id, quantity: '2' }).expect(201);
+    const body = { productId: product.id, quantity: '1', serialNumbers: ['RACE-ISSUE'] };
+    const results = await Promise.all([postAsOwner(base + '/inventory/issues', body), postAsOwner(base + '/inventory/issues', body)]);
+    expect(results.map(r => r.status).sort()).toEqual([201, 409]);
+    const prisma = await getPrisma();
+    expect(await prisma.stockMovement.count({ where: { productId: product.id, type: 'ISSUE' } })).toBe(1);
+    expect(Number((await readInventory(warehouse.id, product.id)).quantity)).toBe(2);
+  });
+
+  it('rejects serial operations on wrong products, wrong lots and another organization', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    const other = await createBusinessFixture();
+    const base = '/warehouses/' + warehouse.id;
+    const receiving = await createFlowLocation(warehouse.id, 'CHECK-REC', 'RECEIVING');
+    const storage = await createFlowLocation(warehouse.id, 'CHECK-BIN', 'STORAGE');
+    const lot = (await postAsOwner('/products/' + product.id + '/lots', { code: 'CHECK-LOT' }).expect(201)).body;
+    await postAsOwner(base + '/locations/' + receiving + '/receipts', {
+      productId: product.id, lotId: lot.id, quantity: '1', serialNumbers: ['CHECK'],
+    }).expect(201);
+    await postAsOwner(base + '/locations/' + receiving + '/receipts', { productId: other.product.id, quantity: '1' }).expect(201);
+    const body = { productId: product.id, lotId: lot.id, fromLocationId: receiving, toLocationId: storage, quantity: '1', serialNumbers: ['CHECK'] };
+    await postAsOwner(base + '/locations/transfers', { ...body, lotId: undefined }).expect(409);
+    await postAsOwner(base + '/locations/transfers', { ...body, productId: other.product.id, lotId: undefined }).expect(409);
+    const rejected = await request(app.getHttpServer()).post('/organizations/' + organizationA + base + '/locations/transfers')
+      .set('Authorization', 'Bearer ' + tokenB).send(body);
+    expect([403, 404]).toContain(rejected.status);
+    const prisma = await getPrisma();
+    expect(await prisma.productSerial.findFirstOrThrow({ where: { productId: product.id, serialNumber: 'CHECK' } })).toMatchObject({
+      locationId: receiving, status: 'AVAILABLE', lotId: lot.id,
+    });
+    expect(Number((await readInventory(warehouse.id, product.id, 'locations')).quantity)).toBe(1);
+  });
+
+  async function serialOrderFixture(withLot = false) {
+    const fixture = await createBusinessFixture();
+    const { warehouse, product } = fixture;
+    const receiving = await createFlowLocation(warehouse.id, 'SO-SERIAL-REC', 'RECEIVING');
+    const bin = await createFlowLocation(warehouse.id, 'SO-SERIAL-BIN', 'STORAGE');
+    const pick = await createFlowLocation(warehouse.id, 'SO-SERIAL-PICK', 'PICKING');
+    const pack = await createFlowLocation(warehouse.id, 'SO-SERIAL-PACK', 'PACKING');
+    const ship = await createFlowLocation(warehouse.id, 'SO-SERIAL-SHIP', 'SHIPPING');
+    const lotId: string | undefined = withLot
+      ? (await postAsOwner('/products/' + product.id + '/lots', { code: 'SO-SERIAL-LOT' }).expect(201)).body.id
+      : undefined;
+    await postAsOwner('/warehouses/' + warehouse.id + '/locations/' + receiving + '/receipts', {
+      productId: product.id, ...(lotId ? { lotId } : {}), quantity: '3', serialNumbers: ['SO-001', 'SO-002', 'SO-003'],
+    }).expect(201);
+    await postAsOwner('/warehouses/' + warehouse.id + '/locations/transfers', {
+      productId: product.id, ...(lotId ? { lotId } : {}), quantity: '3',
+      fromLocationId: receiving, toLocationId: bin, serialNumbers: ['SO-001', 'SO-002', 'SO-003'],
+    }).expect(201);
+    return { fixture, bin, pick, pack, ship, lotId };
+  }
+
+  it('reserves and ships exact serials through picking packing and staging', async () => {
+    const { fixture, bin, pick, pack, ship, lotId } = await serialOrderFixture(true);
+    const order = await createLocationOrder(fixture, '3');
+    const line = (serialNumbers: string[]) => ({ salesOrderItemId: order.itemId, quantity: String(serialNumbers.length), lotId, serialNumbers });
+    await postAsOwner(order.base + '/reservations', { items: [{ ...line(['SO-001']), locationId: bin }] }).expect(201);
+    await postAsOwner(order.base + '/reservations', { items: [{ ...line(['SO-002', 'SO-003']), locationId: bin }] }).expect(201);
+    const move = (fromLocationId: string, toLocationId: string, serialNumbers: string[]) => ({
+      ...line(serialNumbers), fromLocationId, toLocationId,
+    });
+    await postAsOwner(order.base + '/picks', move(bin, pick, ['SO-001', 'SO-002', 'SO-003'])).expect(201);
+    await postAsOwner(order.base + '/packs', move(pick, pack, ['SO-001', 'SO-002', 'SO-003'])).expect(201);
+    await postAsOwner(order.base + '/shipping-staging', move(pack, ship, ['SO-001', 'SO-002', 'SO-003'])).expect(201);
+    await postAsOwner(order.base + '/shipments', { items: [line(['SO-002'])] }).expect(201);
+    await postAsOwner(order.base + '/shipments', { items: [line(['SO-002'])] }).expect(409);
+    await postAsOwner(order.base + '/shipments', { items: [line(['SO-001', 'SO-003'])] }).expect(201);
+    const prisma = await getPrisma();
+    expect(await prisma.productSerial.count({ where: { productId: fixture.product.id, status: 'SHIPPED' } })).toBe(3);
+    expect(await prisma.auditLog.count({ where: { organizationId: organizationA, action: 'PRODUCT_SERIAL_SHIPPED' } })).toBeGreaterThanOrEqual(3);
+  });
+
+  it('releases exact serial reservations on cancellation after picking', async () => {
+    const { fixture, bin, pick } = await serialOrderFixture();
+    const order = await createLocationOrder(fixture, '2');
+    const line = { salesOrderItemId: order.itemId, quantity: '2', serialNumbers: ['SO-001', 'SO-002'] };
+    await postAsOwner(order.base + '/reservations', { items: [{ ...line, locationId: bin }] }).expect(201);
+    await postAsOwner(order.base + '/picks', { ...line, fromLocationId: bin, toLocationId: pick }).expect(201);
+    await postAsOwner(order.base + '/cancel', {}).expect(201);
+    const prisma = await getPrisma();
+    expect(await prisma.productSerial.count({ where: { productId: fixture.product.id, locationId: pick,
+      status: 'AVAILABLE', salesOrderItemId: null } })).toBe(2);
+  });
+
+  it('rejects duplicate serial reservations and competing orders atomically', async () => {
+    const { fixture, bin } = await serialOrderFixture();
+    const a = await createLocationOrder(fixture, '1');
+    const b = await createLocationOrder(fixture, '1');
+    const reserve = (order: typeof a) => postAsOwner(order.base + '/reservations', {
+      items: [{ salesOrderItemId: order.itemId, locationId: bin, quantity: '1', serialNumbers: ['SO-001'] }],
+    });
+    const results = await Promise.all([reserve(a), reserve(b)]);
+    expect(results.map(r => r.status).sort()).toEqual([201, 409]);
+    const prisma = await getPrisma();
+    expect(await prisma.productSerial.count({ where: { productId: fixture.product.id, status: 'RESERVED' } })).toBe(1);
+  });
+
+  it('rejects wrong serial quantities and generic movement of reserved serials', async () => {
+    const { fixture, bin, pick } = await serialOrderFixture();
+    const order = await createLocationOrder(fixture, '2');
+    const line = { salesOrderItemId: order.itemId, locationId: bin, quantity: '2', serialNumbers: ['SO-001'] };
+    await postAsOwner(order.base + '/reservations', { items: [line] }).expect(400);
+    await postAsOwner(order.base + '/reservations', { items: [{ ...line, quantity: '1' }] }).expect(201);
+    await postAsOwner(order.base + '/picks', { salesOrderItemId: order.itemId, fromLocationId: bin,
+      toLocationId: pick, quantity: '1' }).expect(409);
+    await postAsOwner(order.base + '/picks', { salesOrderItemId: order.itemId, fromLocationId: bin,
+      toLocationId: pick, quantity: '1', serialNumbers: ['SO-002'] }).expect(409);
+  });
+
+  async function shipSerialReturnFixture() {
+    const { fixture, bin, pick, pack, ship, lotId } = await serialOrderFixture(true);
+    const order = await createLocationOrder(fixture, '2');
+    const line = {
+      salesOrderItemId: order.itemId, quantity: '2', lotId, serialNumbers: ['SO-001', 'SO-002'],
+    };
+    await postAsOwner(order.base + '/reservations', { items: [{ ...line, locationId: bin }] }).expect(201);
+    await postAsOwner(order.base + '/picks', { ...line, fromLocationId: bin, toLocationId: pick }).expect(201);
+    await postAsOwner(order.base + '/packs', { ...line, fromLocationId: pick, toLocationId: pack }).expect(201);
+    await postAsOwner(order.base + '/shipping-staging', { ...line, fromLocationId: pack, toLocationId: ship }).expect(201);
+    await postAsOwner(order.base + '/shipments', { items: [line] }).expect(201);
+
+    const prisma = await getPrisma();
+    async function returnScope(serialNumber: string) {
+      const serial = await prisma.productSerial.findFirstOrThrow({
+        where: { organizationId: organizationA, productId: fixture.product.id, serialNumber },
+      });
+      const base = '/products/' + fixture.product.id + '/serials/' + serial.id;
+      const trace = await request(app.getHttpServer())
+        .get('/organizations/' + organizationA + base + '/traceability')
+        .set('Authorization', 'Bearer ' + tokenA)
+        .expect(200);
+      const event = trace.body.find((row: { action: string }) => row.action === 'PRODUCT_SERIAL_SHIPPED');
+      expect(event.references).toMatchObject({ warehouseId: fixture.warehouse.id, salesOrderItemId: order.itemId });
+      expect(event.references.fulfillmentId).toBeTruthy();
+      return { serial, base, shipmentEventId: event.id as string };
+    }
+    return { fixture, bin, pick, lotId, prisma, returnScope };
+  }
+
+  it('returns a shipped serial to its original lot once and leaves the other unit outside stock', async () => {
+    const { fixture, bin, pick, lotId, prisma, returnScope } = await shipSerialReturnFixture();
+    const { serial, base, shipmentEventId } = await returnScope('SO-001');
+    const other = await returnScope('SO-002');
+    const qty = async () => Number((await readInventory(fixture.warehouse.id, fixture.product.id, 'locations')).quantity);
+    const before = await qty();
+    await postAsOwner(base + '/returns', { shipmentEventId: other.shipmentEventId, reason: 'Wrong unit' }).expect(409);
+    const body = { shipmentEventId, reason: 'Packaging damaged' };
+    const opened = await postAsOwner(base + '/returns', body).expect(201);
+    const route = base + '/returns/' + opened.body.id;
+    expect(opened.body.status).toBe('AUTHORIZED');
+    expect((await postAsOwner(base + '/returns', body).expect(201)).body.id).toBe(opened.body.id);
+    await postAsOwner(route + '/restock', { locationId: bin }).expect(409);
+    await postAsOwner(route + '/receive').expect(200);
+    expect(await qty()).toBe(before);
+    await postAsOwner(route + '/restock', { locationId: pick }).expect(404);
+    const restock = () => postAsOwner(route + '/restock', { locationId: bin }).expect(200);
+    const results = await Promise.all([restock(), restock()]);
+    expect(results.map(r => r.body.status)).toEqual(['RESTOCKED', 'RESTOCKED']);
+    expect(await qty()).toBe(before + 1);
+    expect(await prisma.productSerial.findUniqueOrThrow({ where: { id: serial.id } })).toMatchObject({
+      status: 'AVAILABLE', lotId, locationId: bin,
+    });
+    expect(await prisma.stockMovement.count({ where: { operationId: opened.body.id, type: 'RECEIPT' } })).toBe(1);
+    const lotStock = await prisma.lotInventory.findFirstOrThrow({
+      where: { warehouseId: fixture.warehouse.id, locationId: bin, productId: fixture.product.id, lotId },
+    });
+    expect(Number(lotStock.quantity)).toBe(before + 1);
+    expect(await prisma.productSerial.findUniqueOrThrow({ where: { id: other.serial.id } })).toMatchObject({
+      status: 'SHIPPED', locationId: null,
+    });
+    await postAsOwner(route + '/dispose').expect(409);
+  });
+
+  it('disposes of a received return without crediting inventory and scopes history to the organization', async () => {
+    const { fixture, prisma, returnScope } = await shipSerialReturnFixture();
+    const { serial, base, shipmentEventId } = await returnScope('SO-002');
+    const opened = await postAsOwner(base + '/returns', { shipmentEventId, reason: 'Damaged' }).expect(201);
+    const route = base + '/returns/' + opened.body.id;
+    await postAsOwner(route + '/dispose').expect(409);
+    await postAsOwner(route + '/receive').expect(200);
+    const disposed = await postAsOwner(route + '/dispose').expect(200);
+    expect(disposed.body.status).toBe('DISPOSED');
+    await postAsOwner(route + '/dispose').expect(200);
+    expect(await prisma.productSerial.findUniqueOrThrow({ where: { id: serial.id } })).toMatchObject({
+      status: 'DISPOSED', warehouseId: null, locationId: null,
+    });
+    expect(await prisma.stockMovement.count({ where: { operationId: opened.body.id } })).toBe(0);
+    expect(Number((await readInventory(fixture.warehouse.id, fixture.product.id, 'locations')).quantity)).toBe(1);
+    const isolated = await request(app.getHttpServer()).get('/organizations/' + organizationB + base + '/traceability')
+      .set('Authorization', 'Bearer ' + tokenB);
+    expect(isolated.status).toBe(404);
+    const events = await request(app.getHttpServer()).get('/organizations/' + organizationA + base + '/traceability')
+      .set('Authorization', 'Bearer ' + tokenA).expect(200);
+    const disposal = events.body.filter((event: { action: string }) => event.action === 'PRODUCT_SERIAL_RETURN_DISPOSED');
+    expect(disposal).toHaveLength(1);
+    expect(disposal[0].references).toMatchObject({ returnId: opened.body.id, shipmentEventId });
+  });
 });

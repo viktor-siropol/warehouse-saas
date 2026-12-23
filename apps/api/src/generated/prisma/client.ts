@@ -196,3 +196,13 @@ export type LotInventory = Prisma.LotInventoryModel
  * 
  */
 export type SalesLotAllocation = Prisma.SalesLotAllocationModel
+/**
+ * Model ProductSerial
+ * 
+ */
+export type ProductSerial = Prisma.ProductSerialModel
+/**
+ * Model SerialReturn
+ * 
+ */
+export type SerialReturn = Prisma.SerialReturnModel

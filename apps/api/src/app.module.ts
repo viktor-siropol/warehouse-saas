@@ -50,6 +50,7 @@ import { WarehouseLocationsModule } from './warehouse-locations/warehouse-locati
 
 import { ProductBarcodesModule } from './product-barcodes/product-barcodes.module.js';
 import { ProductLotsModule } from './product-lots/product-lots.module.js';
+import { ProductSerialsModule } from './product-serials/product-serials.module.js';
 
 @Module({
   imports: [
@@ -75,6 +76,7 @@ import { ProductLotsModule } from './product-lots/product-lots.module.js';
 
     ProductBarcodesModule,
     ProductLotsModule,
+    ProductSerialsModule,
 
     InventoryModule,
 

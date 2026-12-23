@@ -1,3 +1,5 @@
+import { selectSerialStock, changeSerialStock } from '../product-serials/serial-stock.js';
+import { parseReceiptSerialNumbers, recordSerialReceipt } from '../product-serials/serial-receiving.js';
 import { recordLotReceipt, debitWarehouseLot, creditWarehouseLot } from '../product-lots/lot-stock.js';
 import {
   BadRequestException,
@@ -130,6 +132,7 @@ export class InventoryService {
     receivingLocationId?: string,
   ) {
     const quantity = this.parsePositiveQuantity(dto.quantity);
+    const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, quantity);
 
     const operationId = randomUUID();
 
@@ -233,6 +236,11 @@ export class InventoryService {
               lotId: dto.lotId, locationId: receivingLocationId, quantity, userId,
               operationId, stockMovementId: movement.id });
           }
+          if (serialNumbers !== undefined) {
+            await recordSerialReceipt(tx, { organizationId, warehouseId, productId: dto.productId,
+              lotId: dto.lotId, locationId: receivingLocationId, serialNumbers, userId,
+              operationId, stockMovementId: movement.id });
+          }
 
           await tx.auditLog.create({
             data: createAuditLogData({
@@ -254,6 +262,7 @@ export class InventoryService {
                 quantity: quantity.toString(),
 
                 note: note ?? null,
+                ...(serialNumbers !== undefined ? { serialCount: serialNumbers.length } : {}),
                 ...(receivingLocationId !== undefined ? { locationId: receivingLocationId } : {}),
                 ...(dto.lotId !== undefined ? { lotId: dto.lotId } : {}),
               },
@@ -283,10 +292,11 @@ export class InventoryService {
     userId: string,
     dto: IssueStockDto,
   ) {
-    if (dto.lotId === undefined && dto.locationId !== undefined) {
-      throw new BadRequestException('locationId requires lotId');
+    if (dto.serialNumbers === undefined && dto.lotId === undefined && dto.locationId !== undefined) {
+      throw new BadRequestException('locationId requires lotId or serialNumbers');
     }
     const quantity = this.parsePositiveQuantity(dto.quantity);
+    const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, quantity);
 
     const operationId = randomUUID();
 
@@ -355,13 +365,16 @@ export class InventoryService {
             throw new ConflictException('Insufficient available stock');
           }
 
+          const selected = serialNumbers === undefined ? [] : await selectSerialStock(tx, {
+            organizationId, warehouseId, productId: dto.productId, lotId: dto.lotId, locationId: dto.locationId, serialNumbers,
+          });
           let lotLocationId: string | undefined;
-          if (dto.lotId === undefined) {
+          if (dto.lotId === undefined && serialNumbers === undefined) {
             await assertUnallocatedAvailable(tx, warehouseId, dto.productId, quantity);
           } else {
             lotLocationId = await debitWarehouseLot(tx, { organizationId, warehouseId,
               productId: dto.productId, lotId: dto.lotId, locationId: dto.locationId,
-              quantity, requireUsable: true });
+              quantity, requireUsable: true, selectedIds: selected.map(row => row.id) });
           }
 
           const inventory = await tx.inventory.update({
@@ -397,6 +410,11 @@ export class InventoryService {
             },
           });
 
+          if (serialNumbers !== undefined) await changeSerialStock(tx, selected, {
+            organizationId, userId, operationId, action: 'PRODUCT_SERIAL_ISSUED', status: 'ISSUED',
+            warehouseId: null, locationId: null, stockMovementId: movement.id, note,
+          });
+
           await tx.auditLog.create({
             data: createAuditLogData({
               organizationId,
@@ -418,6 +436,7 @@ export class InventoryService {
 
                 note: note ?? null,
                 ...(dto.lotId !== undefined ? { lotId: dto.lotId, locationId: lotLocationId!, stockMovementId: movement.id } : {}),
+                ...(serialNumbers === undefined ? {} : { serialCount: serialNumbers.length, locationId: lotLocationId!, stockMovementId: movement.id }),
               },
             }),
           });
@@ -445,10 +464,11 @@ export class InventoryService {
     userId: string,
     dto: AdjustStockDto,
   ) {
-    if (dto.lotId === undefined && dto.locationId !== undefined) {
-      throw new BadRequestException('locationId requires lotId');
+    if (dto.serialNumbers === undefined && dto.lotId === undefined && dto.locationId !== undefined) {
+      throw new BadRequestException('locationId requires lotId or serialNumbers');
     }
     const delta = this.parseNonZeroDelta(dto.delta);
+    const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, delta.abs());
 
     const operationId = randomUUID();
 
@@ -495,6 +515,9 @@ export class InventoryService {
             );
           }
 
+          const selected = serialNumbers !== undefined && delta.lt(0) ? await selectSerialStock(tx, {
+            organizationId, warehouseId, productId: dto.productId, lotId: dto.lotId, locationId: dto.locationId, serialNumbers,
+          }) : [];
           let lotLocationId: string | undefined;
           if (delta.gt(0)) {
             await tx.inventory.upsert({
@@ -520,7 +543,7 @@ export class InventoryService {
                 },
               },
             });
-            if (dto.lotId !== undefined) {
+            if (dto.lotId !== undefined || serialNumbers !== undefined) {
               lotLocationId = await creditWarehouseLot(tx, { organizationId, warehouseId,
                 productId: dto.productId, lotId: dto.lotId, locationId: dto.locationId, quantity: delta });
             }
@@ -553,12 +576,12 @@ export class InventoryService {
               );
             }
 
-            if (dto.lotId === undefined) {
+            if (dto.lotId === undefined && serialNumbers === undefined) {
               await assertUnallocatedAvailable(tx, warehouseId, dto.productId, amount);
             } else {
               lotLocationId = await debitWarehouseLot(tx, { organizationId, warehouseId,
                 productId: dto.productId, lotId: dto.lotId, locationId: dto.locationId,
-                quantity: amount, requireUsable: false });
+                quantity: amount, requireUsable: false, selectedIds: selected.map(row => row.id) });
             }
 
             await tx.inventory.update({
@@ -610,6 +633,17 @@ export class InventoryService {
             },
           });
 
+          if (serialNumbers !== undefined) {
+            if (delta.gt(0)) await recordSerialReceipt(tx, {
+              organizationId, warehouseId, productId: dto.productId, lotId: dto.lotId, locationId: lotLocationId,
+              serialNumbers, userId, operationId, stockMovementId: movement.id, adjustmentNote: note,
+            });
+            else await changeSerialStock(tx, selected, {
+              organizationId, userId, operationId, action: 'PRODUCT_SERIAL_ADJUSTED_OUT', status: 'DISPOSED',
+              warehouseId: null, locationId: null, stockMovementId: movement.id, note,
+            });
+          }
+
           await tx.auditLog.create({
             data: createAuditLogData({
               organizationId,
@@ -629,6 +663,7 @@ export class InventoryService {
 
                 delta: delta.toString(),
                 ...(dto.lotId !== undefined ? { lotId: dto.lotId, locationId: lotLocationId!, stockMovementId: movement.id } : {}),
+                ...(serialNumbers === undefined ? {} : { serialCount: serialNumbers.length, locationId: lotLocationId!, stockMovementId: movement.id }),
                 note,
               },
             }),
@@ -656,7 +691,7 @@ export class InventoryService {
     userId: string,
     dto: TransferStockDto,
   ) {
-    if (dto.lotId === undefined && (dto.fromLocationId !== undefined || dto.toLocationId !== undefined)) {
+    if (dto.serialNumbers === undefined && dto.lotId === undefined && (dto.fromLocationId !== undefined || dto.toLocationId !== undefined)) {
       throw new BadRequestException('Location identifiers require lotId');
     }
     if (dto.fromWarehouseId === dto.toWarehouseId) {
@@ -666,6 +701,7 @@ export class InventoryService {
     }
 
     const quantity = this.parsePositiveQuantity(dto.quantity);
+    const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, quantity);
 
     const operationId = randomUUID();
 
@@ -740,13 +776,17 @@ export class InventoryService {
             );
           }
 
+          const selected = serialNumbers === undefined ? [] : await selectSerialStock(tx, {
+            organizationId, warehouseId: dto.fromWarehouseId, productId: dto.productId, lotId: dto.lotId,
+            locationId: dto.fromLocationId, serialNumbers,
+          });
           let fromLotLocationId: string | undefined;
           let toLotLocationId: string | undefined;
-          if (dto.lotId === undefined) {
+          if (dto.lotId === undefined && serialNumbers === undefined) {
             await assertUnallocatedAvailable(tx, dto.fromWarehouseId, dto.productId, quantity);
           } else {
             fromLotLocationId = await debitWarehouseLot(tx, { organizationId, warehouseId: dto.fromWarehouseId,
-              productId: dto.productId, lotId: dto.lotId, locationId: dto.fromLocationId, quantity, requireUsable: true });
+              productId: dto.productId, lotId: dto.lotId, locationId: dto.fromLocationId, quantity, requireUsable: true, selectedIds: selected.map(row => row.id) });
           }
 
           const sourceInventory = await tx.inventory.update({
@@ -789,7 +829,7 @@ export class InventoryService {
             },
           });
 
-          if (dto.lotId !== undefined) {
+          if (dto.lotId !== undefined || serialNumbers !== undefined) {
             toLotLocationId = await creditWarehouseLot(tx, { organizationId, warehouseId: dto.toWarehouseId,
               productId: dto.productId, lotId: dto.lotId, locationId: dto.toLocationId, quantity });
           }
@@ -830,6 +870,19 @@ export class InventoryService {
             ],
           });
 
+          if (serialNumbers !== undefined) {
+            const movements = await tx.stockMovement.findMany({ where: { operationId, productId: dto.productId },
+              select: { id: true, type: true } });
+            const out = movements.find(row => row.type === StockMovementType.TRANSFER_OUT);
+            const incoming = movements.find(row => row.type === StockMovementType.TRANSFER_IN);
+            if (!out || !incoming || !toLotLocationId) throw new ConflictException('Serial transfer movements missing');
+            await changeSerialStock(tx, selected, {
+              organizationId, userId, operationId, action: 'PRODUCT_SERIAL_TRANSFERRED', status: 'AVAILABLE',
+              warehouseId: dto.toWarehouseId, locationId: toLotLocationId, stockMovementId: out.id,
+              destinationStockMovementId: incoming.id, note,
+            });
+          }
+
           await tx.auditLog.create({
             data: createAuditLogData({
               organizationId,
@@ -853,6 +906,7 @@ export class InventoryService {
 
                 note: note ?? null,
                 ...(dto.lotId !== undefined ? { lotId: dto.lotId, fromLocationId: fromLotLocationId!, toLocationId: toLotLocationId! } : {}),
+                ...(serialNumbers === undefined ? {} : { serialCount: serialNumbers.length, fromLocationId: fromLotLocationId!, toLocationId: toLotLocationId! }),
               },
             }),
           });

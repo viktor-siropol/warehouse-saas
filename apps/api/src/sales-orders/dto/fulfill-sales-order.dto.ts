@@ -2,6 +2,9 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
 import {
+  ArrayMaxSize,
+  ArrayUnique,
+  MinLength,
   ArrayMinSize,
   IsArray,
   IsOptional,
@@ -23,6 +26,17 @@ export class FulfillSalesOrderLineDto {
   @ValidateIf((_, value) => value !== undefined)
   @IsUUID()
   lotId?: string;
+
+  @ApiPropertyOptional({ type: [String], minItems: 1, maxItems: 100, description: 'Exact case-sensitive serial numbers' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @ArrayUnique()
+  @IsString({ each: true })
+  @MinLength(1, { each: true })
+  @MaxLength(128, { each: true })
+  serialNumbers?: string[];
 
   @IsString()
   @Matches(UNSIGNED_STOCK_DECIMAL_PATTERN)

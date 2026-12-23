@@ -1,6 +1,7 @@
 import { assertUntrackedLocationAvailable, requireStockLot } from '../product-lots/lot-stock.js';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Prisma, WarehouseLocationKind } from '../generated/prisma/client.js';
+import { AUDIT_ACTION, AUDIT_ENTITY_TYPE, createAuditLogData } from '../audit/audit-log.js';
 import { UNALLOCATED_CODE } from '../inventory/location-stock.js';
 
 type Tx = Prisma.TransactionClient;
@@ -106,11 +107,21 @@ export async function reserveNamed(tx: Tx, organizationId: string, warehouseId: 
     inventory: { location: { isActive: true, kind: WarehouseLocationKind.STORAGE, code: { not: UNALLOCATED_CODE } } },
   }, include: { lot: true } });
   rows.sort((a,b) => fefoCompare(a.lot,b.lot) || a.locationId.localeCompare(b.locationId));
+  // FEFO still sorts by expiration, but quantity-only orders may reserve
+  // only the non-serialized remainder of each named lot.
+  const groupedSerials = await tx.productSerial.groupBy({
+    by: ['locationId', 'lotId'],
+    where: { warehouseId, productId: item.productId, lotId: { not: null }, status: { not: 'RESERVED' } },
+    _count: { _all: true },
+  });
+  const serializedByLotLocation = new Map(groupedSerials.map(row =>
+    [row.locationId + ':' + row.lotId, row._count._all] as const));
   let remaining = quantity;
   const result: LotTrace[] = [];
   for (const row of rows) {
     if (remaining.isZero()) break;
-    const take = min(remaining, row.quantity.minus(row.reservedQuantity));
+    const serialized = serializedByLotLocation.get(row.locationId + ':' + row.lotId) ?? 0;
+    const take = min(remaining, row.quantity.minus(row.reservedQuantity).minus(serialized));
     if (take.lte(0)) continue;
     await tx.locationInventory.update({ where: stockKey(warehouseId, row.locationId, item.productId), data: { reservedQuantity: { increment: take } } });
     await tx.lotInventory.update({ where: lotKey(warehouseId, row.locationId, item.productId, row.lotId), data: { reservedQuantity: { increment: take } } });
@@ -262,4 +273,164 @@ export async function consumeShipping(tx: Tx, warehouseId: string, item: Item, q
   }
   if (!remaining.isZero()) throw new ConflictException('Insufficient usable stock staged for shipping');
   return shipped;
+}
+
+type SerialContext = { organizationId: string; userId: string; orderId: string; fulfillmentId?: string };
+type SerialRow = { id: string; serialNumber: string; productId: string; lotId: string | null; locationId: string | null };
+
+async function serialAudit(tx: Tx, ctx: SerialContext, item: Item, rows: SerialRow[],
+  action: 'reserved' | 'moved' | 'shipped' | 'released', extra: Prisma.InputJsonObject = {}) {
+  const actions = {
+    reserved: AUDIT_ACTION.PRODUCT_SERIAL_RESERVED,
+    moved: AUDIT_ACTION.PRODUCT_SERIAL_RESERVATION_MOVED,
+    shipped: AUDIT_ACTION.PRODUCT_SERIAL_SHIPPED,
+    released: AUDIT_ACTION.PRODUCT_SERIAL_RELEASED,
+  };
+  if (!rows.length) return;
+  await tx.auditLog.createMany({ data: rows.map(row => createAuditLogData({
+    organizationId: ctx.organizationId, actorUserId: ctx.userId,
+    action: actions[action], entityType: AUDIT_ENTITY_TYPE.PRODUCT_SERIAL, entityId: row.id,
+    metadata: { salesOrderId: ctx.orderId, salesOrderItemId: item.id, productId: row.productId,
+      serialNumber: row.serialNumber, lotId: row.lotId, fromLocationId: row.locationId, ...extra },
+  })) });
+}
+
+function serialQuantity(numbers: string[], quantity: Decimal) {
+  if (!numbers.length || numbers.length > 100 || new Set(numbers).size !== numbers.length ||
+      numbers.some(n => !n || n !== n.trim() || n.length > 128 || Array.from(n).some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) ||
+      !quantity.eq(numbers.length)) throw new BadRequestException('Serial numbers must be unique, trimmed and match quantity');
+}
+
+async function usableSerialLot(tx: Tx, organizationId: string, productId: string, lotId: string | null) {
+  if (lotId === null) return;
+  await requireStockLot(tx, organizationId, productId, lotId, true);
+}
+
+export async function reserveSerials(tx: Tx, ctx: SerialContext, warehouseId: string, item: Item,
+  locationId: string | undefined, lotId: string | undefined, numbers: string[], quantity: Decimal) {
+  serialQuantity(numbers, quantity);
+  if (!locationId) throw new BadRequestException('Serial reservations require a storage location');
+  const location = await tx.warehouseLocation.findFirst({ where: {
+    id: locationId, warehouseId, isActive: true, kind: WarehouseLocationKind.STORAGE,
+    code: { not: UNALLOCATED_CODE }, warehouse: { organizationId: ctx.organizationId, isActive: true },
+  } });
+  if (!location) throw new NotFoundException('Storage location not found');
+  await usableSerialLot(tx, ctx.organizationId, item.productId, lotId ?? null);
+  const rows = await tx.productSerial.findMany({ where: {
+    organizationId: ctx.organizationId, warehouseId, locationId, productId: item.productId,
+    lotId: lotId ?? null, status: 'AVAILABLE', salesOrderItemId: null, serialNumber: { in: numbers },
+  } });
+  if (rows.length !== numbers.length) throw new ConflictException('Serials unavailable in this stock');
+  const key = stockKey(warehouseId, locationId, item.productId);
+  const stock = await tx.locationInventory.findUnique({ where: key });
+  if (!stock || stock.quantity.minus(stock.reservedQuantity).lt(quantity)) throw new ConflictException('Insufficient location stock');
+  if (lotId) {
+    const lot = await tx.lotInventory.findUnique({ where: lotKey(warehouseId, locationId, item.productId, lotId) });
+    if (!lot || lot.quantity.minus(lot.reservedQuantity).lt(quantity)) throw new ConflictException('Insufficient lot stock');
+    await tx.lotInventory.update({ where: lotKey(warehouseId, locationId, item.productId, lotId),
+      data: { reservedQuantity: { increment: quantity } } });
+  }
+  await tx.locationInventory.update({ where: key, data: { reservedQuantity: { increment: quantity } } });
+  await addAllocation(tx, warehouseId, item, locationId, quantity);
+  if (lotId) await addNamed(tx, warehouseId, item, locationId, { lotId, quantity });
+  const changed = await tx.productSerial.updateMany({ where: {
+    id: { in: rows.map(r => r.id) }, status: 'AVAILABLE', salesOrderItemId: null,
+  }, data: { status: 'RESERVED', salesOrderItemId: item.id } });
+  if (changed.count !== rows.length) throw new ConflictException('Serial changed concurrently');
+  await serialAudit(tx, ctx, item, rows, 'reserved', { locationId });
+}
+
+async function reservedSerials(tx: Tx, ctx: SerialContext, warehouseId: string, item: Item,
+  locationId: string | undefined, lotId: string | undefined, numbers: string[], quantity: Decimal) {
+  serialQuantity(numbers, quantity);
+  const rows = await tx.productSerial.findMany({ where: {
+    organizationId: ctx.organizationId, warehouseId, productId: item.productId, salesOrderItemId: item.id,
+    status: 'RESERVED', lotId: lotId ?? null, serialNumber: { in: numbers },
+    ...(locationId ? { locationId } : {}),
+  } });
+  if (rows.length !== numbers.length || !rows[0].locationId || rows.some(r => r.locationId !== rows[0].locationId)) {
+    throw new ConflictException('Serials are not reserved together for this order and lot');
+  }
+  await usableSerialLot(tx, ctx.organizationId, item.productId, lotId ?? null);
+  return rows;
+}
+
+export async function guardSerialAllocation(tx: Tx, item: Item, locationId?: string, shipping = false) {
+  const row = await tx.productSerial.findFirst({ where: {
+    salesOrderItemId: item.id, status: 'RESERVED',
+    ...(locationId ? { locationId } : {}),
+    ...(shipping ? { locationInventory: { location: { kind: WarehouseLocationKind.SHIPPING } } } : {}),
+  } });
+  if (row) throw new ConflictException('Specify serialNumbers for serialized reservations');
+}
+
+export async function moveSerials(tx: Tx, ctx: SerialContext, warehouseId: string, item: Item,
+  fromId: string, toId: string, quantity: Decimal, stage: 'pick' | 'pack' | 'stage',
+  lotId: string | undefined, numbers: string[]) {
+  const rows = await reservedSerials(tx, ctx, warehouseId, item, fromId, lotId, numbers, quantity);
+  const kinds = { pick: [WarehouseLocationKind.STORAGE, WarehouseLocationKind.PICKING],
+    pack: [WarehouseLocationKind.PICKING, WarehouseLocationKind.PACKING],
+    stage: [WarehouseLocationKind.PACKING, WarehouseLocationKind.SHIPPING] };
+  const locs = await tx.warehouseLocation.findMany({ where: {
+    warehouseId, isActive: true, id: { in: [fromId, toId] }, code: { not: UNALLOCATED_CODE },
+  } });
+  if (fromId === toId || locs.find(l => l.id === fromId)?.kind !== kinds[stage][0] ||
+      locs.find(l => l.id === toId)?.kind !== kinds[stage][1]) throw new BadRequestException('Invalid locations for serial movement');
+  const allocation = await tx.salesLocationAllocation.findUnique({ where: allocationKey(item.id, fromId) });
+  const stock = await tx.locationInventory.findUnique({ where: stockKey(warehouseId, fromId, item.productId) });
+  if (!allocation || allocation.quantity.lt(quantity) || !stock || stock.quantity.lt(quantity) ||
+      stock.reservedQuantity.lt(quantity)) throw new ConflictException('Reservation state inconsistent');
+  if (lotId) await subtractNamed(tx, warehouseId, item, fromId, { lotId, quantity }, true);
+  await subtractAllocation(tx, item, fromId, quantity, allocation.quantity);
+  await tx.locationInventory.update({ where: stockKey(warehouseId, fromId, item.productId),
+    data: { quantity: { decrement: quantity }, reservedQuantity: { decrement: quantity } } });
+  await tx.locationInventory.upsert({ where: stockKey(warehouseId, toId, item.productId),
+    create: { warehouseId, locationId: toId, productId: item.productId, quantity, reservedQuantity: quantity },
+    update: { quantity: { increment: quantity }, reservedQuantity: { increment: quantity } } });
+  await addAllocation(tx, warehouseId, item, toId, quantity);
+  if (lotId) {
+    await tx.lotInventory.upsert({ where: lotKey(warehouseId, toId, item.productId, lotId),
+      create: { warehouseId, locationId: toId, productId: item.productId, lotId, quantity, reservedQuantity: quantity },
+      update: { quantity: { increment: quantity }, reservedQuantity: { increment: quantity } } });
+    await addNamed(tx, warehouseId, item, toId, { lotId, quantity });
+  }
+  const changed = await tx.productSerial.updateMany({ where: { id: { in: rows.map(r => r.id) },
+    salesOrderItemId: item.id, locationId: fromId, status: 'RESERVED' }, data: { locationId: toId } });
+  if (changed.count !== rows.length) throw new ConflictException('Serial changed concurrently');
+  await serialAudit(tx, ctx, item, rows, 'moved', { toLocationId: toId, stage });
+  return { salesOrderItemId: item.id, fromLocationId: fromId, toLocationId: toId, quantity: quantity.toString(),
+    ...(lotId ? { lots: [{ lotId, quantity: quantity.toString() }] } : {}) };
+}
+
+export async function shipSerials(tx: Tx, ctx: SerialContext, warehouseId: string, item: Item,
+  quantity: Decimal, lotId: string | undefined, numbers: string[]) {
+  const rows = await reservedSerials(tx, ctx, warehouseId, item, undefined, lotId, numbers, quantity);
+  const locationId = rows[0].locationId!;
+  const location = await tx.warehouseLocation.findFirst({ where: { id: locationId, warehouseId,
+    isActive: true, kind: WarehouseLocationKind.SHIPPING } });
+  if (!location) throw new ConflictException('Serials must be staged for shipping');
+  const allocation = await tx.salesLocationAllocation.findUnique({ where: allocationKey(item.id, locationId) });
+  const stock = await tx.locationInventory.findUnique({ where: stockKey(warehouseId, locationId, item.productId) });
+  if (!allocation || allocation.quantity.lt(quantity) || !stock || stock.quantity.lt(quantity) ||
+      stock.reservedQuantity.lt(quantity)) throw new ConflictException('Reservation state inconsistent');
+  if (lotId) await subtractNamed(tx, warehouseId, item, locationId, { lotId, quantity }, true);
+  await subtractAllocation(tx, item, locationId, quantity, allocation.quantity);
+  await tx.locationInventory.update({ where: stockKey(warehouseId, locationId, item.productId),
+    data: { quantity: { decrement: quantity }, reservedQuantity: { decrement: quantity } } });
+  const changed = await tx.productSerial.updateMany({ where: { id: { in: rows.map(r => r.id) },
+    salesOrderItemId: item.id, status: 'RESERVED' },
+    data: { status: 'SHIPPED', warehouseId: null, locationId: null, salesOrderItemId: null } });
+  if (changed.count !== rows.length) throw new ConflictException('Serial changed concurrently');
+  await serialAudit(tx, ctx, item, rows, 'shipped', { warehouseId, ...(ctx.fulfillmentId ? { fulfillmentId: ctx.fulfillmentId } : {}) });
+  return lotId ? [{ lotId, locationId, quantity: quantity.toString() }] : [];
+}
+
+export async function releaseSerials(tx: Tx, ctx: SerialContext, item: Item) {
+  const rows = await tx.productSerial.findMany({ where: { organizationId: ctx.organizationId,
+    productId: item.productId, salesOrderItemId: item.id, status: 'RESERVED' } });
+  if (!rows.length) return;
+  const changed = await tx.productSerial.updateMany({ where: { id: { in: rows.map(r => r.id) },
+    salesOrderItemId: item.id, status: 'RESERVED' }, data: { status: 'AVAILABLE', salesOrderItemId: null } });
+  if (changed.count !== rows.length) throw new ConflictException('Serial changed concurrently');
+  await serialAudit(tx, ctx, item, rows, 'released');
 }

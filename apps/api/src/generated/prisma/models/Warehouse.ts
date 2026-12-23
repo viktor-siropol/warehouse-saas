@@ -214,6 +214,8 @@ export type WarehouseWhereInput = {
   salesOrders?: Prisma.SalesOrderListRelationFilter
   salesFulfillments?: Prisma.SalesFulfillmentListRelationFilter
   locations?: Prisma.WarehouseLocationListRelationFilter
+  serials?: Prisma.ProductSerialListRelationFilter
+  serialReturns?: Prisma.SerialReturnListRelationFilter
 }
 
 export type WarehouseOrderByWithRelationInput = {
@@ -233,10 +235,13 @@ export type WarehouseOrderByWithRelationInput = {
   salesOrders?: Prisma.SalesOrderOrderByRelationAggregateInput
   salesFulfillments?: Prisma.SalesFulfillmentOrderByRelationAggregateInput
   locations?: Prisma.WarehouseLocationOrderByRelationAggregateInput
+  serials?: Prisma.ProductSerialOrderByRelationAggregateInput
+  serialReturns?: Prisma.SerialReturnOrderByRelationAggregateInput
 }
 
 export type WarehouseWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  organizationId_id?: Prisma.WarehouseOrganizationIdIdCompoundUniqueInput
   organizationId_code?: Prisma.WarehouseOrganizationIdCodeCompoundUniqueInput
   AND?: Prisma.WarehouseWhereInput | Prisma.WarehouseWhereInput[]
   OR?: Prisma.WarehouseWhereInput[]
@@ -256,7 +261,9 @@ export type WarehouseWhereUniqueInput = Prisma.AtLeast<{
   salesOrders?: Prisma.SalesOrderListRelationFilter
   salesFulfillments?: Prisma.SalesFulfillmentListRelationFilter
   locations?: Prisma.WarehouseLocationListRelationFilter
-}, "id" | "organizationId_code">
+  serials?: Prisma.ProductSerialListRelationFilter
+  serialReturns?: Prisma.SerialReturnListRelationFilter
+}, "id" | "organizationId_id" | "organizationId_code">
 
 export type WarehouseOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -302,6 +309,8 @@ export type WarehouseCreateInput = {
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseUncheckedCreateInput = {
@@ -320,6 +329,8 @@ export type WarehouseUncheckedCreateInput = {
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseUpdateInput = {
@@ -338,6 +349,8 @@ export type WarehouseUpdateInput = {
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseUncheckedUpdateInput = {
@@ -356,6 +369,8 @@ export type WarehouseUncheckedUpdateInput = {
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseCreateManyInput = {
@@ -400,6 +415,11 @@ export type WarehouseOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type WarehouseOrganizationIdIdCompoundUniqueInput = {
+  organizationId: string
+  id: string
+}
+
 export type WarehouseOrganizationIdCodeCompoundUniqueInput = {
   organizationId: string
   code: string
@@ -441,6 +461,11 @@ export type WarehouseMinOrderByAggregateInput = {
 export type WarehouseScalarRelationFilter = {
   is?: Prisma.WarehouseWhereInput
   isNot?: Prisma.WarehouseWhereInput
+}
+
+export type WarehouseNullableScalarRelationFilter = {
+  is?: Prisma.WarehouseWhereInput | null
+  isNot?: Prisma.WarehouseWhereInput | null
 }
 
 export type WarehouseCreateNestedManyWithoutOrganizationInput = {
@@ -591,6 +616,36 @@ export type WarehouseUpdateOneRequiredWithoutLocationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WarehouseUpdateToOneWithWhereWithoutLocationsInput, Prisma.WarehouseUpdateWithoutLocationsInput>, Prisma.WarehouseUncheckedUpdateWithoutLocationsInput>
 }
 
+export type WarehouseCreateNestedOneWithoutSerialsInput = {
+  create?: Prisma.XOR<Prisma.WarehouseCreateWithoutSerialsInput, Prisma.WarehouseUncheckedCreateWithoutSerialsInput>
+  connectOrCreate?: Prisma.WarehouseCreateOrConnectWithoutSerialsInput
+  connect?: Prisma.WarehouseWhereUniqueInput
+}
+
+export type WarehouseUpdateOneWithoutSerialsNestedInput = {
+  create?: Prisma.XOR<Prisma.WarehouseCreateWithoutSerialsInput, Prisma.WarehouseUncheckedCreateWithoutSerialsInput>
+  connectOrCreate?: Prisma.WarehouseCreateOrConnectWithoutSerialsInput
+  upsert?: Prisma.WarehouseUpsertWithoutSerialsInput
+  disconnect?: Prisma.WarehouseWhereInput | boolean
+  delete?: Prisma.WarehouseWhereInput | boolean
+  connect?: Prisma.WarehouseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WarehouseUpdateToOneWithWhereWithoutSerialsInput, Prisma.WarehouseUpdateWithoutSerialsInput>, Prisma.WarehouseUncheckedUpdateWithoutSerialsInput>
+}
+
+export type WarehouseCreateNestedOneWithoutSerialReturnsInput = {
+  create?: Prisma.XOR<Prisma.WarehouseCreateWithoutSerialReturnsInput, Prisma.WarehouseUncheckedCreateWithoutSerialReturnsInput>
+  connectOrCreate?: Prisma.WarehouseCreateOrConnectWithoutSerialReturnsInput
+  connect?: Prisma.WarehouseWhereUniqueInput
+}
+
+export type WarehouseUpdateOneRequiredWithoutSerialReturnsNestedInput = {
+  create?: Prisma.XOR<Prisma.WarehouseCreateWithoutSerialReturnsInput, Prisma.WarehouseUncheckedCreateWithoutSerialReturnsInput>
+  connectOrCreate?: Prisma.WarehouseCreateOrConnectWithoutSerialReturnsInput
+  upsert?: Prisma.WarehouseUpsertWithoutSerialReturnsInput
+  connect?: Prisma.WarehouseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WarehouseUpdateToOneWithWhereWithoutSerialReturnsInput, Prisma.WarehouseUpdateWithoutSerialReturnsInput>, Prisma.WarehouseUncheckedUpdateWithoutSerialReturnsInput>
+}
+
 export type WarehouseCreateWithoutOrganizationInput = {
   id?: string
   name: string
@@ -606,6 +661,8 @@ export type WarehouseCreateWithoutOrganizationInput = {
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseUncheckedCreateWithoutOrganizationInput = {
@@ -623,6 +680,8 @@ export type WarehouseUncheckedCreateWithoutOrganizationInput = {
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseCreateOrConnectWithoutOrganizationInput = {
@@ -680,6 +739,8 @@ export type WarehouseCreateWithoutInventoriesInput = {
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseUncheckedCreateWithoutInventoriesInput = {
@@ -697,6 +758,8 @@ export type WarehouseUncheckedCreateWithoutInventoriesInput = {
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseCreateOrConnectWithoutInventoriesInput = {
@@ -730,6 +793,8 @@ export type WarehouseUpdateWithoutInventoriesInput = {
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseUncheckedUpdateWithoutInventoriesInput = {
@@ -747,6 +812,8 @@ export type WarehouseUncheckedUpdateWithoutInventoriesInput = {
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseCreateWithoutStockMovementsInput = {
@@ -764,6 +831,8 @@ export type WarehouseCreateWithoutStockMovementsInput = {
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseUncheckedCreateWithoutStockMovementsInput = {
@@ -781,6 +850,8 @@ export type WarehouseUncheckedCreateWithoutStockMovementsInput = {
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseCreateOrConnectWithoutStockMovementsInput = {
@@ -814,6 +885,8 @@ export type WarehouseUpdateWithoutStockMovementsInput = {
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseUncheckedUpdateWithoutStockMovementsInput = {
@@ -831,6 +904,8 @@ export type WarehouseUncheckedUpdateWithoutStockMovementsInput = {
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseCreateWithoutPurchaseOrdersInput = {
@@ -848,6 +923,8 @@ export type WarehouseCreateWithoutPurchaseOrdersInput = {
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseUncheckedCreateWithoutPurchaseOrdersInput = {
@@ -865,6 +942,8 @@ export type WarehouseUncheckedCreateWithoutPurchaseOrdersInput = {
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseCreateOrConnectWithoutPurchaseOrdersInput = {
@@ -898,6 +977,8 @@ export type WarehouseUpdateWithoutPurchaseOrdersInput = {
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseUncheckedUpdateWithoutPurchaseOrdersInput = {
@@ -915,6 +996,8 @@ export type WarehouseUncheckedUpdateWithoutPurchaseOrdersInput = {
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseCreateWithoutPurchaseReceiptsInput = {
@@ -932,6 +1015,8 @@ export type WarehouseCreateWithoutPurchaseReceiptsInput = {
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseUncheckedCreateWithoutPurchaseReceiptsInput = {
@@ -949,6 +1034,8 @@ export type WarehouseUncheckedCreateWithoutPurchaseReceiptsInput = {
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseCreateOrConnectWithoutPurchaseReceiptsInput = {
@@ -982,6 +1069,8 @@ export type WarehouseUpdateWithoutPurchaseReceiptsInput = {
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseUncheckedUpdateWithoutPurchaseReceiptsInput = {
@@ -999,6 +1088,8 @@ export type WarehouseUncheckedUpdateWithoutPurchaseReceiptsInput = {
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseCreateWithoutSalesOrdersInput = {
@@ -1016,6 +1107,8 @@ export type WarehouseCreateWithoutSalesOrdersInput = {
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseUncheckedCreateWithoutSalesOrdersInput = {
@@ -1033,6 +1126,8 @@ export type WarehouseUncheckedCreateWithoutSalesOrdersInput = {
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseCreateOrConnectWithoutSalesOrdersInput = {
@@ -1066,6 +1161,8 @@ export type WarehouseUpdateWithoutSalesOrdersInput = {
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseUncheckedUpdateWithoutSalesOrdersInput = {
@@ -1083,6 +1180,8 @@ export type WarehouseUncheckedUpdateWithoutSalesOrdersInput = {
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseCreateWithoutSalesFulfillmentsInput = {
@@ -1100,6 +1199,8 @@ export type WarehouseCreateWithoutSalesFulfillmentsInput = {
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseUncheckedCreateWithoutSalesFulfillmentsInput = {
@@ -1117,6 +1218,8 @@ export type WarehouseUncheckedCreateWithoutSalesFulfillmentsInput = {
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWarehouseInput
   locations?: Prisma.WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseCreateOrConnectWithoutSalesFulfillmentsInput = {
@@ -1150,6 +1253,8 @@ export type WarehouseUpdateWithoutSalesFulfillmentsInput = {
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseUncheckedUpdateWithoutSalesFulfillmentsInput = {
@@ -1167,6 +1272,8 @@ export type WarehouseUncheckedUpdateWithoutSalesFulfillmentsInput = {
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseCreateWithoutLocationsInput = {
@@ -1184,6 +1291,8 @@ export type WarehouseCreateWithoutLocationsInput = {
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseUncheckedCreateWithoutLocationsInput = {
@@ -1201,6 +1310,8 @@ export type WarehouseUncheckedCreateWithoutLocationsInput = {
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWarehouseInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutWarehouseInput
 }
 
 export type WarehouseCreateOrConnectWithoutLocationsInput = {
@@ -1234,6 +1345,8 @@ export type WarehouseUpdateWithoutLocationsInput = {
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseUncheckedUpdateWithoutLocationsInput = {
@@ -1251,6 +1364,192 @@ export type WarehouseUncheckedUpdateWithoutLocationsInput = {
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutWarehouseNestedInput
+}
+
+export type WarehouseCreateWithoutSerialsInput = {
+  id?: string
+  name: string
+  code: string
+  address?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
+  inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWarehouseInput
+  salesFulfillments?: Prisma.SalesFulfillmentCreateNestedManyWithoutWarehouseInput
+  locations?: Prisma.WarehouseLocationCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnCreateNestedManyWithoutWarehouseInput
+}
+
+export type WarehouseUncheckedCreateWithoutSerialsInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code: string
+  address?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWarehouseInput
+  salesFulfillments?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutWarehouseInput
+  locations?: Prisma.WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutWarehouseInput
+}
+
+export type WarehouseCreateOrConnectWithoutSerialsInput = {
+  where: Prisma.WarehouseWhereUniqueInput
+  create: Prisma.XOR<Prisma.WarehouseCreateWithoutSerialsInput, Prisma.WarehouseUncheckedCreateWithoutSerialsInput>
+}
+
+export type WarehouseUpsertWithoutSerialsInput = {
+  update: Prisma.XOR<Prisma.WarehouseUpdateWithoutSerialsInput, Prisma.WarehouseUncheckedUpdateWithoutSerialsInput>
+  create: Prisma.XOR<Prisma.WarehouseCreateWithoutSerialsInput, Prisma.WarehouseUncheckedCreateWithoutSerialsInput>
+  where?: Prisma.WarehouseWhereInput
+}
+
+export type WarehouseUpdateToOneWithWhereWithoutSerialsInput = {
+  where?: Prisma.WarehouseWhereInput
+  data: Prisma.XOR<Prisma.WarehouseUpdateWithoutSerialsInput, Prisma.WarehouseUncheckedUpdateWithoutSerialsInput>
+}
+
+export type WarehouseUpdateWithoutSerialsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
+  inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutWarehouseNestedInput
+  salesFulfillments?: Prisma.SalesFulfillmentUpdateManyWithoutWarehouseNestedInput
+  locations?: Prisma.WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUpdateManyWithoutWarehouseNestedInput
+}
+
+export type WarehouseUncheckedUpdateWithoutSerialsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWarehouseNestedInput
+  salesFulfillments?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutWarehouseNestedInput
+  locations?: Prisma.WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutWarehouseNestedInput
+}
+
+export type WarehouseCreateWithoutSerialReturnsInput = {
+  id?: string
+  name: string
+  code: string
+  address?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
+  inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWarehouseInput
+  salesFulfillments?: Prisma.SalesFulfillmentCreateNestedManyWithoutWarehouseInput
+  locations?: Prisma.WarehouseLocationCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutWarehouseInput
+}
+
+export type WarehouseUncheckedCreateWithoutSerialReturnsInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code: string
+  address?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWarehouseInput
+  salesFulfillments?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutWarehouseInput
+  locations?: Prisma.WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutWarehouseInput
+}
+
+export type WarehouseCreateOrConnectWithoutSerialReturnsInput = {
+  where: Prisma.WarehouseWhereUniqueInput
+  create: Prisma.XOR<Prisma.WarehouseCreateWithoutSerialReturnsInput, Prisma.WarehouseUncheckedCreateWithoutSerialReturnsInput>
+}
+
+export type WarehouseUpsertWithoutSerialReturnsInput = {
+  update: Prisma.XOR<Prisma.WarehouseUpdateWithoutSerialReturnsInput, Prisma.WarehouseUncheckedUpdateWithoutSerialReturnsInput>
+  create: Prisma.XOR<Prisma.WarehouseCreateWithoutSerialReturnsInput, Prisma.WarehouseUncheckedCreateWithoutSerialReturnsInput>
+  where?: Prisma.WarehouseWhereInput
+}
+
+export type WarehouseUpdateToOneWithWhereWithoutSerialReturnsInput = {
+  where?: Prisma.WarehouseWhereInput
+  data: Prisma.XOR<Prisma.WarehouseUpdateWithoutSerialReturnsInput, Prisma.WarehouseUncheckedUpdateWithoutSerialReturnsInput>
+}
+
+export type WarehouseUpdateWithoutSerialReturnsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
+  inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutWarehouseNestedInput
+  salesFulfillments?: Prisma.SalesFulfillmentUpdateManyWithoutWarehouseNestedInput
+  locations?: Prisma.WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutWarehouseNestedInput
+}
+
+export type WarehouseUncheckedUpdateWithoutSerialReturnsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWarehouseNestedInput
+  salesFulfillments?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutWarehouseNestedInput
+  locations?: Prisma.WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseCreateManyOrganizationInput = {
@@ -1278,6 +1577,8 @@ export type WarehouseUpdateWithoutOrganizationInput = {
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseUncheckedUpdateWithoutOrganizationInput = {
@@ -1295,6 +1596,8 @@ export type WarehouseUncheckedUpdateWithoutOrganizationInput = {
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   salesFulfillments?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutWarehouseNestedInput
   locations?: Prisma.WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutWarehouseNestedInput
 }
 
 export type WarehouseUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1320,6 +1623,8 @@ export type WarehouseCountOutputType = {
   salesOrders: number
   salesFulfillments: number
   locations: number
+  serials: number
+  serialReturns: number
 }
 
 export type WarehouseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1330,6 +1635,8 @@ export type WarehouseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   salesOrders?: boolean | WarehouseCountOutputTypeCountSalesOrdersArgs
   salesFulfillments?: boolean | WarehouseCountOutputTypeCountSalesFulfillmentsArgs
   locations?: boolean | WarehouseCountOutputTypeCountLocationsArgs
+  serials?: boolean | WarehouseCountOutputTypeCountSerialsArgs
+  serialReturns?: boolean | WarehouseCountOutputTypeCountSerialReturnsArgs
 }
 
 /**
@@ -1391,6 +1698,20 @@ export type WarehouseCountOutputTypeCountLocationsArgs<ExtArgs extends runtime.T
   where?: Prisma.WarehouseLocationWhereInput
 }
 
+/**
+ * WarehouseCountOutputType without action
+ */
+export type WarehouseCountOutputTypeCountSerialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProductSerialWhereInput
+}
+
+/**
+ * WarehouseCountOutputType without action
+ */
+export type WarehouseCountOutputTypeCountSerialReturnsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SerialReturnWhereInput
+}
+
 
 export type WarehouseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1409,6 +1730,8 @@ export type WarehouseSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   salesOrders?: boolean | Prisma.Warehouse$salesOrdersArgs<ExtArgs>
   salesFulfillments?: boolean | Prisma.Warehouse$salesFulfillmentsArgs<ExtArgs>
   locations?: boolean | Prisma.Warehouse$locationsArgs<ExtArgs>
+  serials?: boolean | Prisma.Warehouse$serialsArgs<ExtArgs>
+  serialReturns?: boolean | Prisma.Warehouse$serialReturnsArgs<ExtArgs>
   _count?: boolean | Prisma.WarehouseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["warehouse"]>
 
@@ -1457,6 +1780,8 @@ export type WarehouseInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   salesOrders?: boolean | Prisma.Warehouse$salesOrdersArgs<ExtArgs>
   salesFulfillments?: boolean | Prisma.Warehouse$salesFulfillmentsArgs<ExtArgs>
   locations?: boolean | Prisma.Warehouse$locationsArgs<ExtArgs>
+  serials?: boolean | Prisma.Warehouse$serialsArgs<ExtArgs>
+  serialReturns?: boolean | Prisma.Warehouse$serialReturnsArgs<ExtArgs>
   _count?: boolean | Prisma.WarehouseCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WarehouseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1477,6 +1802,8 @@ export type $WarehousePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     salesOrders: Prisma.$SalesOrderPayload<ExtArgs>[]
     salesFulfillments: Prisma.$SalesFulfillmentPayload<ExtArgs>[]
     locations: Prisma.$WarehouseLocationPayload<ExtArgs>[]
+    serials: Prisma.$ProductSerialPayload<ExtArgs>[]
+    serialReturns: Prisma.$SerialReturnPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1889,6 +2216,8 @@ export interface Prisma__WarehouseClient<T, Null = never, ExtArgs extends runtim
   salesOrders<T extends Prisma.Warehouse$salesOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$salesOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   salesFulfillments<T extends Prisma.Warehouse$salesFulfillmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$salesFulfillmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesFulfillmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   locations<T extends Prisma.Warehouse$locationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$locationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WarehouseLocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  serials<T extends Prisma.Warehouse$serialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$serialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductSerialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  serialReturns<T extends Prisma.Warehouse$serialReturnsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$serialReturnsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SerialReturnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2492,6 +2821,54 @@ export type Warehouse$locationsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.WarehouseLocationScalarFieldEnum | Prisma.WarehouseLocationScalarFieldEnum[]
+}
+
+/**
+ * Warehouse.serials
+ */
+export type Warehouse$serialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductSerial
+   */
+  select?: Prisma.ProductSerialSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductSerial
+   */
+  omit?: Prisma.ProductSerialOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductSerialInclude<ExtArgs> | null
+  where?: Prisma.ProductSerialWhereInput
+  orderBy?: Prisma.ProductSerialOrderByWithRelationInput | Prisma.ProductSerialOrderByWithRelationInput[]
+  cursor?: Prisma.ProductSerialWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProductSerialScalarFieldEnum | Prisma.ProductSerialScalarFieldEnum[]
+}
+
+/**
+ * Warehouse.serialReturns
+ */
+export type Warehouse$serialReturnsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SerialReturn
+   */
+  select?: Prisma.SerialReturnSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SerialReturn
+   */
+  omit?: Prisma.SerialReturnOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SerialReturnInclude<ExtArgs> | null
+  where?: Prisma.SerialReturnWhereInput
+  orderBy?: Prisma.SerialReturnOrderByWithRelationInput | Prisma.SerialReturnOrderByWithRelationInput[]
+  cursor?: Prisma.SerialReturnWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SerialReturnScalarFieldEnum | Prisma.SerialReturnScalarFieldEnum[]
 }
 
 /**

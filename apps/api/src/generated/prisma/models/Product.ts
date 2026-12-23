@@ -222,6 +222,7 @@ export type ProductWhereInput = {
   salesOrderItems?: Prisma.SalesOrderItemListRelationFilter
   barcodes?: Prisma.ProductBarcodeListRelationFilter
   lots?: Prisma.ProductLotListRelationFilter
+  serials?: Prisma.ProductSerialListRelationFilter
 }
 
 export type ProductOrderByWithRelationInput = {
@@ -242,6 +243,7 @@ export type ProductOrderByWithRelationInput = {
   salesOrderItems?: Prisma.SalesOrderItemOrderByRelationAggregateInput
   barcodes?: Prisma.ProductBarcodeOrderByRelationAggregateInput
   lots?: Prisma.ProductLotOrderByRelationAggregateInput
+  serials?: Prisma.ProductSerialOrderByRelationAggregateInput
 }
 
 export type ProductWhereUniqueInput = Prisma.AtLeast<{
@@ -267,6 +269,7 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   salesOrderItems?: Prisma.SalesOrderItemListRelationFilter
   barcodes?: Prisma.ProductBarcodeListRelationFilter
   lots?: Prisma.ProductLotListRelationFilter
+  serials?: Prisma.ProductSerialListRelationFilter
 }, "id" | "organizationId_id" | "organizationId_sku">
 
 export type ProductOrderByWithAggregationInput = {
@@ -315,6 +318,7 @@ export type ProductCreateInput = {
   salesOrderItems?: Prisma.SalesOrderItemCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateInput = {
@@ -333,6 +337,7 @@ export type ProductUncheckedCreateInput = {
   salesOrderItems?: Prisma.SalesOrderItemUncheckedCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeUncheckedCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductUpdateInput = {
@@ -351,6 +356,7 @@ export type ProductUpdateInput = {
   salesOrderItems?: Prisma.SalesOrderItemUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateInput = {
@@ -369,6 +375,7 @@ export type ProductUncheckedUpdateInput = {
   salesOrderItems?: Prisma.SalesOrderItemUncheckedUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUncheckedUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUncheckedUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateManyInput = {
@@ -634,6 +641,20 @@ export type ProductUpdateOneRequiredWithoutLotsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutLotsInput, Prisma.ProductUpdateWithoutLotsInput>, Prisma.ProductUncheckedUpdateWithoutLotsInput>
 }
 
+export type ProductCreateNestedOneWithoutSerialsInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutSerialsInput, Prisma.ProductUncheckedCreateWithoutSerialsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutSerialsInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneRequiredWithoutSerialsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutSerialsInput, Prisma.ProductUncheckedCreateWithoutSerialsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutSerialsInput
+  upsert?: Prisma.ProductUpsertWithoutSerialsInput
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutSerialsInput, Prisma.ProductUpdateWithoutSerialsInput>, Prisma.ProductUncheckedUpdateWithoutSerialsInput>
+}
+
 export type ProductCreateWithoutOrganizationInput = {
   id?: string
   sku: string
@@ -649,6 +670,7 @@ export type ProductCreateWithoutOrganizationInput = {
   salesOrderItems?: Prisma.SalesOrderItemCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutOrganizationInput = {
@@ -666,6 +688,7 @@ export type ProductUncheckedCreateWithoutOrganizationInput = {
   salesOrderItems?: Prisma.SalesOrderItemUncheckedCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeUncheckedCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutOrganizationInput = {
@@ -724,6 +747,7 @@ export type ProductCreateWithoutCategoryInput = {
   salesOrderItems?: Prisma.SalesOrderItemCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutCategoryInput = {
@@ -741,6 +765,7 @@ export type ProductUncheckedCreateWithoutCategoryInput = {
   salesOrderItems?: Prisma.SalesOrderItemUncheckedCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeUncheckedCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutCategoryInput = {
@@ -784,6 +809,7 @@ export type ProductCreateWithoutInventoriesInput = {
   salesOrderItems?: Prisma.SalesOrderItemCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutInventoriesInput = {
@@ -801,6 +827,7 @@ export type ProductUncheckedCreateWithoutInventoriesInput = {
   salesOrderItems?: Prisma.SalesOrderItemUncheckedCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeUncheckedCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutInventoriesInput = {
@@ -834,6 +861,7 @@ export type ProductUpdateWithoutInventoriesInput = {
   salesOrderItems?: Prisma.SalesOrderItemUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutInventoriesInput = {
@@ -851,6 +879,7 @@ export type ProductUncheckedUpdateWithoutInventoriesInput = {
   salesOrderItems?: Prisma.SalesOrderItemUncheckedUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUncheckedUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUncheckedUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutStockMovementsInput = {
@@ -868,6 +897,7 @@ export type ProductCreateWithoutStockMovementsInput = {
   salesOrderItems?: Prisma.SalesOrderItemCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutStockMovementsInput = {
@@ -885,6 +915,7 @@ export type ProductUncheckedCreateWithoutStockMovementsInput = {
   salesOrderItems?: Prisma.SalesOrderItemUncheckedCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeUncheckedCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutStockMovementsInput = {
@@ -918,6 +949,7 @@ export type ProductUpdateWithoutStockMovementsInput = {
   salesOrderItems?: Prisma.SalesOrderItemUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutStockMovementsInput = {
@@ -935,6 +967,7 @@ export type ProductUncheckedUpdateWithoutStockMovementsInput = {
   salesOrderItems?: Prisma.SalesOrderItemUncheckedUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUncheckedUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUncheckedUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutPurchaseOrderItemsInput = {
@@ -952,6 +985,7 @@ export type ProductCreateWithoutPurchaseOrderItemsInput = {
   salesOrderItems?: Prisma.SalesOrderItemCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutPurchaseOrderItemsInput = {
@@ -969,6 +1003,7 @@ export type ProductUncheckedCreateWithoutPurchaseOrderItemsInput = {
   salesOrderItems?: Prisma.SalesOrderItemUncheckedCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeUncheckedCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutPurchaseOrderItemsInput = {
@@ -1002,6 +1037,7 @@ export type ProductUpdateWithoutPurchaseOrderItemsInput = {
   salesOrderItems?: Prisma.SalesOrderItemUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutPurchaseOrderItemsInput = {
@@ -1019,6 +1055,7 @@ export type ProductUncheckedUpdateWithoutPurchaseOrderItemsInput = {
   salesOrderItems?: Prisma.SalesOrderItemUncheckedUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUncheckedUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUncheckedUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutSalesOrderItemsInput = {
@@ -1036,6 +1073,7 @@ export type ProductCreateWithoutSalesOrderItemsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutSalesOrderItemsInput = {
@@ -1053,6 +1091,7 @@ export type ProductUncheckedCreateWithoutSalesOrderItemsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeUncheckedCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutSalesOrderItemsInput = {
@@ -1086,6 +1125,7 @@ export type ProductUpdateWithoutSalesOrderItemsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutSalesOrderItemsInput = {
@@ -1103,6 +1143,7 @@ export type ProductUncheckedUpdateWithoutSalesOrderItemsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUncheckedUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUncheckedUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutBarcodesInput = {
@@ -1120,6 +1161,7 @@ export type ProductCreateWithoutBarcodesInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutProductInput
   salesOrderItems?: Prisma.SalesOrderItemCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutBarcodesInput = {
@@ -1137,6 +1179,7 @@ export type ProductUncheckedCreateWithoutBarcodesInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutProductInput
   salesOrderItems?: Prisma.SalesOrderItemUncheckedCreateNestedManyWithoutProductInput
   lots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutBarcodesInput = {
@@ -1170,6 +1213,7 @@ export type ProductUpdateWithoutBarcodesInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutProductNestedInput
   salesOrderItems?: Prisma.SalesOrderItemUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutBarcodesInput = {
@@ -1187,6 +1231,7 @@ export type ProductUncheckedUpdateWithoutBarcodesInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutProductNestedInput
   salesOrderItems?: Prisma.SalesOrderItemUncheckedUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUncheckedUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutLotsInput = {
@@ -1204,6 +1249,7 @@ export type ProductCreateWithoutLotsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutProductInput
   salesOrderItems?: Prisma.SalesOrderItemCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutLotsInput = {
@@ -1221,6 +1267,7 @@ export type ProductUncheckedCreateWithoutLotsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutProductInput
   salesOrderItems?: Prisma.SalesOrderItemUncheckedCreateNestedManyWithoutProductInput
   barcodes?: Prisma.ProductBarcodeUncheckedCreateNestedManyWithoutProductInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutLotsInput = {
@@ -1254,6 +1301,7 @@ export type ProductUpdateWithoutLotsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutProductNestedInput
   salesOrderItems?: Prisma.SalesOrderItemUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutLotsInput = {
@@ -1271,6 +1319,95 @@ export type ProductUncheckedUpdateWithoutLotsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutProductNestedInput
   salesOrderItems?: Prisma.SalesOrderItemUncheckedUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUncheckedUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutProductNestedInput
+}
+
+export type ProductCreateWithoutSerialsInput = {
+  id?: string
+  sku: string
+  name: string
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutProductsInput
+  category: Prisma.CategoryCreateNestedOneWithoutProductsInput
+  inventories?: Prisma.InventoryCreateNestedManyWithoutProductInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutProductInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutProductInput
+  salesOrderItems?: Prisma.SalesOrderItemCreateNestedManyWithoutProductInput
+  barcodes?: Prisma.ProductBarcodeCreateNestedManyWithoutProductInput
+  lots?: Prisma.ProductLotCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutSerialsInput = {
+  id?: string
+  organizationId: string
+  categoryId: string
+  sku: string
+  name: string
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutProductInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutProductInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutProductInput
+  salesOrderItems?: Prisma.SalesOrderItemUncheckedCreateNestedManyWithoutProductInput
+  barcodes?: Prisma.ProductBarcodeUncheckedCreateNestedManyWithoutProductInput
+  lots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutSerialsInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutSerialsInput, Prisma.ProductUncheckedCreateWithoutSerialsInput>
+}
+
+export type ProductUpsertWithoutSerialsInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutSerialsInput, Prisma.ProductUncheckedUpdateWithoutSerialsInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutSerialsInput, Prisma.ProductUncheckedCreateWithoutSerialsInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutSerialsInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutSerialsInput, Prisma.ProductUncheckedUpdateWithoutSerialsInput>
+}
+
+export type ProductUpdateWithoutSerialsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductsNestedInput
+  category?: Prisma.CategoryUpdateOneRequiredWithoutProductsNestedInput
+  inventories?: Prisma.InventoryUpdateManyWithoutProductNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutProductNestedInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutProductNestedInput
+  salesOrderItems?: Prisma.SalesOrderItemUpdateManyWithoutProductNestedInput
+  barcodes?: Prisma.ProductBarcodeUpdateManyWithoutProductNestedInput
+  lots?: Prisma.ProductLotUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutSerialsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inventories?: Prisma.InventoryUncheckedUpdateManyWithoutProductNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutProductNestedInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutProductNestedInput
+  salesOrderItems?: Prisma.SalesOrderItemUncheckedUpdateManyWithoutProductNestedInput
+  barcodes?: Prisma.ProductBarcodeUncheckedUpdateManyWithoutProductNestedInput
+  lots?: Prisma.ProductLotUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateManyOrganizationInput = {
@@ -1299,6 +1436,7 @@ export type ProductUpdateWithoutOrganizationInput = {
   salesOrderItems?: Prisma.SalesOrderItemUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutOrganizationInput = {
@@ -1316,6 +1454,7 @@ export type ProductUncheckedUpdateWithoutOrganizationInput = {
   salesOrderItems?: Prisma.SalesOrderItemUncheckedUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUncheckedUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUncheckedUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1355,6 +1494,7 @@ export type ProductUpdateWithoutCategoryInput = {
   salesOrderItems?: Prisma.SalesOrderItemUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutCategoryInput = {
@@ -1372,6 +1512,7 @@ export type ProductUncheckedUpdateWithoutCategoryInput = {
   salesOrderItems?: Prisma.SalesOrderItemUncheckedUpdateManyWithoutProductNestedInput
   barcodes?: Prisma.ProductBarcodeUncheckedUpdateManyWithoutProductNestedInput
   lots?: Prisma.ProductLotUncheckedUpdateManyWithoutProductNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateManyWithoutCategoryInput = {
@@ -1397,6 +1538,7 @@ export type ProductCountOutputType = {
   salesOrderItems: number
   barcodes: number
   lots: number
+  serials: number
 }
 
 export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1406,6 +1548,7 @@ export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   salesOrderItems?: boolean | ProductCountOutputTypeCountSalesOrderItemsArgs
   barcodes?: boolean | ProductCountOutputTypeCountBarcodesArgs
   lots?: boolean | ProductCountOutputTypeCountLotsArgs
+  serials?: boolean | ProductCountOutputTypeCountSerialsArgs
 }
 
 /**
@@ -1460,6 +1603,13 @@ export type ProductCountOutputTypeCountLotsArgs<ExtArgs extends runtime.Types.Ex
   where?: Prisma.ProductLotWhereInput
 }
 
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountSerialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProductSerialWhereInput
+}
+
 
 export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1479,6 +1629,7 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   salesOrderItems?: boolean | Prisma.Product$salesOrderItemsArgs<ExtArgs>
   barcodes?: boolean | Prisma.Product$barcodesArgs<ExtArgs>
   lots?: boolean | Prisma.Product$lotsArgs<ExtArgs>
+  serials?: boolean | Prisma.Product$serialsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -1532,6 +1683,7 @@ export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   salesOrderItems?: boolean | Prisma.Product$salesOrderItemsArgs<ExtArgs>
   barcodes?: boolean | Prisma.Product$barcodesArgs<ExtArgs>
   lots?: boolean | Prisma.Product$lotsArgs<ExtArgs>
+  serials?: boolean | Prisma.Product$serialsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1554,6 +1706,7 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     salesOrderItems: Prisma.$SalesOrderItemPayload<ExtArgs>[]
     barcodes: Prisma.$ProductBarcodePayload<ExtArgs>[]
     lots: Prisma.$ProductLotPayload<ExtArgs>[]
+    serials: Prisma.$ProductSerialPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1967,6 +2120,7 @@ export interface Prisma__ProductClient<T, Null = never, ExtArgs extends runtime.
   salesOrderItems<T extends Prisma.Product$salesOrderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$salesOrderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesOrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   barcodes<T extends Prisma.Product$barcodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$barcodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductBarcodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lots<T extends Prisma.Product$lotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$lotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  serials<T extends Prisma.Product$serialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$serialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductSerialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2547,6 +2701,30 @@ export type Product$lotsArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.ProductLotScalarFieldEnum | Prisma.ProductLotScalarFieldEnum[]
+}
+
+/**
+ * Product.serials
+ */
+export type Product$serialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductSerial
+   */
+  select?: Prisma.ProductSerialSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductSerial
+   */
+  omit?: Prisma.ProductSerialOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductSerialInclude<ExtArgs> | null
+  where?: Prisma.ProductSerialWhereInput
+  orderBy?: Prisma.ProductSerialOrderByWithRelationInput | Prisma.ProductSerialOrderByWithRelationInput[]
+  cursor?: Prisma.ProductSerialWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProductSerialScalarFieldEnum | Prisma.ProductSerialScalarFieldEnum[]
 }
 
 /**

@@ -1,3 +1,4 @@
+import { parseReceiptSerialNumbers, recordSerialReceipt } from '../product-serials/serial-receiving.js';
 import { recordLotReceipt } from '../product-lots/lot-stock.js';
 import { transferAvailableLocationStock, UNALLOCATED_CODE } from '../inventory/location-stock.js';
 import {
@@ -675,13 +676,19 @@ export class PurchaseOrdersService {
       );
     }
 
-    const parsedItems = dto.items.map((item) => ({
-      purchaseOrderItemId: item.purchaseOrderItemId,
-
-      quantity: this.parsePositiveQuantity(item.quantity),
-      lotId: item.lotId,
-      receivingLocationId: item.receivingLocationId,
-    }));
+    const parsedItems = dto.items.map((item) => {
+      const quantity = this.parsePositiveQuantity(item.quantity);
+      return {
+        purchaseOrderItemId: item.purchaseOrderItemId,
+        quantity,
+        lotId: item.lotId,
+        receivingLocationId: item.receivingLocationId,
+        serialNumbers: parseReceiptSerialNumbers(item.serialNumbers, quantity),
+      };
+    });
+    if (parsedItems.reduce((sum, item) => sum + (item.serialNumbers?.length ?? 0), 0) > 500) {
+      throw new BadRequestException('At most 500 serials per purchase receipt');
+    }
 
     const note = this.normalizeOptionalText(dto.note);
 
@@ -865,6 +872,12 @@ export class PurchaseOrdersService {
                 quantity: line.quantity, userId, operationId: receipt.id, stockMovementId: movement.id,
                 purchaseReceiptId: receipt.id });
             }
+            if (line.serialNumbers !== undefined) {
+              await recordSerialReceipt(tx, { organizationId, warehouseId: purchaseOrder.warehouseId,
+                productId: item.productId, lotId: line.lotId, locationId: line.receivingLocationId,
+                serialNumbers: line.serialNumbers, userId, operationId: receipt.id,
+                stockMovementId: movement.id, purchaseReceiptId: receipt.id });
+            }
           }
 
           const updatedItems = await tx.purchaseOrderItem.findMany({
@@ -924,6 +937,7 @@ export class PurchaseOrdersService {
                   quantity: item.quantity.toString(),
                   ...(item.lotId !== undefined ? { lotId: item.lotId } : {}),
                   ...(item.receivingLocationId !== undefined ? { locationId: item.receivingLocationId } : {}),
+                  ...(item.serialNumbers !== undefined ? { serialCount: item.serialNumbers.length } : {}),
                 })),
               },
             }),

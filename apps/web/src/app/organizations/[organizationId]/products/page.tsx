@@ -34,7 +34,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
       <PageHeader
         title="Products"
         description="Manage the product catalog used across your warehouses."
-        actions={<div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link href={`/organizations/${organizationId}/products/barcodes`}>Product barcodes</Link></Button><Button asChild variant="outline"><Link href={`/organizations/${organizationId}/products/lots`}>Product lots</Link></Button></div>}
+        actions={<div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link href={`/organizations/${organizationId}/products/barcodes`}>Product barcodes</Link></Button><Button asChild variant="outline"><Link href={`/organizations/${organizationId}/products/lots`}>Product lots</Link></Button><Button asChild variant="outline"><Link href={`/organizations/${organizationId}/products/serials`}>Serial numbers &amp; returns</Link></Button></div>}
       />
 
       <Card>
