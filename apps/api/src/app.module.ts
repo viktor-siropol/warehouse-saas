@@ -52,6 +52,8 @@ import { ProductBarcodesModule } from './product-barcodes/product-barcodes.modul
 import { ProductLotsModule } from './product-lots/product-lots.module.js';
 import { ProductSerialsModule } from './product-serials/product-serials.module.js';
 
+import { StocktakesModule } from './stocktakes/stocktakes.module.js';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -77,6 +79,7 @@ import { ProductSerialsModule } from './product-serials/product-serials.module.j
     ProductBarcodesModule,
     ProductLotsModule,
     ProductSerialsModule,
+    StocktakesModule,
 
     InventoryModule,
 

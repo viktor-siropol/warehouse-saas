@@ -429,7 +429,9 @@ export const ModelName = {
   LotInventory: 'LotInventory',
   SalesLotAllocation: 'SalesLotAllocation',
   ProductSerial: 'ProductSerial',
-  SerialReturn: 'SerialReturn'
+  SerialReturn: 'SerialReturn',
+  Stocktake: 'Stocktake',
+  StocktakeLine: 'StocktakeLine'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -445,7 +447,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "refreshSession" | "membership" | "warehouse" | "category" | "product" | "inventory" | "stockMovement" | "supplier" | "purchaseOrder" | "purchaseOrderItem" | "purchaseReceipt" | "purchaseReceiptItem" | "customer" | "salesOrder" | "salesOrderItem" | "salesFulfillment" | "salesFulfillmentItem" | "auditLog" | "outboxEvent" | "notification" | "dataJob" | "dataJobError" | "warehouseLocation" | "productBarcode" | "locationInventory" | "salesLocationAllocation" | "productLot" | "lotInventory" | "salesLotAllocation" | "productSerial" | "serialReturn"
+    modelProps: "organization" | "user" | "refreshSession" | "membership" | "warehouse" | "category" | "product" | "inventory" | "stockMovement" | "supplier" | "purchaseOrder" | "purchaseOrderItem" | "purchaseReceipt" | "purchaseReceiptItem" | "customer" | "salesOrder" | "salesOrderItem" | "salesFulfillment" | "salesFulfillmentItem" | "auditLog" | "outboxEvent" | "notification" | "dataJob" | "dataJobError" | "warehouseLocation" | "productBarcode" | "locationInventory" | "salesLocationAllocation" | "productLot" | "lotInventory" | "salesLotAllocation" | "productSerial" | "serialReturn" | "stocktake" | "stocktakeLine"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2891,6 +2893,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Stocktake: {
+      payload: Prisma.$StocktakePayload<ExtArgs>
+      fields: Prisma.StocktakeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StocktakeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StocktakeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakePayload>
+        }
+        findFirst: {
+          args: Prisma.StocktakeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StocktakeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakePayload>
+        }
+        findMany: {
+          args: Prisma.StocktakeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakePayload>[]
+        }
+        create: {
+          args: Prisma.StocktakeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakePayload>
+        }
+        createMany: {
+          args: Prisma.StocktakeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StocktakeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakePayload>[]
+        }
+        delete: {
+          args: Prisma.StocktakeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakePayload>
+        }
+        update: {
+          args: Prisma.StocktakeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakePayload>
+        }
+        deleteMany: {
+          args: Prisma.StocktakeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StocktakeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StocktakeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakePayload>[]
+        }
+        upsert: {
+          args: Prisma.StocktakeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakePayload>
+        }
+        aggregate: {
+          args: Prisma.StocktakeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStocktake>
+        }
+        groupBy: {
+          args: Prisma.StocktakeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StocktakeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StocktakeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StocktakeCountAggregateOutputType> | number
+        }
+      }
+    }
+    StocktakeLine: {
+      payload: Prisma.$StocktakeLinePayload<ExtArgs>
+      fields: Prisma.StocktakeLineFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StocktakeLineFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakeLinePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StocktakeLineFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakeLinePayload>
+        }
+        findFirst: {
+          args: Prisma.StocktakeLineFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakeLinePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StocktakeLineFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakeLinePayload>
+        }
+        findMany: {
+          args: Prisma.StocktakeLineFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakeLinePayload>[]
+        }
+        create: {
+          args: Prisma.StocktakeLineCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakeLinePayload>
+        }
+        createMany: {
+          args: Prisma.StocktakeLineCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StocktakeLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakeLinePayload>[]
+        }
+        delete: {
+          args: Prisma.StocktakeLineDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakeLinePayload>
+        }
+        update: {
+          args: Prisma.StocktakeLineUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakeLinePayload>
+        }
+        deleteMany: {
+          args: Prisma.StocktakeLineDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StocktakeLineUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StocktakeLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakeLinePayload>[]
+        }
+        upsert: {
+          args: Prisma.StocktakeLineUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StocktakeLinePayload>
+        }
+        aggregate: {
+          args: Prisma.StocktakeLineAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStocktakeLine>
+        }
+        groupBy: {
+          args: Prisma.StocktakeLineGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StocktakeLineGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StocktakeLineCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StocktakeLineCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3413,6 +3563,46 @@ export const SerialReturnScalarFieldEnum = {
 export type SerialReturnScalarFieldEnum = (typeof SerialReturnScalarFieldEnum)[keyof typeof SerialReturnScalarFieldEnum]
 
 
+export const StocktakeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  warehouseId: 'warehouseId',
+  createdById: 'createdById',
+  status: 'status',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  startedAt: 'startedAt',
+  submittedAt: 'submittedAt',
+  approvedAt: 'approvedAt',
+  reconciledAt: 'reconciledAt',
+  cancelledAt: 'cancelledAt'
+} as const
+
+export type StocktakeScalarFieldEnum = (typeof StocktakeScalarFieldEnum)[keyof typeof StocktakeScalarFieldEnum]
+
+
+export const StocktakeLineScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  warehouseId: 'warehouseId',
+  stocktakeId: 'stocktakeId',
+  locationId: 'locationId',
+  productId: 'productId',
+  lotId: 'lotId',
+  serialId: 'serialId',
+  expectedQuantity: 'expectedQuantity',
+  countedQuantity: 'countedQuantity',
+  countedById: 'countedById',
+  countedAt: 'countedAt',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StocktakeLineScalarFieldEnum = (typeof StocktakeLineScalarFieldEnum)[keyof typeof StocktakeLineScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3699,6 +3889,20 @@ export type ListEnumSerialReturnStatusFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
+ * Reference to a field of type 'StocktakeStatus'
+ */
+export type EnumStocktakeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StocktakeStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'StocktakeStatus[]'
+ */
+export type ListEnumStocktakeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StocktakeStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -3895,6 +4099,8 @@ export type GlobalOmitConfig = {
   salesLotAllocation?: Prisma.SalesLotAllocationOmit
   productSerial?: Prisma.ProductSerialOmit
   serialReturn?: Prisma.SerialReturnOmit
+  stocktake?: Prisma.StocktakeOmit
+  stocktakeLine?: Prisma.StocktakeLineOmit
 }
 
 /* Types for Logging */

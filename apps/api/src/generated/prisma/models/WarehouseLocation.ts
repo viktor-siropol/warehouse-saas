@@ -206,6 +206,7 @@ export type WarehouseLocationWhereInput = {
   isActive?: Prisma.BoolFilter<"WarehouseLocation"> | boolean
   createdAt?: Prisma.DateTimeFilter<"WarehouseLocation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WarehouseLocation"> | Date | string
+  stocktakeLines?: Prisma.StocktakeLineListRelationFilter
   warehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   inventories?: Prisma.LocationInventoryListRelationFilter
   restockedSerialReturns?: Prisma.SerialReturnListRelationFilter
@@ -220,6 +221,7 @@ export type WarehouseLocationOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  stocktakeLines?: Prisma.StocktakeLineOrderByRelationAggregateInput
   warehouse?: Prisma.WarehouseOrderByWithRelationInput
   inventories?: Prisma.LocationInventoryOrderByRelationAggregateInput
   restockedSerialReturns?: Prisma.SerialReturnOrderByRelationAggregateInput
@@ -239,6 +241,7 @@ export type WarehouseLocationWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"WarehouseLocation"> | boolean
   createdAt?: Prisma.DateTimeFilter<"WarehouseLocation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WarehouseLocation"> | Date | string
+  stocktakeLines?: Prisma.StocktakeLineListRelationFilter
   warehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   inventories?: Prisma.LocationInventoryListRelationFilter
   restockedSerialReturns?: Prisma.SerialReturnListRelationFilter
@@ -280,6 +283,7 @@ export type WarehouseLocationCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  stocktakeLines?: Prisma.StocktakeLineCreateNestedManyWithoutLocationInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutLocationsInput
   inventories?: Prisma.LocationInventoryCreateNestedManyWithoutLocationInput
   restockedSerialReturns?: Prisma.SerialReturnCreateNestedManyWithoutRestockLocationInput
@@ -294,6 +298,7 @@ export type WarehouseLocationUncheckedCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  stocktakeLines?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventories?: Prisma.LocationInventoryUncheckedCreateNestedManyWithoutLocationInput
   restockedSerialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutRestockLocationInput
 }
@@ -306,6 +311,7 @@ export type WarehouseLocationUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocktakeLines?: Prisma.StocktakeLineUpdateManyWithoutLocationNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutLocationsNestedInput
   inventories?: Prisma.LocationInventoryUpdateManyWithoutLocationNestedInput
   restockedSerialReturns?: Prisma.SerialReturnUpdateManyWithoutRestockLocationNestedInput
@@ -320,6 +326,7 @@ export type WarehouseLocationUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocktakeLines?: Prisma.StocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventories?: Prisma.LocationInventoryUncheckedUpdateManyWithoutLocationNestedInput
   restockedSerialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutRestockLocationNestedInput
 }
@@ -495,6 +502,20 @@ export type WarehouseLocationUpdateOneWithoutRestockedSerialReturnsNestedInput =
   update?: Prisma.XOR<Prisma.XOR<Prisma.WarehouseLocationUpdateToOneWithWhereWithoutRestockedSerialReturnsInput, Prisma.WarehouseLocationUpdateWithoutRestockedSerialReturnsInput>, Prisma.WarehouseLocationUncheckedUpdateWithoutRestockedSerialReturnsInput>
 }
 
+export type WarehouseLocationCreateNestedOneWithoutStocktakeLinesInput = {
+  create?: Prisma.XOR<Prisma.WarehouseLocationCreateWithoutStocktakeLinesInput, Prisma.WarehouseLocationUncheckedCreateWithoutStocktakeLinesInput>
+  connectOrCreate?: Prisma.WarehouseLocationCreateOrConnectWithoutStocktakeLinesInput
+  connect?: Prisma.WarehouseLocationWhereUniqueInput
+}
+
+export type WarehouseLocationUpdateOneRequiredWithoutStocktakeLinesNestedInput = {
+  create?: Prisma.XOR<Prisma.WarehouseLocationCreateWithoutStocktakeLinesInput, Prisma.WarehouseLocationUncheckedCreateWithoutStocktakeLinesInput>
+  connectOrCreate?: Prisma.WarehouseLocationCreateOrConnectWithoutStocktakeLinesInput
+  upsert?: Prisma.WarehouseLocationUpsertWithoutStocktakeLinesInput
+  connect?: Prisma.WarehouseLocationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WarehouseLocationUpdateToOneWithWhereWithoutStocktakeLinesInput, Prisma.WarehouseLocationUpdateWithoutStocktakeLinesInput>, Prisma.WarehouseLocationUncheckedUpdateWithoutStocktakeLinesInput>
+}
+
 export type WarehouseLocationCreateWithoutWarehouseInput = {
   id?: string
   code: string
@@ -503,6 +524,7 @@ export type WarehouseLocationCreateWithoutWarehouseInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  stocktakeLines?: Prisma.StocktakeLineCreateNestedManyWithoutLocationInput
   inventories?: Prisma.LocationInventoryCreateNestedManyWithoutLocationInput
   restockedSerialReturns?: Prisma.SerialReturnCreateNestedManyWithoutRestockLocationInput
 }
@@ -515,6 +537,7 @@ export type WarehouseLocationUncheckedCreateWithoutWarehouseInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  stocktakeLines?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventories?: Prisma.LocationInventoryUncheckedCreateNestedManyWithoutLocationInput
   restockedSerialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutRestockLocationInput
 }
@@ -567,6 +590,7 @@ export type WarehouseLocationCreateWithoutInventoriesInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  stocktakeLines?: Prisma.StocktakeLineCreateNestedManyWithoutLocationInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutLocationsInput
   restockedSerialReturns?: Prisma.SerialReturnCreateNestedManyWithoutRestockLocationInput
 }
@@ -580,6 +604,7 @@ export type WarehouseLocationUncheckedCreateWithoutInventoriesInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  stocktakeLines?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   restockedSerialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutRestockLocationInput
 }
 
@@ -607,6 +632,7 @@ export type WarehouseLocationUpdateWithoutInventoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocktakeLines?: Prisma.StocktakeLineUpdateManyWithoutLocationNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutLocationsNestedInput
   restockedSerialReturns?: Prisma.SerialReturnUpdateManyWithoutRestockLocationNestedInput
 }
@@ -620,6 +646,7 @@ export type WarehouseLocationUncheckedUpdateWithoutInventoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocktakeLines?: Prisma.StocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   restockedSerialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutRestockLocationNestedInput
 }
 
@@ -631,6 +658,7 @@ export type WarehouseLocationCreateWithoutRestockedSerialReturnsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  stocktakeLines?: Prisma.StocktakeLineCreateNestedManyWithoutLocationInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutLocationsInput
   inventories?: Prisma.LocationInventoryCreateNestedManyWithoutLocationInput
 }
@@ -644,6 +672,7 @@ export type WarehouseLocationUncheckedCreateWithoutRestockedSerialReturnsInput =
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  stocktakeLines?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutLocationInput
   inventories?: Prisma.LocationInventoryUncheckedCreateNestedManyWithoutLocationInput
 }
 
@@ -671,6 +700,7 @@ export type WarehouseLocationUpdateWithoutRestockedSerialReturnsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocktakeLines?: Prisma.StocktakeLineUpdateManyWithoutLocationNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutLocationsNestedInput
   inventories?: Prisma.LocationInventoryUpdateManyWithoutLocationNestedInput
 }
@@ -684,7 +714,76 @@ export type WarehouseLocationUncheckedUpdateWithoutRestockedSerialReturnsInput =
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocktakeLines?: Prisma.StocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventories?: Prisma.LocationInventoryUncheckedUpdateManyWithoutLocationNestedInput
+}
+
+export type WarehouseLocationCreateWithoutStocktakeLinesInput = {
+  id?: string
+  code: string
+  name: string
+  kind?: $Enums.WarehouseLocationKind
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutLocationsInput
+  inventories?: Prisma.LocationInventoryCreateNestedManyWithoutLocationInput
+  restockedSerialReturns?: Prisma.SerialReturnCreateNestedManyWithoutRestockLocationInput
+}
+
+export type WarehouseLocationUncheckedCreateWithoutStocktakeLinesInput = {
+  id?: string
+  warehouseId: string
+  code: string
+  name: string
+  kind?: $Enums.WarehouseLocationKind
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inventories?: Prisma.LocationInventoryUncheckedCreateNestedManyWithoutLocationInput
+  restockedSerialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutRestockLocationInput
+}
+
+export type WarehouseLocationCreateOrConnectWithoutStocktakeLinesInput = {
+  where: Prisma.WarehouseLocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.WarehouseLocationCreateWithoutStocktakeLinesInput, Prisma.WarehouseLocationUncheckedCreateWithoutStocktakeLinesInput>
+}
+
+export type WarehouseLocationUpsertWithoutStocktakeLinesInput = {
+  update: Prisma.XOR<Prisma.WarehouseLocationUpdateWithoutStocktakeLinesInput, Prisma.WarehouseLocationUncheckedUpdateWithoutStocktakeLinesInput>
+  create: Prisma.XOR<Prisma.WarehouseLocationCreateWithoutStocktakeLinesInput, Prisma.WarehouseLocationUncheckedCreateWithoutStocktakeLinesInput>
+  where?: Prisma.WarehouseLocationWhereInput
+}
+
+export type WarehouseLocationUpdateToOneWithWhereWithoutStocktakeLinesInput = {
+  where?: Prisma.WarehouseLocationWhereInput
+  data: Prisma.XOR<Prisma.WarehouseLocationUpdateWithoutStocktakeLinesInput, Prisma.WarehouseLocationUncheckedUpdateWithoutStocktakeLinesInput>
+}
+
+export type WarehouseLocationUpdateWithoutStocktakeLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumWarehouseLocationKindFieldUpdateOperationsInput | $Enums.WarehouseLocationKind
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutLocationsNestedInput
+  inventories?: Prisma.LocationInventoryUpdateManyWithoutLocationNestedInput
+  restockedSerialReturns?: Prisma.SerialReturnUpdateManyWithoutRestockLocationNestedInput
+}
+
+export type WarehouseLocationUncheckedUpdateWithoutStocktakeLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumWarehouseLocationKindFieldUpdateOperationsInput | $Enums.WarehouseLocationKind
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inventories?: Prisma.LocationInventoryUncheckedUpdateManyWithoutLocationNestedInput
+  restockedSerialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutRestockLocationNestedInput
 }
 
 export type WarehouseLocationCreateManyWarehouseInput = {
@@ -705,6 +804,7 @@ export type WarehouseLocationUpdateWithoutWarehouseInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocktakeLines?: Prisma.StocktakeLineUpdateManyWithoutLocationNestedInput
   inventories?: Prisma.LocationInventoryUpdateManyWithoutLocationNestedInput
   restockedSerialReturns?: Prisma.SerialReturnUpdateManyWithoutRestockLocationNestedInput
 }
@@ -717,6 +817,7 @@ export type WarehouseLocationUncheckedUpdateWithoutWarehouseInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocktakeLines?: Prisma.StocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
   inventories?: Prisma.LocationInventoryUncheckedUpdateManyWithoutLocationNestedInput
   restockedSerialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutRestockLocationNestedInput
 }
@@ -737,11 +838,13 @@ export type WarehouseLocationUncheckedUpdateManyWithoutWarehouseInput = {
  */
 
 export type WarehouseLocationCountOutputType = {
+  stocktakeLines: number
   inventories: number
   restockedSerialReturns: number
 }
 
 export type WarehouseLocationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  stocktakeLines?: boolean | WarehouseLocationCountOutputTypeCountStocktakeLinesArgs
   inventories?: boolean | WarehouseLocationCountOutputTypeCountInventoriesArgs
   restockedSerialReturns?: boolean | WarehouseLocationCountOutputTypeCountRestockedSerialReturnsArgs
 }
@@ -754,6 +857,13 @@ export type WarehouseLocationCountOutputTypeDefaultArgs<ExtArgs extends runtime.
    * Select specific fields to fetch from the WarehouseLocationCountOutputType
    */
   select?: Prisma.WarehouseLocationCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * WarehouseLocationCountOutputType without action
+ */
+export type WarehouseLocationCountOutputTypeCountStocktakeLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StocktakeLineWhereInput
 }
 
 /**
@@ -780,6 +890,7 @@ export type WarehouseLocationSelect<ExtArgs extends runtime.Types.Extensions.Int
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  stocktakeLines?: boolean | Prisma.WarehouseLocation$stocktakeLinesArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   inventories?: boolean | Prisma.WarehouseLocation$inventoriesArgs<ExtArgs>
   restockedSerialReturns?: boolean | Prisma.WarehouseLocation$restockedSerialReturnsArgs<ExtArgs>
@@ -823,6 +934,7 @@ export type WarehouseLocationSelectScalar = {
 
 export type WarehouseLocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "warehouseId" | "code" | "name" | "kind" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["warehouseLocation"]>
 export type WarehouseLocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  stocktakeLines?: boolean | Prisma.WarehouseLocation$stocktakeLinesArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   inventories?: boolean | Prisma.WarehouseLocation$inventoriesArgs<ExtArgs>
   restockedSerialReturns?: boolean | Prisma.WarehouseLocation$restockedSerialReturnsArgs<ExtArgs>
@@ -838,6 +950,7 @@ export type WarehouseLocationIncludeUpdateManyAndReturn<ExtArgs extends runtime.
 export type $WarehouseLocationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "WarehouseLocation"
   objects: {
+    stocktakeLines: Prisma.$StocktakeLinePayload<ExtArgs>[]
     warehouse: Prisma.$WarehousePayload<ExtArgs>
     inventories: Prisma.$LocationInventoryPayload<ExtArgs>[]
     restockedSerialReturns: Prisma.$SerialReturnPayload<ExtArgs>[]
@@ -1245,6 +1358,7 @@ readonly fields: WarehouseLocationFieldRefs;
  */
 export interface Prisma__WarehouseLocationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  stocktakeLines<T extends Prisma.WarehouseLocation$stocktakeLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarehouseLocation$stocktakeLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StocktakeLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   warehouse<T extends Prisma.WarehouseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarehouseDefaultArgs<ExtArgs>>): Prisma.Prisma__WarehouseClient<runtime.Types.Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   inventories<T extends Prisma.WarehouseLocation$inventoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarehouseLocation$inventoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationInventoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   restockedSerialReturns<T extends Prisma.WarehouseLocation$restockedSerialReturnsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarehouseLocation$restockedSerialReturnsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SerialReturnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1683,6 +1797,30 @@ export type WarehouseLocationDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many WarehouseLocations to delete.
    */
   limit?: number
+}
+
+/**
+ * WarehouseLocation.stocktakeLines
+ */
+export type WarehouseLocation$stocktakeLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StocktakeLine
+   */
+  select?: Prisma.StocktakeLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StocktakeLine
+   */
+  omit?: Prisma.StocktakeLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StocktakeLineInclude<ExtArgs> | null
+  where?: Prisma.StocktakeLineWhereInput
+  orderBy?: Prisma.StocktakeLineOrderByWithRelationInput | Prisma.StocktakeLineOrderByWithRelationInput[]
+  cursor?: Prisma.StocktakeLineWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StocktakeLineScalarFieldEnum | Prisma.StocktakeLineScalarFieldEnum[]
 }
 
 /**

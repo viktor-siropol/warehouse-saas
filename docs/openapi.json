@@ -461,6 +461,190 @@
         ],
         "type": "object"
       },
+      "CountingLineDto": {
+        "properties": {
+          "countedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "countedById": {
+            "nullable": true,
+            "type": "string"
+          },
+          "countedQuantity": {
+            "nullable": true,
+            "type": "string"
+          },
+          "difference": {
+            "nullable": true,
+            "type": "string"
+          },
+          "expectedQuantity": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "locationCode": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "lotCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lotId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "serialId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "serialNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "sku",
+          "productName",
+          "locationId",
+          "locationCode",
+          "lotId",
+          "lotCode",
+          "serialId",
+          "serialNumber",
+          "expectedQuantity",
+          "countedQuantity",
+          "difference",
+          "countedById",
+          "countedAt",
+          "version"
+        ],
+        "type": "object"
+      },
+      "CountingPageDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CountingLineDto"
+            },
+            "type": "array"
+          },
+          "matched": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "IN_PROGRESS",
+              "SUBMITTED",
+              "APPROVED",
+              "RECONCILED",
+              "CANCELLED"
+            ],
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "status",
+          "submittedAt",
+          "total",
+          "remaining",
+          "matched",
+          "items"
+        ],
+        "type": "object"
+      },
+      "CountingResultDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "IN_PROGRESS",
+              "SUBMITTED",
+              "APPROVED",
+              "RECONCILED",
+              "CANCELLED"
+            ],
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "status",
+          "submittedAt"
+        ],
+        "type": "object"
+      },
+      "CountingVersionDto": {
+        "properties": {
+          "lineVersion": {
+            "maximum": 2147483646,
+            "minimum": 0,
+            "type": "number"
+          },
+          "version": {
+            "maximum": 2147483646,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "version",
+          "lineVersion"
+        ],
+        "type": "object"
+      },
       "CreateCustomerDto": {
         "properties": {
           "code": {
@@ -613,6 +797,18 @@
           "customerId",
           "warehouseId",
           "currency"
+        ],
+        "type": "object"
+      },
+      "CreateStocktakeDto": {
+        "properties": {
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "warehouseId"
         ],
         "type": "object"
       },
@@ -2711,6 +2907,31 @@
         ],
         "type": "object"
       },
+      "PhysicalCountDto": {
+        "properties": {
+          "countedQuantity": {
+            "example": "2.125",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$",
+            "type": "string"
+          },
+          "lineVersion": {
+            "maximum": 2147483646,
+            "minimum": 0,
+            "type": "number"
+          },
+          "version": {
+            "maximum": 2147483646,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "version",
+          "lineVersion",
+          "countedQuantity"
+        ],
+        "type": "object"
+      },
       "ProductBarcodeResponseDto": {
         "properties": {
           "createdAt": {
@@ -3530,6 +3751,36 @@
         "required": [
           "purchaseOrderItemId",
           "quantity"
+        ],
+        "type": "object"
+      },
+      "ReconcileDto": {
+        "properties": {
+          "disposeSerialIds": {
+            "description": "Exact serial IDs explicitly approved for disposal. Send [] for none.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "reason": {
+            "example": "Verified recount",
+            "maxLength": 160,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483646,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "version",
+          "reason",
+          "disposeSerialIds"
         ],
         "type": "object"
       },
@@ -4635,6 +4886,156 @@
           "operationId",
           "from",
           "to"
+        ],
+        "type": "object"
+      },
+      "StocktakeEventDto": {
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actorUserId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "countedQuantity": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lineId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "previousQuantity": {
+            "nullable": true,
+            "type": "string"
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "version": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "actorUserId",
+          "createdAt",
+          "version",
+          "lineId",
+          "reason",
+          "previousQuantity",
+          "countedQuantity"
+        ],
+        "type": "object"
+      },
+      "StocktakeResponseDto": {
+        "properties": {
+          "approvedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdById": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lineCount": {
+            "type": "number"
+          },
+          "organizationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reconciledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "IN_PROGRESS",
+              "SUBMITTED",
+              "APPROVED",
+              "RECONCILED",
+              "CANCELLED"
+            ],
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "warehouseId",
+          "createdById",
+          "status",
+          "version",
+          "lineCount",
+          "createdAt",
+          "updatedAt",
+          "startedAt",
+          "submittedAt",
+          "approvedAt",
+          "reconciledAt",
+          "cancelledAt"
+        ],
+        "type": "object"
+      },
+      "StocktakeVersionDto": {
+        "properties": {
+          "version": {
+            "maximum": 2147483646,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "version"
         ],
         "type": "object"
       },
@@ -8527,6 +8928,726 @@
         ],
         "tags": [
           "StockMovements"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/stocktakes": {
+      "get": {
+        "operationId": "StocktakesController_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "warehouseId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "DRAFT",
+                "IN_PROGRESS",
+                "SUBMITTED",
+                "APPROVED",
+                "RECONCILED",
+                "CANCELLED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StocktakeResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Stocktakes"
+        ]
+      },
+      "post": {
+        "operationId": "StocktakesController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStocktakeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StocktakeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Stocktakes"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}": {
+      "get": {
+        "operationId": "StocktakesController_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stocktakeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StocktakeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Stocktakes"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/approve": {
+      "post": {
+        "operationId": "ReconciliationController_approve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stocktakeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StocktakeVersionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StocktakeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reconciliation"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/cancel": {
+      "post": {
+        "operationId": "StocktakesController_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stocktakeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StocktakeVersionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StocktakeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Stocktakes"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/history": {
+      "get": {
+        "operationId": "StocktakeHistoryController_history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stocktakeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StocktakeEventDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "StocktakeHistory"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/lines": {
+      "get": {
+        "operationId": "CountingController_lines",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stocktakeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "productId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locationId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "serialId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lotId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountingPageDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Counting"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/lines/{lineId}/count": {
+      "post": {
+        "operationId": "CountingController_count",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stocktakeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lineId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhysicalCountDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountingResultDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Counting"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/lines/{lineId}/recount": {
+      "post": {
+        "operationId": "CountingController_recount",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stocktakeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lineId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountingVersionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountingResultDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Counting"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/reconcile": {
+      "post": {
+        "operationId": "ReconciliationController_reconcile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stocktakeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StocktakeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reconciliation"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/start": {
+      "post": {
+        "operationId": "StocktakesController_start",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stocktakeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StocktakeVersionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StocktakeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Stocktakes"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/submit": {
+      "post": {
+        "operationId": "CountingController_submit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stocktakeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StocktakeVersionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountingResultDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Counting"
         ]
       }
     },

@@ -83,7 +83,9 @@ export const ModelName = {
   LotInventory: 'LotInventory',
   SalesLotAllocation: 'SalesLotAllocation',
   ProductSerial: 'ProductSerial',
-  SerialReturn: 'SerialReturn'
+  SerialReturn: 'SerialReturn',
+  Stocktake: 'Stocktake',
+  StocktakeLine: 'StocktakeLine'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -583,6 +585,46 @@ export const SerialReturnScalarFieldEnum = {
 } as const
 
 export type SerialReturnScalarFieldEnum = (typeof SerialReturnScalarFieldEnum)[keyof typeof SerialReturnScalarFieldEnum]
+
+
+export const StocktakeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  warehouseId: 'warehouseId',
+  createdById: 'createdById',
+  status: 'status',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  startedAt: 'startedAt',
+  submittedAt: 'submittedAt',
+  approvedAt: 'approvedAt',
+  reconciledAt: 'reconciledAt',
+  cancelledAt: 'cancelledAt'
+} as const
+
+export type StocktakeScalarFieldEnum = (typeof StocktakeScalarFieldEnum)[keyof typeof StocktakeScalarFieldEnum]
+
+
+export const StocktakeLineScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  warehouseId: 'warehouseId',
+  stocktakeId: 'stocktakeId',
+  locationId: 'locationId',
+  productId: 'productId',
+  lotId: 'lotId',
+  serialId: 'serialId',
+  expectedQuantity: 'expectedQuantity',
+  countedQuantity: 'countedQuantity',
+  countedById: 'countedById',
+  countedAt: 'countedAt',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StocktakeLineScalarFieldEnum = (typeof StocktakeLineScalarFieldEnum)[keyof typeof StocktakeLineScalarFieldEnum]
 
 
 export const SortOrder = {

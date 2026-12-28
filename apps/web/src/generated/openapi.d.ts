@@ -1044,6 +1044,182 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizations/{organizationId}/stocktakes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StocktakesController_list"];
+        put?: never;
+        post: operations["StocktakesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StocktakesController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReconciliationController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StocktakesController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StocktakeHistoryController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CountingController_lines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/lines/{lineId}/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CountingController_count"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/lines/{lineId}/recount": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CountingController_recount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReconciliationController_reconcile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StocktakesController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/stocktakes/{stocktakeId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CountingController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations/{organizationId}/suppliers": {
         parameters: {
             query?: never;
@@ -1417,6 +1593,49 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        CountingLineDto: {
+            /** Format: date-time */
+            countedAt: string | null;
+            countedById: string | null;
+            countedQuantity: string | null;
+            difference: string | null;
+            expectedQuantity: string;
+            id: string;
+            locationCode: string;
+            locationId: string;
+            lotCode: string | null;
+            lotId: string | null;
+            productId: string;
+            productName: string;
+            serialId: string | null;
+            serialNumber: string | null;
+            sku: string;
+            version: number;
+        };
+        CountingPageDto: {
+            id: string;
+            items: components["schemas"]["CountingLineDto"][];
+            matched: number;
+            remaining: number;
+            /** @enum {string} */
+            status: "DRAFT" | "IN_PROGRESS" | "SUBMITTED" | "APPROVED" | "RECONCILED" | "CANCELLED";
+            /** Format: date-time */
+            submittedAt: string | null;
+            total: number;
+            version: number;
+        };
+        CountingResultDto: {
+            id: string;
+            /** @enum {string} */
+            status: "DRAFT" | "IN_PROGRESS" | "SUBMITTED" | "APPROVED" | "RECONCILED" | "CANCELLED";
+            /** Format: date-time */
+            submittedAt: string | null;
+            version: number;
+        };
+        CountingVersionDto: {
+            lineVersion: number;
+            version: number;
+        };
         CreateCustomerDto: {
             code: string;
             contactName?: string;
@@ -1459,6 +1678,10 @@ export interface components {
             /** Format: uuid */
             customerId: string;
             note?: string;
+            /** Format: uuid */
+            warehouseId: string;
+        };
+        CreateStocktakeDto: {
             /** Format: uuid */
             warehouseId: string;
         };
@@ -2024,6 +2247,12 @@ export interface components {
             count: number;
             status: components["schemas"]["OutboxEventStatus"];
         };
+        PhysicalCountDto: {
+            /** @example 2.125 */
+            countedQuantity: string;
+            lineVersion: number;
+            version: number;
+        };
         ProductBarcodeResponseDto: {
             /** Format: date-time */
             createdAt: string;
@@ -2269,6 +2498,13 @@ export interface components {
             receivingLocationId?: string;
             /** @description One case-sensitive serial number per whole unit; whitespace at the ends is trimmed */
             serialNumbers?: string[];
+        };
+        ReconcileDto: {
+            /** @description Exact serial IDs explicitly approved for disposal. Send [] for none. */
+            disposeSerialIds: string[];
+            /** @example Verified recount */
+            reason: string;
+            version: number;
         };
         RefreshTokenDto: {
             refreshToken: string;
@@ -2593,6 +2829,49 @@ export interface components {
             /** Format: uuid */
             operationId: string;
             to: components["schemas"]["InventoryRecordResponseDto"];
+        };
+        StocktakeEventDto: {
+            action: string;
+            actorUserId: string | null;
+            countedQuantity: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            id: string;
+            lineId: string | null;
+            previousQuantity: string | null;
+            reason: string | null;
+            version: number | null;
+        };
+        StocktakeResponseDto: {
+            /** Format: date-time */
+            approvedAt: string | null;
+            /** Format: date-time */
+            cancelledAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            createdById: string;
+            /** Format: uuid */
+            id: string;
+            lineCount: number;
+            /** Format: uuid */
+            organizationId: string;
+            /** Format: date-time */
+            reconciledAt: string | null;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "IN_PROGRESS" | "SUBMITTED" | "APPROVED" | "RECONCILED" | "CANCELLED";
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            version: number;
+            /** Format: uuid */
+            warehouseId: string;
+        };
+        StocktakeVersionDto: {
+            version: number;
         };
         SupplierCountResponseDto: {
             purchaseOrders: number;
@@ -4425,6 +4704,317 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StockMovementResponseDto"][];
+                };
+            };
+        };
+    };
+    StocktakesController_list: {
+        parameters: {
+            query?: {
+                warehouseId?: string;
+                status?: "DRAFT" | "IN_PROGRESS" | "SUBMITTED" | "APPROVED" | "RECONCILED" | "CANCELLED";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StocktakeResponseDto"][];
+                };
+            };
+        };
+    };
+    StocktakesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStocktakeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StocktakeResponseDto"];
+                };
+            };
+        };
+    };
+    StocktakesController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                stocktakeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StocktakeResponseDto"];
+                };
+            };
+        };
+    };
+    ReconciliationController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                stocktakeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StocktakeVersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StocktakeResponseDto"];
+                };
+            };
+        };
+    };
+    StocktakesController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                stocktakeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StocktakeVersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StocktakeResponseDto"];
+                };
+            };
+        };
+    };
+    StocktakeHistoryController_history: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+                stocktakeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StocktakeEventDto"][];
+                };
+            };
+        };
+    };
+    CountingController_lines: {
+        parameters: {
+            query?: {
+                productId?: string;
+                locationId?: string;
+                serialId?: string;
+                lotId?: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+                stocktakeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountingPageDto"];
+                };
+            };
+        };
+    };
+    CountingController_count: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                stocktakeId: string;
+                lineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhysicalCountDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountingResultDto"];
+                };
+            };
+        };
+    };
+    CountingController_recount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                stocktakeId: string;
+                lineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountingVersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountingResultDto"];
+                };
+            };
+        };
+    };
+    ReconciliationController_reconcile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                stocktakeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReconcileDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StocktakeResponseDto"];
+                };
+            };
+        };
+    };
+    StocktakesController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                stocktakeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StocktakeVersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StocktakeResponseDto"];
+                };
+            };
+        };
+    };
+    CountingController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                stocktakeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StocktakeVersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountingResultDto"];
                 };
             };
         };

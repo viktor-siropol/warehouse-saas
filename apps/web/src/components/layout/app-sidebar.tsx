@@ -108,6 +108,11 @@ export function AppSidebar({ user, organizationId }: AppSidebarProps) {
         },
 
         {
+          label: "Stocktakes",
+          href: `/organizations/${organizationId}/stocktakes`,
+          icon: ClipboardList,
+        },
+        {
           label: "Movements",
 
           href: `/organizations/${organizationId}/stock-movements`,

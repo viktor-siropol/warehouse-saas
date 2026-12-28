@@ -206,3 +206,13 @@ export type ProductSerial = Prisma.ProductSerialModel
  * 
  */
 export type SerialReturn = Prisma.SerialReturnModel
+/**
+ * Model Stocktake
+ * 
+ */
+export type Stocktake = Prisma.StocktakeModel
+/**
+ * Model StocktakeLine
+ * 
+ */
+export type StocktakeLine = Prisma.StocktakeLineModel

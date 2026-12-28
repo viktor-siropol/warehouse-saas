@@ -198,6 +198,8 @@ export type UserWhereInput = {
   passwordHash?: Prisma.StringFilter<"User"> | string
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  createdStocktakes?: Prisma.StocktakeListRelationFilter
+  stocktakeCounts?: Prisma.StocktakeLineListRelationFilter
   memberships?: Prisma.MembershipListRelationFilter
   stockMovements?: Prisma.StockMovementListRelationFilter
   refreshSessions?: Prisma.RefreshSessionListRelationFilter
@@ -218,6 +220,8 @@ export type UserOrderByWithRelationInput = {
   passwordHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  createdStocktakes?: Prisma.StocktakeOrderByRelationAggregateInput
+  stocktakeCounts?: Prisma.StocktakeLineOrderByRelationAggregateInput
   memberships?: Prisma.MembershipOrderByRelationAggregateInput
   stockMovements?: Prisma.StockMovementOrderByRelationAggregateInput
   refreshSessions?: Prisma.RefreshSessionOrderByRelationAggregateInput
@@ -241,6 +245,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   passwordHash?: Prisma.StringFilter<"User"> | string
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  createdStocktakes?: Prisma.StocktakeListRelationFilter
+  stocktakeCounts?: Prisma.StocktakeLineListRelationFilter
   memberships?: Prisma.MembershipListRelationFilter
   stockMovements?: Prisma.StockMovementListRelationFilter
   refreshSessions?: Prisma.RefreshSessionListRelationFilter
@@ -287,6 +293,8 @@ export type UserCreateInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
@@ -307,6 +315,8 @@ export type UserUncheckedCreateInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
@@ -327,6 +337,8 @@ export type UserUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
@@ -347,6 +359,8 @@ export type UserUncheckedUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -581,6 +595,36 @@ export type UserUpdateOneRequiredWithoutCreatedDataJobsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedDataJobsInput, Prisma.UserUpdateWithoutCreatedDataJobsInput>, Prisma.UserUncheckedUpdateWithoutCreatedDataJobsInput>
 }
 
+export type UserCreateNestedOneWithoutCreatedStocktakesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedStocktakesInput, Prisma.UserUncheckedCreateWithoutCreatedStocktakesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedStocktakesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedStocktakesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedStocktakesInput, Prisma.UserUncheckedCreateWithoutCreatedStocktakesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedStocktakesInput
+  upsert?: Prisma.UserUpsertWithoutCreatedStocktakesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedStocktakesInput, Prisma.UserUpdateWithoutCreatedStocktakesInput>, Prisma.UserUncheckedUpdateWithoutCreatedStocktakesInput>
+}
+
+export type UserCreateNestedOneWithoutStocktakeCountsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStocktakeCountsInput, Prisma.UserUncheckedCreateWithoutStocktakeCountsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStocktakeCountsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutStocktakeCountsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStocktakeCountsInput, Prisma.UserUncheckedCreateWithoutStocktakeCountsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStocktakeCountsInput
+  upsert?: Prisma.UserUpsertWithoutStocktakeCountsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStocktakeCountsInput, Prisma.UserUpdateWithoutStocktakeCountsInput>, Prisma.UserUncheckedUpdateWithoutStocktakeCountsInput>
+}
+
 export type UserCreateWithoutRefreshSessionsInput = {
   id?: string
   email: string
@@ -589,6 +633,8 @@ export type UserCreateWithoutRefreshSessionsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorUserInput
@@ -608,6 +654,8 @@ export type UserUncheckedCreateWithoutRefreshSessionsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorUserInput
@@ -643,6 +691,8 @@ export type UserUpdateWithoutRefreshSessionsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorUserNestedInput
@@ -662,6 +712,8 @@ export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorUserNestedInput
@@ -681,6 +733,8 @@ export type UserCreateWithoutMembershipsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineCreateNestedManyWithoutCounterInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorUserInput
@@ -700,6 +754,8 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutCounterInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorUserInput
@@ -735,6 +791,8 @@ export type UserUpdateWithoutMembershipsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUpdateManyWithoutCounterNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorUserNestedInput
@@ -754,6 +812,8 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedUpdateManyWithoutCounterNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorUserNestedInput
@@ -773,6 +833,8 @@ export type UserCreateWithoutStockMovementsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorUserInput
@@ -792,6 +854,8 @@ export type UserUncheckedCreateWithoutStockMovementsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorUserInput
@@ -827,6 +891,8 @@ export type UserUpdateWithoutStockMovementsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorUserNestedInput
@@ -846,6 +912,8 @@ export type UserUncheckedUpdateWithoutStockMovementsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorUserNestedInput
@@ -865,6 +933,8 @@ export type UserCreateWithoutPurchaseOrdersCreatedInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
@@ -884,6 +954,8 @@ export type UserUncheckedCreateWithoutPurchaseOrdersCreatedInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
@@ -919,6 +991,8 @@ export type UserUpdateWithoutPurchaseOrdersCreatedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
@@ -938,6 +1012,8 @@ export type UserUncheckedUpdateWithoutPurchaseOrdersCreatedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -957,6 +1033,8 @@ export type UserCreateWithoutPurchaseReceiptsReceivedInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
@@ -976,6 +1054,8 @@ export type UserUncheckedCreateWithoutPurchaseReceiptsReceivedInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
@@ -1011,6 +1091,8 @@ export type UserUpdateWithoutPurchaseReceiptsReceivedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
@@ -1030,6 +1112,8 @@ export type UserUncheckedUpdateWithoutPurchaseReceiptsReceivedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1049,6 +1133,8 @@ export type UserCreateWithoutSalesOrdersCreatedInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
@@ -1068,6 +1154,8 @@ export type UserUncheckedCreateWithoutSalesOrdersCreatedInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
@@ -1103,6 +1191,8 @@ export type UserUpdateWithoutSalesOrdersCreatedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
@@ -1122,6 +1212,8 @@ export type UserUncheckedUpdateWithoutSalesOrdersCreatedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1141,6 +1233,8 @@ export type UserCreateWithoutSalesFulfillmentsCreatedInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
@@ -1160,6 +1254,8 @@ export type UserUncheckedCreateWithoutSalesFulfillmentsCreatedInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
@@ -1195,6 +1291,8 @@ export type UserUpdateWithoutSalesFulfillmentsCreatedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
@@ -1214,6 +1312,8 @@ export type UserUncheckedUpdateWithoutSalesFulfillmentsCreatedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1233,6 +1333,8 @@ export type UserCreateWithoutAuditLogsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
@@ -1252,6 +1354,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
@@ -1287,6 +1391,8 @@ export type UserUpdateWithoutAuditLogsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
@@ -1306,6 +1412,8 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1325,6 +1433,8 @@ export type UserCreateWithoutNotificationsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
@@ -1344,6 +1454,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
@@ -1379,6 +1491,8 @@ export type UserUpdateWithoutNotificationsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
@@ -1398,6 +1512,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1417,6 +1533,8 @@ export type UserCreateWithoutCreatedDataJobsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
@@ -1436,6 +1554,8 @@ export type UserUncheckedCreateWithoutCreatedDataJobsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutCreatorInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutCounterInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
@@ -1471,6 +1591,8 @@ export type UserUpdateWithoutCreatedDataJobsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
@@ -1490,11 +1612,213 @@ export type UserUncheckedUpdateWithoutCreatedDataJobsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutCreatorNestedInput
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedUpdateManyWithoutCounterNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientUserNestedInput
+  purchaseOrdersCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  purchaseReceiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  salesOrdersCreated?: Prisma.SalesOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  salesFulfillmentsCreated?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutFulfilledByNestedInput
+}
+
+export type UserCreateWithoutCreatedStocktakesInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stocktakeCounts?: Prisma.StocktakeLineCreateNestedManyWithoutCounterInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientUserInput
+  createdDataJobs?: Prisma.DataJobCreateNestedManyWithoutCreatedByInput
+  purchaseOrdersCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  purchaseReceiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  salesOrdersCreated?: Prisma.SalesOrderCreateNestedManyWithoutCreatedByInput
+  salesFulfillmentsCreated?: Prisma.SalesFulfillmentCreateNestedManyWithoutFulfilledByInput
+}
+
+export type UserUncheckedCreateWithoutCreatedStocktakesInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedCreateNestedManyWithoutCounterInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientUserInput
+  createdDataJobs?: Prisma.DataJobUncheckedCreateNestedManyWithoutCreatedByInput
+  purchaseOrdersCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  purchaseReceiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  salesOrdersCreated?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  salesFulfillmentsCreated?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutFulfilledByInput
+}
+
+export type UserCreateOrConnectWithoutCreatedStocktakesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedStocktakesInput, Prisma.UserUncheckedCreateWithoutCreatedStocktakesInput>
+}
+
+export type UserUpsertWithoutCreatedStocktakesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedStocktakesInput, Prisma.UserUncheckedUpdateWithoutCreatedStocktakesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedStocktakesInput, Prisma.UserUncheckedCreateWithoutCreatedStocktakesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedStocktakesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedStocktakesInput, Prisma.UserUncheckedUpdateWithoutCreatedStocktakesInput>
+}
+
+export type UserUpdateWithoutCreatedStocktakesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocktakeCounts?: Prisma.StocktakeLineUpdateManyWithoutCounterNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientUserNestedInput
+  createdDataJobs?: Prisma.DataJobUpdateManyWithoutCreatedByNestedInput
+  purchaseOrdersCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  purchaseReceiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  salesOrdersCreated?: Prisma.SalesOrderUpdateManyWithoutCreatedByNestedInput
+  salesFulfillmentsCreated?: Prisma.SalesFulfillmentUpdateManyWithoutFulfilledByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedStocktakesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocktakeCounts?: Prisma.StocktakeLineUncheckedUpdateManyWithoutCounterNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientUserNestedInput
+  createdDataJobs?: Prisma.DataJobUncheckedUpdateManyWithoutCreatedByNestedInput
+  purchaseOrdersCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  purchaseReceiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  salesOrdersCreated?: Prisma.SalesOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  salesFulfillmentsCreated?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutFulfilledByNestedInput
+}
+
+export type UserCreateWithoutStocktakeCountsInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientUserInput
+  createdDataJobs?: Prisma.DataJobCreateNestedManyWithoutCreatedByInput
+  purchaseOrdersCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  purchaseReceiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  salesOrdersCreated?: Prisma.SalesOrderCreateNestedManyWithoutCreatedByInput
+  salesFulfillmentsCreated?: Prisma.SalesFulfillmentCreateNestedManyWithoutFulfilledByInput
+}
+
+export type UserUncheckedCreateWithoutStocktakeCountsInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientUserInput
+  createdDataJobs?: Prisma.DataJobUncheckedCreateNestedManyWithoutCreatedByInput
+  purchaseOrdersCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  purchaseReceiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  salesOrdersCreated?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  salesFulfillmentsCreated?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutFulfilledByInput
+}
+
+export type UserCreateOrConnectWithoutStocktakeCountsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutStocktakeCountsInput, Prisma.UserUncheckedCreateWithoutStocktakeCountsInput>
+}
+
+export type UserUpsertWithoutStocktakeCountsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutStocktakeCountsInput, Prisma.UserUncheckedUpdateWithoutStocktakeCountsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutStocktakeCountsInput, Prisma.UserUncheckedCreateWithoutStocktakeCountsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutStocktakeCountsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutStocktakeCountsInput, Prisma.UserUncheckedUpdateWithoutStocktakeCountsInput>
+}
+
+export type UserUpdateWithoutStocktakeCountsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientUserNestedInput
+  createdDataJobs?: Prisma.DataJobUpdateManyWithoutCreatedByNestedInput
+  purchaseOrdersCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  purchaseReceiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  salesOrdersCreated?: Prisma.SalesOrderUpdateManyWithoutCreatedByNestedInput
+  salesFulfillmentsCreated?: Prisma.SalesFulfillmentUpdateManyWithoutFulfilledByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutStocktakeCountsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdStocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientUserNestedInput
+  createdDataJobs?: Prisma.DataJobUncheckedUpdateManyWithoutCreatedByNestedInput
   purchaseOrdersCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
   purchaseReceiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
   salesOrdersCreated?: Prisma.SalesOrderUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1507,6 +1831,8 @@ export type UserUncheckedUpdateWithoutCreatedDataJobsInput = {
  */
 
 export type UserCountOutputType = {
+  createdStocktakes: number
+  stocktakeCounts: number
   memberships: number
   stockMovements: number
   refreshSessions: number
@@ -1520,6 +1846,8 @@ export type UserCountOutputType = {
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  createdStocktakes?: boolean | UserCountOutputTypeCountCreatedStocktakesArgs
+  stocktakeCounts?: boolean | UserCountOutputTypeCountStocktakeCountsArgs
   memberships?: boolean | UserCountOutputTypeCountMembershipsArgs
   stockMovements?: boolean | UserCountOutputTypeCountStockMovementsArgs
   refreshSessions?: boolean | UserCountOutputTypeCountRefreshSessionsArgs
@@ -1540,6 +1868,20 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the UserCountOutputType
    */
   select?: Prisma.UserCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedStocktakesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StocktakeWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountStocktakeCountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StocktakeLineWhereInput
 }
 
 /**
@@ -1621,6 +1963,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   passwordHash?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  createdStocktakes?: boolean | Prisma.User$createdStocktakesArgs<ExtArgs>
+  stocktakeCounts?: boolean | Prisma.User$stocktakeCountsArgs<ExtArgs>
   memberships?: boolean | Prisma.User$membershipsArgs<ExtArgs>
   stockMovements?: boolean | Prisma.User$stockMovementsArgs<ExtArgs>
   refreshSessions?: boolean | Prisma.User$refreshSessionsArgs<ExtArgs>
@@ -1666,6 +2010,8 @@ export type UserSelectScalar = {
 
 export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "firstName" | "lastName" | "passwordHash" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  createdStocktakes?: boolean | Prisma.User$createdStocktakesArgs<ExtArgs>
+  stocktakeCounts?: boolean | Prisma.User$stocktakeCountsArgs<ExtArgs>
   memberships?: boolean | Prisma.User$membershipsArgs<ExtArgs>
   stockMovements?: boolean | Prisma.User$stockMovementsArgs<ExtArgs>
   refreshSessions?: boolean | Prisma.User$refreshSessionsArgs<ExtArgs>
@@ -1684,6 +2030,8 @@ export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
   objects: {
+    createdStocktakes: Prisma.$StocktakePayload<ExtArgs>[]
+    stocktakeCounts: Prisma.$StocktakeLinePayload<ExtArgs>[]
     memberships: Prisma.$MembershipPayload<ExtArgs>[]
     stockMovements: Prisma.$StockMovementPayload<ExtArgs>[]
     refreshSessions: Prisma.$RefreshSessionPayload<ExtArgs>[]
@@ -2097,6 +2445,8 @@ readonly fields: UserFieldRefs;
  */
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  createdStocktakes<T extends Prisma.User$createdStocktakesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdStocktakesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StocktakePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  stocktakeCounts<T extends Prisma.User$stocktakeCountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$stocktakeCountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StocktakeLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   memberships<T extends Prisma.User$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stockMovements<T extends Prisma.User$stockMovementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$stockMovementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   refreshSessions<T extends Prisma.User$refreshSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$refreshSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefreshSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2533,6 +2883,54 @@ export type UserDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Users to delete.
    */
   limit?: number
+}
+
+/**
+ * User.createdStocktakes
+ */
+export type User$createdStocktakesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Stocktake
+   */
+  select?: Prisma.StocktakeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Stocktake
+   */
+  omit?: Prisma.StocktakeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StocktakeInclude<ExtArgs> | null
+  where?: Prisma.StocktakeWhereInput
+  orderBy?: Prisma.StocktakeOrderByWithRelationInput | Prisma.StocktakeOrderByWithRelationInput[]
+  cursor?: Prisma.StocktakeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StocktakeScalarFieldEnum | Prisma.StocktakeScalarFieldEnum[]
+}
+
+/**
+ * User.stocktakeCounts
+ */
+export type User$stocktakeCountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StocktakeLine
+   */
+  select?: Prisma.StocktakeLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StocktakeLine
+   */
+  omit?: Prisma.StocktakeLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StocktakeLineInclude<ExtArgs> | null
+  where?: Prisma.StocktakeLineWhereInput
+  orderBy?: Prisma.StocktakeLineOrderByWithRelationInput | Prisma.StocktakeLineOrderByWithRelationInput[]
+  cursor?: Prisma.StocktakeLineWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StocktakeLineScalarFieldEnum | Prisma.StocktakeLineScalarFieldEnum[]
 }
 
 /**

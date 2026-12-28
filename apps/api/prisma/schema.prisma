@@ -88,6 +88,8 @@ model Organization {
 }
 
 model User {
+  createdStocktakes Stocktake[]
+  stocktakeCounts StocktakeLine[]
   id           String   @id @default(uuid()) @db.Uuid
   email        String   @unique
   firstName    String
@@ -140,6 +142,7 @@ model Membership {
 }
 
 model Warehouse {
+  stocktakes Stocktake[]
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @db.Uuid
   name           String
@@ -181,6 +184,7 @@ model Category {
 }
 
 model Product {
+  stocktakeLines StocktakeLine[]
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @db.Uuid
   categoryId     String   @db.Uuid
@@ -605,6 +609,7 @@ enum WarehouseLocationKind {
 }
 
 model WarehouseLocation {
+  stocktakeLines StocktakeLine[]
   id          String                @id @default(uuid()) @db.Uuid
   warehouseId String               @db.Uuid
   code        String                @db.VarChar(64)
@@ -678,6 +683,7 @@ model SalesLocationAllocation {
 }
 
 model ProductLot {
+  stocktakeLines StocktakeLine[]
   id             String    @id @default(uuid()) @db.Uuid
   organizationId String    @db.Uuid
   productId      String    @db.Uuid
@@ -744,6 +750,7 @@ enum ProductSerialStatus {
 }
 
 model ProductSerial {
+  stocktakeLines StocktakeLine[]
   id               String              @id @default(uuid()) @db.Uuid
   organizationId   String              @db.Uuid
   productId        String              @db.Uuid
@@ -800,4 +807,65 @@ model SerialReturn {
   restockLocation WarehouseLocation? @relation(fields: [warehouseId, restockLocationId], references: [warehouseId, id], onDelete: Restrict, onUpdate: NoAction, map: "SerialReturn_location_fkey")
 
   @@index([organizationId, productId, serialId, createdAt], map: "SerialReturn_scope_idx")
+}
+
+enum StocktakeStatus {
+  DRAFT
+  IN_PROGRESS
+  SUBMITTED
+  APPROVED
+  RECONCILED
+  CANCELLED
+}
+
+model Stocktake {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  warehouseId    String @db.Uuid
+  createdById    String @db.Uuid
+  status         StocktakeStatus @default(DRAFT)
+  version        Int @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  startedAt      DateTime?
+  submittedAt    DateTime?
+  approvedAt     DateTime?
+  reconciledAt   DateTime?
+  cancelledAt    DateTime?
+
+  warehouse Warehouse @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction, map: "Stocktake_warehouse_fk")
+  creator User @relation(fields: [createdById], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  lines StocktakeLine[]
+
+  @@unique([organizationId, warehouseId, id], map: "Stocktake_scope_key")
+  @@index([organizationId, warehouseId, status, createdAt], map: "Stocktake_list_idx")
+}
+
+model StocktakeLine {
+  id               String @id @default(uuid()) @db.Uuid
+  organizationId   String @db.Uuid
+  warehouseId      String @db.Uuid
+  stocktakeId      String @db.Uuid
+  locationId       String @db.Uuid
+  productId        String @db.Uuid
+  lotId            String? @db.Uuid
+  serialId         String? @db.Uuid
+  expectedQuantity Decimal @db.Decimal(18, 3)
+  countedQuantity  Decimal? @db.Decimal(18, 3)
+  countedById      String? @db.Uuid
+  countedAt        DateTime?
+  version          Int @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  stocktake Stocktake @relation(fields: [organizationId, warehouseId, stocktakeId], references: [organizationId, warehouseId, id], onDelete: Restrict, onUpdate: NoAction, map: "StocktakeLine_session_fk")
+  location WarehouseLocation @relation(fields: [warehouseId, locationId], references: [warehouseId, id], onDelete: Restrict, onUpdate: NoAction, map: "StocktakeLine_location_fk")
+  product Product @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction, map: "StocktakeLine_product_fk")
+  lot ProductLot? @relation(fields: [productId, lotId], references: [productId, id], onDelete: Restrict, onUpdate: NoAction, map: "StocktakeLine_lot_fk")
+  serial ProductSerial? @relation(fields: [organizationId, productId, serialId], references: [organizationId, productId, id], onDelete: Restrict, onUpdate: NoAction, map: "StocktakeLine_serial_fk")
+  counter User? @relation(fields: [countedById], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([stocktakeId, serialId], map: "StocktakeLine_serial_key")
+  @@index([stocktakeId, locationId, productId], map: "StocktakeLine_scope_idx")
+  @@index([organizationId, productId, serialId], map: "StocktakeLine_lookup_idx")
 }

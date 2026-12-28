@@ -2071,4 +2071,569 @@ describe('Warehouse API integration', () => {
     expect(disposal).toHaveLength(1);
     expect(disposal[0].references).toMatchObject({ returnId: opened.body.id, shipmentEventId });
   });
+
+  it('creates lists filters and cancels a draft with audit and version checks', async () => {
+    const { warehouse } = await createBusinessFixture();
+    const path = '/stocktakes';
+    const draft = (await postAsOwner(path, { warehouseId: warehouse.id }).expect(201)).body;
+    expect(draft).toMatchObject({ organizationId: organizationA, warehouseId: warehouse.id, status: 'DRAFT', version: 0, lineCount: 0 });
+    const detail = path + '/' + draft.id;
+    await getAsOwner(detail).expect(200);
+    expect((await getAsOwner(path + '?warehouseId=' + warehouse.id + '&status=DRAFT&limit=1&offset=0').expect(200)).body).toHaveLength(1);
+    await postAsOwner(detail + '/cancel', { version: 2 }).expect(409);
+    const cancelled = await postAsOwner(detail + '/cancel', { version: 0 }).expect(200);
+    expect(cancelled.body).toMatchObject({ status: 'CANCELLED', version: 1 });
+    await postAsOwner(detail + '/start', { version: 1 }).expect(409);
+    await postAsOwner(detail + '/cancel', { version: 1 }).expect(409);
+    const db = await getPrisma();
+    expect(await db.auditLog.count({ where: { entityId: draft.id, entityType: 'Stocktake', organizationId: organizationA } })).toBe(2);
+  });
+
+  it('validates stocktake input and rolls back an empty or inactive warehouse start', async () => {
+    const { warehouse } = await createBusinessFixture();
+    const input = { warehouseId: warehouse.id };
+    await postAsOwner('/stocktakes', { ...input, status: 'APPROVED' }).expect(400);
+    await postAsOwner('/stocktakes', { warehouseId: 'invalid' }).expect(400);
+    await getAsOwner('/stocktakes?limit=101').expect(400);
+    await getAsOwner('/stocktakes?status=INVALID').expect(400);
+    const draft = (await postAsOwner('/stocktakes', input).expect(201)).body;
+    const path = '/stocktakes/' + draft.id;
+    await postAsOwner(path + '/start', { version: -1 }).expect(400);
+    await postAsOwner(path + '/start', { version: 0 }).expect(409);
+    const db = await getPrisma();
+    await db.warehouse.update({ where: { id: warehouse.id }, data: { isActive: false } });
+    await postAsOwner('/stocktakes', input).expect(409);
+    await postAsOwner(path + '/start', { version: 0 }).expect(409);
+    expect((await getAsOwner(path).expect(200)).body).toMatchObject({ status: 'DRAFT', version: 0, startedAt: null, lineCount: 0 });
+    expect(await db.auditLog.count({ where: { entityId: draft.id, action: 'STOCKTAKE_STARTED' } })).toBe(0);
+  });
+
+  it('isolates stocktakes by tenant and allows workers to read without managing sessions', async () => {
+    const { warehouse } = await createBusinessFixture();
+    const db = await getPrisma();
+    const input = { warehouseId: warehouse.id };
+    const draft = (await postAsOwner('/stocktakes', input).expect(201)).body;
+    const root = '/organizations/' + organizationA + '/stocktakes';
+    const other = '/organizations/' + organizationB + '/stocktakes';
+    const auth = 'Bearer ' + tokenB;
+    const server = app.getHttpServer();
+    await request(server).get(root).expect(401);
+    await request(server).get(root).set('Authorization', auth).expect(403);
+    await request(server).get(other + '/' + draft.id).set('Authorization', auth).expect(404);
+    await request(server).post(other).set('Authorization', auth).send(input).expect(404);
+    const user = await request(server).get('/auth/me').set('Authorization', auth).expect(200);
+    const userId = (user.body.user ?? user.body).id;
+    await db.membership.create({ data: { organizationId: organizationA, userId, role: 'WORKER' } });
+    try {
+      await request(server).get(root + '/' + draft.id).set('Authorization', auth).expect(200);
+      await request(server).post(root).set('Authorization', auth).send(input).expect(403);
+      for (const op of ['start', 'cancel']) {
+        await request(server).post(root + '/' + draft.id + '/' + op).set('Authorization', auth).send({ version: 0 }).expect(403);
+      }
+    } finally {
+      await db.membership.delete({ where: { userId_organizationId: { userId, organizationId: organizationA } } });
+    }
+  });
+
+  it('snapshots ordinary lot and serialized stock exactly once and preserves historical lines', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    const db = await getPrisma();
+    const location = await createFlowLocation(warehouse.id, 'COUNT-REC', 'RECEIVING');
+    const receipt = '/warehouses/' + warehouse.id + '/locations/' + location + '/receipts';
+    const lotId = (await postAsOwner('/products/' + product.id + '/lots', { code: 'COUNT-LOT' }).expect(201)).body.id;
+    for (const data of [{ quantity: '2.125' }, { quantity: '3', lotId }, { quantity: '1', serialNumbers: ['SC-A'] },
+      { quantity: '1', lotId, serialNumbers: ['SC-B'] }]) {
+      await postAsOwner(receipt, { productId: product.id, ...data }).expect(201);
+    }
+    const draft = (await postAsOwner('/stocktakes', { warehouseId: warehouse.id }).expect(201)).body;
+    const path = '/stocktakes/' + draft.id;
+    const started = (await postAsOwner(path + '/start', { version: 0 }).expect(200)).body;
+    expect(started).toMatchObject({ status: 'IN_PROGRESS', version: 1, lineCount: 4 });
+    const lines = await db.stocktakeLine.findMany({ where: { stocktakeId: draft.id } });
+    expect(lines.filter(line => line.serialId)).toHaveLength(2);
+    expect(lines.every(line => line.countedQuantity === null && line.locationId === location)).toBe(true);
+    expect(lines.map(line => Number(line.expectedQuantity)).sort()).toEqual([1, 1, 2.125, 3]);
+    expect(Number((await readLocationStock(warehouse.id, location, product.id)).quantity)).toBe(7.125);
+    await postAsOwner(receipt, { productId: product.id, quantity: '1' }).expect(201);
+    await postAsOwner(path + '/cancel', { version: 1 }).expect(200);
+    const sum = await db.stocktakeLine.aggregate({ where: { stocktakeId: draft.id }, _sum: { expectedQuantity: true } });
+    expect(Number(sum._sum.expectedQuantity)).toBe(7.125);
+    expect(Number((await readLocationStock(warehouse.id, location, product.id)).quantity)).toBe(8.125);
+  });
+
+  it('accepts only one concurrent stocktake start and audit event', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    await postAsOwner('/warehouses/' + warehouse.id + '/inventory/receipts', { productId: product.id, quantity: '3' }).expect(201);
+    const draft = (await postAsOwner('/stocktakes', { warehouseId: warehouse.id }).expect(201)).body;
+    const start = () => postAsOwner('/stocktakes/' + draft.id + '/start', { version: 0 });
+    const responses = await Promise.all([start(), start()]);
+    expect(responses.map(r => r.status).sort()).toEqual([200, 409]);
+    const db = await getPrisma();
+    expect(await db.stocktakeLine.count({ where: { stocktakeId: draft.id } })).toBe(1);
+    expect(await db.auditLog.count({ where: { entityId: draft.id, action: 'STOCKTAKE_STARTED' } })).toBe(1);
+  });
+
+  async function countingFixture(serial = false) {
+    const { warehouse, product } = await createBusinessFixture();
+    const receipt = '/warehouses/' + warehouse.id + '/inventory/receipts';
+    await postAsOwner(receipt, { productId: product.id, quantity: '2.125' }).expect(201);
+    if (serial) {
+      const lotId = (await postAsOwner('/products/' + product.id + '/lots', { code: 'PC-LOT' }).expect(201)).body.id;
+      await postAsOwner(receipt, { productId: product.id, lotId, quantity: '1', serialNumbers: ['PC-' + randomUUID()] }).expect(201);
+    }
+    const draft = (await postAsOwner('/stocktakes', { warehouseId: warehouse.id }).expect(201)).body;
+    const path = '/stocktakes/' + draft.id;
+    await postAsOwner(path + '/start', { version: 0 }).expect(200);
+    const page = (await getAsOwner(path + '/lines').expect(200)).body;
+    const line = page.items.find((item: { serialId: string | null }) => !item.serialId);
+    return { path, page, line, warehouse, product, endpoint: path + '/lines/' + line.id + '/count' };
+  }
+
+  it('physical counting distinguishes zero and missing, computes decimals and leaves stock unchanged', async () => {
+    const { path, page, endpoint, warehouse, product } = await countingFixture();
+    const db = await getPrisma();
+    const scope = { warehouseId: warehouse.id, productId: product.id };
+    const balances = async () => Promise.all([
+      db.inventory.findMany({ where: scope }), db.locationInventory.findMany({ where: scope }),
+      db.stockMovement.count({ where: scope }),
+    ]);
+    const before = await balances();
+    expect(page).toMatchObject({ remaining: 1, total: 1, version: 1, items: [
+      { expectedQuantity: '2.125', countedQuantity: null, difference: null, version: 0 },
+    ] });
+    await postAsOwner(path + '/submit', { version: 1 }).expect(409);
+    await postAsOwner(endpoint, { version: 1, lineVersion: 0, countedQuantity: '0' }).expect(200);
+    expect((await getAsOwner(path + '/lines').expect(200)).body).toMatchObject({
+      remaining: 0, items: [{ countedQuantity: '0', difference: '-2.125', version: 1 }],
+    });
+    await postAsOwner(endpoint, { version: 2, lineVersion: 1, countedQuantity: '2.126' }).expect(200);
+    expect((await getAsOwner(path + '/lines').expect(200)).body.items[0].difference).toBe('0.001');
+    const sent = await postAsOwner(path + '/submit', { version: 3 }).expect(200);
+    expect(sent.body).toMatchObject({ status: 'SUBMITTED', version: 4, submittedAt: expect.any(String) });
+    await postAsOwner(endpoint, { version: 4, lineVersion: 2, countedQuantity: '3' }).expect(409);
+    expect(await balances()).toEqual(before);
+  });
+
+  it('physical counting rejects invalid values, unknown fields and stale versions atomically', async () => {
+    const { endpoint, path } = await countingFixture();
+    const base = { version: 1, lineVersion: 0, countedQuantity: '1' };
+    for (const countedQuantity of [-1, 0, null, '', '1e3', '-1', '1.0001', '1,5', '1000000000000000']) {
+      await postAsOwner(endpoint, { ...base, countedQuantity }).expect(400);
+    }
+    await postAsOwner(endpoint, { ...base, expectedQuantity: '0' }).expect(400);
+    await postAsOwner(endpoint, { ...base, version: 0 }).expect(409);
+    await postAsOwner(endpoint, { ...base, lineVersion: 1 }).expect(409);
+    await getAsOwner(path + '/lines?limit=101').expect(400);
+    expect((await getAsOwner(path).expect(200)).body.version).toBe(1);
+  });
+
+  it('physical counting filters serials and lots, rejects fractions and reopens only one line', async () => {
+    const { path, page, endpoint, line } = await countingFixture(true);
+    const s = page.items.find((item: { serialId: string | null }) => item.serialId);
+    const url = path + '/lines/' + s.id;
+    expect(s.lotCode).toBe('PC-LOT');
+    const filter = '?serialId=' + s.serialId + '&lotId=' + s.lotId + '&locationId=' + s.locationId + '&productId=' + s.productId;
+    expect((await getAsOwner(path + '/lines' + filter).expect(200)).body).toMatchObject({ total: 2, matched: 1, items: [{ id: s.id }] });
+    expect((await getAsOwner(path + '/lines?limit=1&offset=1').expect(200)).body.items).toHaveLength(1);
+    for (const countedQuantity of ['0.5', '2']) {
+      await postAsOwner(url + '/count', { version: 1, lineVersion: 0, countedQuantity }).expect(400);
+    }
+    await postAsOwner(url + '/count', { version: 1, lineVersion: 0, countedQuantity: '1' }).expect(200);
+    await postAsOwner(path + '/submit', { version: 2 }).expect(409);
+    await postAsOwner(endpoint, { version: 2, lineVersion: 0, countedQuantity: '3' }).expect(200);
+    await postAsOwner(path + '/submit', { version: 3 }).expect(200);
+    const opened = await postAsOwner(url + '/recount', { version: 4, lineVersion: 1 }).expect(200);
+    expect(opened.body).toMatchObject({ version: 5, status: 'IN_PROGRESS', submittedAt: null });
+    const check = (await getAsOwner(path + '/lines').expect(200)).body;
+    expect(check.remaining).toBe(1);
+    expect(check.items).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: s.id, countedAt: null, countedById: null, countedQuantity: null, version: 2 }),
+      expect.objectContaining({ id: line.id, countedQuantity: '3', version: 1 }),
+    ]));
+    await postAsOwner(url + '/count', { version: 5, lineVersion: 2, countedQuantity: '0' }).expect(200);
+    await postAsOwner(path + '/submit', { version: 6 }).expect(200);
+    const db = await getPrisma();
+    expect(await db.auditLog.count({ where: { entityId: page.id, action: 'STOCKTAKE_SUBMITTED' } })).toBe(2);
+    const event = await db.auditLog.findFirstOrThrow({ where: { entityId: page.id, action: 'STOCKTAKE_RECOUNT_REQUESTED' } });
+    expect(event.metadata).toMatchObject({ previousQuantity: '1', lineId: s.id });
+  });
+
+  it('physical counting rejects cross-session and cross-tenant access', async () => {
+    const { path, endpoint } = await countingFixture();
+    const other = await countingFixture();
+    const input = { version: 1, lineVersion: 0, countedQuantity: '1' };
+    await postAsOwner(path + '/lines/' + other.line.id + '/count', input).expect(404);
+    const server = app.getHttpServer();
+    const auth = 'Bearer ' + tokenB;
+    await request(server).get('/organizations/' + organizationA + path + '/lines').expect(401);
+    await request(server).get('/organizations/' + organizationB + path + '/lines').set('Authorization', auth).expect(404);
+    await request(server).post('/organizations/' + organizationB + endpoint).set('Authorization', auth).send(input).expect(404);
+    await postAsOwner(path + '/cancel', { version: 1 }).expect(200);
+    await postAsOwner(endpoint, { ...input, version: 2 }).expect(409);
+  });
+
+  it('physical counting permits worker counting and submission but protects recount', async () => {
+    const { path, endpoint, line } = await countingFixture();
+    const db = await getPrisma();
+    const server = app.getHttpServer();
+    const auth = 'Bearer ' + tokenB;
+    const user = await request(server).get('/auth/me').set('Authorization', auth).expect(200);
+    const userId = (user.body.user ?? user.body).id;
+    const worker = (url: string) => request(server).post('/organizations/' + organizationA + url).set('Authorization', auth);
+    await db.membership.create({ data: { organizationId: organizationA, userId, role: 'WORKER' } });
+    try {
+      await worker(endpoint).send({ version: 1, lineVersion: 0, countedQuantity: '2' }).expect(200);
+      await worker(path + '/submit').send({ version: 2 }).expect(200);
+      await worker(path + '/lines/' + line.id + '/recount').send({ version: 3, lineVersion: 1 }).expect(403);
+      expect((await getAsOwner(path + '/lines').expect(200)).body.items[0].countedById).toBe(userId);
+    } finally {
+      await db.membership.delete({ where: { userId_organizationId: { userId, organizationId: organizationA } } });
+    }
+  });
+
+  it('physical counting accepts one competing write and one audit event', async () => {
+    const { endpoint, page } = await countingFixture();
+    const responses = await Promise.all(['1', '2'].map(countedQuantity =>
+      postAsOwner(endpoint, { version: 1, lineVersion: 0, countedQuantity })));
+    expect(responses.map(r => r.status).sort()).toEqual([200, 409]);
+    const db = await getPrisma();
+    expect(await db.auditLog.count({ where: { entityId: page.id, action: 'STOCKTAKE_COUNTED' } })).toBe(1);
+  });
+
+  const settlement = (version: number, disposeSerialIds: string[] = []) =>
+    ({ version, reason: 'Verified recount', disposeSerialIds });
+
+  async function submittedCount(quantity: string) {
+    const f = await countingFixture();
+    await postAsOwner(f.endpoint, { version: 1, lineVersion: 0, countedQuantity: quantity }).expect(200);
+    await postAsOwner(f.path + '/submit', { version: 2 }).expect(200);
+    return f;
+  }
+
+  it('reconciliation approves without mutation, credits a decimal surplus once and links the audit', async () => {
+    const { path, page, warehouse, product } = await submittedCount('2.126');
+    const db = await getPrisma();
+    const scope = { warehouseId: warehouse.id, productId: product.id };
+    const balance = async () => (await db.inventory.findUniqueOrThrow({ where: { warehouseId_productId: scope } })).quantity.toFixed();
+    await postAsOwner(path + '/reconcile', settlement(3)).expect(409);
+    await postAsOwner(path + '/approve', { version: 2 }).expect(409);
+    const approved = await postAsOwner(path + '/approve', { version: 3 }).expect(200);
+    expect(approved.body).toMatchObject({ status: 'APPROVED', version: 4, approvedAt: expect.any(String) });
+    expect(await balance()).toBe('2.125');
+    await postAsOwner(path + '/reconcile', { version: 4, reason: 'Verified' }).expect(400);
+    await postAsOwner(path + '/reconcile', { ...settlement(4), reason: ' ' }).expect(400);
+    const result = await postAsOwner(path + '/reconcile', settlement(4)).expect(200);
+    expect(result.body).toMatchObject({ status: 'RECONCILED', version: 5, reconciledAt: expect.any(String) });
+    await postAsOwner(path + '/reconcile', settlement(4)).expect(409);
+    await postAsOwner(path + '/cancel', { version: 5 }).expect(409);
+    expect(await balance()).toBe('2.126');
+    const moves = await db.stockMovement.findMany({ where: { ...scope, type: 'ADJUSTMENT' } });
+    expect(moves).toHaveLength(1);
+    expect(moves[0].delta.toFixed()).toBe('0.001');
+    const log = await db.auditLog.findFirstOrThrow({ where: { entityId: moves[0].operationId!, action: 'INVENTORY_ADJUSTED' } });
+    expect(log.metadata).toMatchObject({ stocktakeId: page.id, stockMovementId: moves[0].id });
+  });
+
+  it('reconciliation creates no movement for matching quantities', async () => {
+    const { path, product, warehouse } = await submittedCount('2.125');
+    await postAsOwner(path + '/approve', { version: 3 }).expect(200);
+    await postAsOwner(path + '/reconcile', settlement(4)).expect(200);
+    const db = await getPrisma();
+    expect(await db.stockMovement.count({ where: { productId: product.id, warehouseId: warehouse.id, type: 'ADJUSTMENT' } })).toBe(0);
+  });
+
+  it('reconciliation detects a stale snapshot after approval and allows cancellation', async () => {
+    const { path, warehouse, product } = await submittedCount('1');
+    await postAsOwner(path + '/approve', { version: 3 }).expect(200);
+    await postAsOwner('/warehouses/' + warehouse.id + '/inventory/receipts', { productId: product.id, quantity: '1' }).expect(201);
+    await postAsOwner(path + '/reconcile', settlement(4)).expect(409);
+    expect((await getAsOwner(path).expect(200)).body).toMatchObject({ version: 4, status: 'APPROVED', reconciledAt: null });
+    await postAsOwner(path + '/cancel', { version: 4 }).expect(200);
+  });
+
+  it('reconciliation removes only a confirmed missing serial from its lot and keeps ordinary units', async () => {
+    const { path, endpoint, page, warehouse, product } = await countingFixture(true);
+    const s = page.items.find((i: { serialId: string | null }) => i.serialId);
+    await postAsOwner(endpoint, { version: 1, lineVersion: 0, countedQuantity: '2.125' }).expect(200);
+    await postAsOwner(path + '/lines/' + s.id + '/count', { version: 2, lineVersion: 0, countedQuantity: '0' }).expect(200);
+    await postAsOwner(path + '/submit', { version: 3 }).expect(200);
+    await postAsOwner(path + '/approve', { version: 4 }).expect(200);
+    await postAsOwner(path + '/reconcile', settlement(5)).expect(409);
+    await postAsOwner(path + '/reconcile', settlement(5, [randomUUID()])).expect(409);
+    await postAsOwner(path + '/reconcile', settlement(5, [s.serialId])).expect(200);
+    const db = await getPrisma();
+    expect(await db.productSerial.findUniqueOrThrow({ where: { id: s.serialId } })).toMatchObject({
+      status: 'DISPOSED', warehouseId: null, locationId: null, lotId: s.lotId,
+    });
+    const scope = { warehouseId: warehouse.id, productId: product.id };
+    expect((await db.inventory.findUniqueOrThrow({ where: { warehouseId_productId: scope } })).quantity.toFixed()).toBe('2.125');
+    const lot = await db.lotInventory.aggregate({ where: { ...scope, lotId: s.lotId }, _sum: { quantity: true } });
+    expect(Number(lot._sum.quantity ?? 0)).toBe(0);
+  });
+
+  it('reconciliation protects reservations and rolls back a multi-bin correction', async () => {
+    const f = await createBusinessFixture();
+    const { storage } = await createAllocatedShelf(f, '6');
+    const { base, itemId } = await createLocationOrder(f, '4');
+    await postAsOwner(base + '/reservations', { items: [{ salesOrderItemId: itemId, quantity: '4', locationId: storage }] }).expect(201);
+    const draft = (await postAsOwner('/stocktakes', { warehouseId: f.warehouse.id }).expect(201)).body;
+    const path = '/stocktakes/' + draft.id;
+    await postAsOwner(path + '/start', { version: 0 }).expect(200);
+    const lines = (await getAsOwner(path + '/lines').expect(200)).body.items;
+    expect(lines).toHaveLength(2);
+    let version = 1;
+    for (const l of lines) {
+      await postAsOwner(path + '/lines/' + l.id + '/count', {
+        version: version++, lineVersion: 0, countedQuantity: l.locationId === storage ? '3' : '5',
+      }).expect(200);
+    }
+    await postAsOwner(path + '/submit', { version: 3 }).expect(200);
+    await postAsOwner(path + '/approve', { version: 4 }).expect(200);
+    const db = await getPrisma();
+    const scope = { warehouseId: f.warehouse.id, productId: f.product.id };
+    const before = await db.locationInventory.findMany({ where: scope, orderBy: { locationId: 'asc' } });
+    await postAsOwner(path + '/reconcile', settlement(5)).expect(409);
+    expect(await db.locationInventory.findMany({ where: scope, orderBy: { locationId: 'asc' } })).toEqual(before);
+    expect(await db.stockMovement.count({ where: { ...scope, type: 'ADJUSTMENT' } })).toBe(0);
+    expect(await db.auditLog.count({ where: { entityId: draft.id, action: 'STOCKTAKE_RECONCILED' } })).toBe(0);
+  });
+
+  it('reconciliation scopes approval and execution to supervisors in the correct organization', async () => {
+    const { path } = await submittedCount('1');
+    const db = await getPrisma();
+    const server = app.getHttpServer();
+    const auth = 'Bearer ' + tokenB;
+    const root = '/organizations/' + organizationA + path;
+    await request(server).post(root + '/approve').send({ version: 3 }).expect(401);
+    await request(server).post('/organizations/' + organizationB + path + '/approve').set('Authorization', auth).send({ version: 3 }).expect(404);
+    const user = await request(server).get('/auth/me').set('Authorization', auth).expect(200);
+    const userId = (user.body.user ?? user.body).id;
+    await db.membership.create({ data: { organizationId: organizationA, userId, role: 'WORKER' } });
+    try {
+      await request(server).post(root + '/approve').set('Authorization', auth).send({ version: 3 }).expect(403);
+      await postAsOwner(path + '/approve', { version: 3 }).expect(200);
+      await request(server).post(root + '/reconcile').set('Authorization', auth).send(settlement(4)).expect(403);
+    } finally {
+      await db.membership.delete({ where: { userId_organizationId: { userId, organizationId: organizationA } } });
+    }
+  });
+
+  it('reconciliation commits one of two competing debits and records one event', async () => {
+    const { path, page, warehouse, product } = await submittedCount('0');
+    await postAsOwner(path + '/approve', { version: 3 }).expect(200);
+    const run = () => postAsOwner(path + '/reconcile', settlement(4));
+    const results = await Promise.all([run(), run()]);
+    expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+    const db = await getPrisma();
+    expect(await db.auditLog.count({ where: { entityId: page.id, action: 'STOCKTAKE_RECONCILED' } })).toBe(1);
+    const scope = { warehouseId: warehouse.id, productId: product.id };
+    const movement = await db.stockMovement.findFirstOrThrow({ where: { ...scope, type: 'ADJUSTMENT' } });
+    expect(movement.delta.toFixed()).toBe('-2.125');
+    expect((await db.inventory.findUniqueOrThrow({ where: { warehouseId_productId: scope } })).quantity.toFixed()).toBe('0');
+  });
+
+  it('reconciliation credits a named lot in physical storage without crediting the system bin twice', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    const locationId = await createFlowLocation(warehouse.id, 'REC-BIN', 'STORAGE');
+    const lotId = (await postAsOwner('/products/' + product.id + '/lots', { code: 'REC-LOT' }).expect(201)).body.id;
+    await postAsOwner('/warehouses/' + warehouse.id + '/inventory/adjustments', {
+      productId: product.id, locationId, lotId, delta: '2', note: 'Initial balance',
+    }).expect(201);
+    const draft = (await postAsOwner('/stocktakes', { warehouseId: warehouse.id }).expect(201)).body;
+    const path = '/stocktakes/' + draft.id;
+    await postAsOwner(path + '/start', { version: 0 }).expect(200);
+    const line = (await getAsOwner(path + '/lines').expect(200)).body.items[0];
+    await postAsOwner(path + '/lines/' + line.id + '/count', { version: 1, lineVersion: 0, countedQuantity: '3' }).expect(200);
+    await postAsOwner(path + '/submit', { version: 2 }).expect(200);
+    await postAsOwner(path + '/approve', { version: 3 }).expect(200);
+    await postAsOwner(path + '/reconcile', settlement(4)).expect(200);
+    const db = await getPrisma();
+    const scope = { warehouseId: warehouse.id, productId: product.id };
+    expect((await db.lotInventory.findFirstOrThrow({ where: { ...scope, lotId, locationId } })).quantity.toFixed()).toBe('3');
+    expect((await db.inventory.findUniqueOrThrow({ where: { warehouseId_productId: scope } })).quantity.toFixed()).toBe('3');
+    expect(Number((await readLocationStock(warehouse.id, locationId, product.id)).quantity)).toBe(3);
+  });
+
+  it('stocktake safeguards expose only scoped, paginated history and preserve count details', async () => {
+    const { path, line } = await submittedCount('1');
+    await postAsOwner(path + '/approve', { version: 3 }).expect(200);
+    await postAsOwner(path + '/reconcile', settlement(4)).expect(200);
+    const url = path + '/history';
+    const rows = (await getAsOwner(url).expect(200)).body;
+    expect(rows).toHaveLength(6);
+    expect(rows).toEqual(expect.arrayContaining([
+      expect.objectContaining({ action: 'STOCKTAKE_COUNTED', lineId: line.id, countedQuantity: '1', version: 2 }),
+      expect.objectContaining({ action: 'STOCKTAKE_RECONCILED', reason: 'Verified recount', version: 5 }),
+    ]));
+    expect(rows[0]).not.toHaveProperty('metadata');
+    expect((await getAsOwner(url + '?limit=2&offset=2').expect(200)).body).toEqual(rows.slice(2, 4));
+    await getAsOwner(url + '?limit=101').expect(400);
+    await getAsOwner(url + '?offset=-1').expect(400);
+    const server = app.getHttpServer();
+    await request(server).get('/organizations/' + organizationA + url).expect(401);
+    await request(server).get('/organizations/' + organizationB + url).set('Authorization', 'Bearer ' + tokenB).expect(404);
+  });
+
+  it('stocktake safeguards enforce worker, manager and admin access after role changes', async () => {
+    const { path } = await submittedCount('2.125');
+    const auth = 'Bearer ' + tokenB;
+    const server = app.getHttpServer();
+    const me = await request(server).get('/auth/me').set('Authorization', auth).expect(200);
+    const userId = (me.body.user ?? me.body).id;
+    const db = await getPrisma();
+    const row = await db.membership.create({ data: { userId, organizationId: organizationA, role: 'WORKER' } });
+    const root = '/organizations/' + organizationA + path;
+    const history = () => request(server).get(root + '/history').set('Authorization', auth);
+    const reconcile = () => request(server).post(root + '/reconcile').set('Authorization', auth).send(settlement(4));
+    try {
+      await history().expect(403);
+      await db.membership.update({ where: { id: row.id }, data: { role: 'MANAGER' } });
+      await history().expect(200);
+      await request(server).post(root + '/approve').set('Authorization', auth).send({ version: 3 }).expect(200);
+      await db.membership.update({ where: { id: row.id }, data: { role: 'WORKER' } });
+      await reconcile().expect(403);
+      await db.membership.update({ where: { id: row.id }, data: { role: 'ADMIN' } });
+      await reconcile().expect(200);
+    } finally {
+      await db.membership.delete({ where: { id: row.id } });
+    }
+    await history().expect(403);
+  });
+
+  it('stocktake safeguards detect an offsetting receipt and issue before approval', async () => {
+    const { path, warehouse, product } = await submittedCount('1');
+    const root = '/warehouses/' + warehouse.id + '/inventory/';
+    const data = { productId: product.id, quantity: '1' };
+    await postAsOwner(root + 'receipts', data).expect(201);
+    await postAsOwner(root + 'issues', data).expect(201);
+    await postAsOwner(path + '/approve', { version: 3 }).expect(409);
+    expect((await getAsOwner(path).expect(200)).body).toMatchObject({ status: 'SUBMITTED', version: 3, approvedAt: null });
+    expect((await getAsOwner(path + '/history').expect(200)).body).toHaveLength(4);
+  });
+
+  it('stocktake safeguards reject transfers after approval', async () => {
+    const { path, product, warehouse } = await submittedCount('2');
+    const other = await createBusinessFixture();
+    await postAsOwner(path + '/approve', { version: 3 }).expect(200);
+    await postAsOwner('/inventory/transfers', {
+      productId: product.id, quantity: '1', fromWarehouseId: warehouse.id, toWarehouseId: other.warehouse.id,
+    }).expect(201);
+    await postAsOwner(path + '/reconcile', settlement(4)).expect(409);
+    expect((await getAsOwner(path).expect(200)).body.status).toBe('APPROVED');
+  });
+
+  it('stocktake safeguards allow only one competing settlement across two sessions', async () => {
+    const first = await submittedCount('1');
+    const second = '/stocktakes/' + (await postAsOwner('/stocktakes', { warehouseId: first.warehouse.id }).expect(201)).body.id;
+    await postAsOwner(second + '/start', { version: 0 }).expect(200);
+    const line = (await getAsOwner(second + '/lines').expect(200)).body.items[0];
+    await postAsOwner(second + '/lines/' + line.id + '/count', { version: 1, lineVersion: 0, countedQuantity: '1' }).expect(200);
+    await postAsOwner(second + '/submit', { version: 2 }).expect(200);
+    const paths = [first.path, second];
+    for (const path of paths) await postAsOwner(path + '/approve', { version: 3 }).expect(200);
+    const results = await Promise.all(paths.map(path => postAsOwner(path + '/reconcile', settlement(4))));
+    expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+    const db = await getPrisma();
+    expect(await db.stockMovement.count({ where: { warehouseId: first.warehouse.id, type: 'ADJUSTMENT' } })).toBe(1);
+    const sessions = await db.stocktake.findMany({ where: { warehouseId: first.warehouse.id } });
+    expect(sessions.map(s => s.status).sort()).toEqual(['APPROVED', 'RECONCILED']);
+  });
+
+  it('stocktake safeguards serialize cancel versus reconciliation', async () => {
+    const { path, warehouse } = await submittedCount('1');
+    await postAsOwner(path + '/approve', { version: 3 }).expect(200);
+    const results = await Promise.all([
+      postAsOwner(path + '/cancel', { version: 4 }), postAsOwner(path + '/reconcile', settlement(4)),
+    ]);
+    expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+    const db = await getPrisma();
+    const final = (await getAsOwner(path).expect(200)).body;
+    expect(final.version).toBe(5);
+    expect(final.status).toBe(results[0].status === 200 ? 'CANCELLED' : 'RECONCILED');
+    expect(await db.stockMovement.count({ where: { warehouseId: warehouse.id, type: 'ADJUSTMENT' } }))
+      .toBe(final.status === 'CANCELLED' ? 0 : 1);
+  });
+
+  it('stocktake safeguards honor a new sales reservation after approval', async () => {
+    const fixture = await createBusinessFixture();
+    const { warehouse, product } = fixture;
+    await postAsOwner('/warehouses/' + warehouse.id + '/inventory/receipts', { productId: product.id, quantity: '5' }).expect(201);
+    const path = '/stocktakes/' + (await postAsOwner('/stocktakes', { warehouseId: warehouse.id }).expect(201)).body.id;
+    await postAsOwner(path + '/start', { version: 0 }).expect(200);
+    const line = (await getAsOwner(path + '/lines').expect(200)).body.items[0];
+    await postAsOwner(path + '/lines/' + line.id + '/count', { version: 1, lineVersion: 0, countedQuantity: '1' }).expect(200);
+    await postAsOwner(path + '/submit', { version: 2 }).expect(200);
+    await postAsOwner(path + '/approve', { version: 3 }).expect(200);
+    const order = await createLocationOrder(fixture, '3');
+    await postAsOwner(order.base + '/reservations', { items: [{ salesOrderItemId: order.itemId, quantity: '3' }] }).expect(201);
+    await postAsOwner(path + '/reconcile', settlement(4)).expect(409);
+    const db = await getPrisma();
+    const stock = await db.inventory.findUniqueOrThrow({ where: { warehouseId_productId: { warehouseId: warehouse.id, productId: product.id } } });
+    expect([stock.quantity.toFixed(), stock.reservedQuantity.toFixed()]).toEqual(['5', '3']);
+  });
+
+  for (const restriction of ['expired', 'recalled']) {
+    it('stocktake safeguards roll back both credits when the second lot becomes ' + restriction, async () => {
+      const { warehouse, product } = await createBusinessFixture();
+      const bin = await createFlowLocation(warehouse.id, 'SAFE-BIN', 'STORAGE');
+      for (const code of ['SAFE-A', 'SAFE-B']) {
+        const lotId = (await postAsOwner('/products/' + product.id + '/lots', { code }).expect(201)).body.id;
+        await postAsOwner('/warehouses/' + warehouse.id + '/inventory/adjustments', {
+          productId: product.id, locationId: bin, lotId, delta: '2', note: 'Initial balance',
+        }).expect(201);
+      }
+      const path = '/stocktakes/' + (await postAsOwner('/stocktakes', { warehouseId: warehouse.id }).expect(201)).body.id;
+      await postAsOwner(path + '/start', { version: 0 }).expect(200);
+      const lines = (await getAsOwner(path + '/lines').expect(200)).body.items;
+      expect(lines).toHaveLength(2);
+      let version = 1;
+      for (const line of lines) {
+        await postAsOwner(path + '/lines/' + line.id + '/count', { version: version++, lineVersion: 0, countedQuantity: '3' }).expect(200);
+      }
+      await postAsOwner(path + '/submit', { version: 3 }).expect(200);
+      await postAsOwner(path + '/approve', { version: 4 }).expect(200);
+      const db = await getPrisma();
+      await db.productLot.update({ where: { id: lines[1].lotId }, data: restriction === 'expired'
+        ? { expiryDate: new Date('2000-01-01T00:00:00Z') } : { recalledAt: new Date() } });
+      const scope = { warehouseId: warehouse.id, productId: product.id };
+      const before = await db.stockMovement.count({ where: scope });
+      await postAsOwner(path + '/reconcile', settlement(5)).expect(409);
+      expect(await db.stockMovement.count({ where: scope })).toBe(before);
+      const lots = await db.lotInventory.findMany({ where: scope });
+      expect(lots.map(l => l.quantity.toFixed())).toEqual(['2', '2']);
+      expect((await db.inventory.findUniqueOrThrow({ where: { warehouseId_productId: scope } })).quantity.toFixed()).toBe('4');
+      expect((await getAsOwner(path).expect(200)).body).toMatchObject({ status: 'APPROVED', version: 5 });
+      expect((await getAsOwner(path + '/history').expect(200)).body).toHaveLength(6);
+    });
+  }
+
+  it('stocktake safeguards ignore unrelated warehouse movements', async () => {
+    const a = await submittedCount('2');
+    const b = await createBusinessFixture();
+    await postAsOwner('/warehouses/' + b.warehouse.id + '/inventory/receipts', { productId: b.product.id, quantity: '4' }).expect(201);
+    await postAsOwner(a.path + '/approve', { version: 3 }).expect(200);
+    await postAsOwner(a.path + '/reconcile', settlement(4)).expect(200);
+  });
+
+  for (const operation of ['receipts', 'issues', 'transfer']) {
+    it('stocktake safeguards preserve the actual balance during concurrent ' + operation, async () => {
+      const { warehouse, product, path } = await submittedCount('1.125');
+      const other = await createBusinessFixture();
+      await postAsOwner(path + '/approve', { version: 3 }).expect(200);
+      const data = { productId: product.id, quantity: '1' };
+      const move = operation === 'transfer'
+        ? postAsOwner('/inventory/transfers', { ...data, fromWarehouseId: warehouse.id, toWarehouseId: other.warehouse.id })
+        : postAsOwner('/warehouses/' + warehouse.id + '/inventory/' + operation, data);
+      const [moved, settled] = await Promise.all([move, postAsOwner(path + '/reconcile', settlement(4))]);
+      expect(moved.status).toBe(201);
+      expect([200, 409]).toContain(settled.status);
+      const db = await getPrisma();
+      const scope = { warehouseId: warehouse.id, productId: product.id };
+      const stock = await db.inventory.findUniqueOrThrow({ where: { warehouseId_productId: scope } });
+      const expected = 2.125 + (operation === 'receipts' ? 1 : -1) - (settled.status === 200 ? 1 : 0);
+      expect(Number(stock.quantity)).toBe(expected);
+      expect(await db.stockMovement.count({ where: { ...scope, type: 'ADJUSTMENT' } })).toBe(settled.status === 200 ? 1 : 0);
+      expect((await getAsOwner(path).expect(200)).body.status).toBe(settled.status === 200 ? 'RECONCILED' : 'APPROVED');
+    });
+  }
 });

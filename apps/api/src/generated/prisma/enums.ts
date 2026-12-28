@@ -123,3 +123,15 @@ export const SerialReturnStatus = {
 } as const
 
 export type SerialReturnStatus = (typeof SerialReturnStatus)[keyof typeof SerialReturnStatus]
+
+
+export const StocktakeStatus = {
+  DRAFT: 'DRAFT',
+  IN_PROGRESS: 'IN_PROGRESS',
+  SUBMITTED: 'SUBMITTED',
+  APPROVED: 'APPROVED',
+  RECONCILED: 'RECONCILED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type StocktakeStatus = (typeof StocktakeStatus)[keyof typeof StocktakeStatus]
