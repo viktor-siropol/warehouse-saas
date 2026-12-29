@@ -1,3 +1,4 @@
+import { PackageNote } from "@/features/units/snapshot";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 
@@ -173,7 +174,7 @@ export default async function SalesOrderPage({ params }: Props) {
                 </TableCell>
 
                 <TableCell className="font-medium">
-                  {item.product.name}
+                  {item.product.name}<PackageNote value={item.packageSnapshot} />
                 </TableCell>
 
                 <TableCell className="text-right font-mono">

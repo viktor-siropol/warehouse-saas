@@ -85,7 +85,9 @@ export const ModelName = {
   ProductSerial: 'ProductSerial',
   SerialReturn: 'SerialReturn',
   Stocktake: 'Stocktake',
-  StocktakeLine: 'StocktakeLine'
+  StocktakeLine: 'StocktakeLine',
+  ProductUnitProfile: 'ProductUnitProfile',
+  ProductPackaging: 'ProductPackaging'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -260,6 +262,7 @@ export type PurchaseOrderScalarFieldEnum = (typeof PurchaseOrderScalarFieldEnum)
 
 
 export const PurchaseOrderItemScalarFieldEnum = {
+  packageSnapshot: 'packageSnapshot',
   id: 'id',
   purchaseOrderId: 'purchaseOrderId',
   productId: 'productId',
@@ -335,6 +338,7 @@ export type SalesOrderScalarFieldEnum = (typeof SalesOrderScalarFieldEnum)[keyof
 
 
 export const SalesOrderItemScalarFieldEnum = {
+  packageSnapshot: 'packageSnapshot',
   id: 'id',
   salesOrderId: 'salesOrderId',
   productId: 'productId',
@@ -625,6 +629,34 @@ export const StocktakeLineScalarFieldEnum = {
 } as const
 
 export type StocktakeLineScalarFieldEnum = (typeof StocktakeLineScalarFieldEnum)[keyof typeof StocktakeLineScalarFieldEnum]
+
+
+export const ProductUnitProfileScalarFieldEnum = {
+  organizationId: 'organizationId',
+  productId: 'productId',
+  baseCode: 'baseCode',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductUnitProfileScalarFieldEnum = (typeof ProductUnitProfileScalarFieldEnum)[keyof typeof ProductUnitProfileScalarFieldEnum]
+
+
+export const ProductPackagingScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  productId: 'productId',
+  baseCode: 'baseCode',
+  code: 'code',
+  basePerUnit: 'basePerUnit',
+  wholeOnly: 'wholeOnly',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductPackagingScalarFieldEnum = (typeof ProductPackagingScalarFieldEnum)[keyof typeof ProductPackagingScalarFieldEnum]
 
 
 export const SortOrder = {

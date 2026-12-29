@@ -184,6 +184,7 @@ model Category {
 }
 
 model Product {
+  unitProfile ProductUnitProfile?
   stocktakeLines StocktakeLine[]
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @db.Uuid
@@ -310,6 +311,7 @@ model PurchaseOrder {
 }
 
 model PurchaseOrderItem {
+  packageSnapshot Json?
   id               String   @id @default(uuid()) @db.Uuid
   purchaseOrderId  String   @db.Uuid
   productId        String   @db.Uuid
@@ -416,6 +418,7 @@ model SalesOrder {
 }
 
 model SalesOrderItem {
+  packageSnapshot Json?
   id                String   @id @default(uuid()) @db.Uuid
   salesOrderId      String   @db.Uuid
   productId         String   @db.Uuid
@@ -868,4 +871,36 @@ model StocktakeLine {
   @@unique([stocktakeId, serialId], map: "StocktakeLine_serial_key")
   @@index([stocktakeId, locationId, productId], map: "StocktakeLine_scope_idx")
   @@index([organizationId, productId, serialId], map: "StocktakeLine_lookup_idx")
+}
+
+model ProductUnitProfile {
+  organizationId String   @db.Uuid
+  productId      String   @db.Uuid
+  baseCode       String   @db.VarChar(16)
+  version        Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  product Product @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction, map: "UnitProfile_product_fk")
+  packages ProductPackaging[]
+
+  @@id([organizationId, productId])
+  @@unique([organizationId, productId, baseCode], map: "UnitProfile_base_key")
+}
+
+model ProductPackaging {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  productId      String   @db.Uuid
+  baseCode       String   @db.VarChar(16)
+  code           String   @db.VarChar(16)
+  basePerUnit    Decimal  @db.Decimal(18, 3)
+  wholeOnly      Boolean  @default(true)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  profile ProductUnitProfile @relation(fields: [organizationId, productId, baseCode], references: [organizationId, productId, baseCode], onDelete: Cascade, onUpdate: NoAction, map: "Packaging_profile_fk")
+
+  @@unique([organizationId, productId, code], map: "Packaging_code_key")
 }

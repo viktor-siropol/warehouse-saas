@@ -8,11 +8,14 @@ import { ProductsController } from './products.controller.js';
 
 import { ProductsService } from './products.service.js';
 
+import { UnitsController } from '../units/units.controller.js';
+import { UnitsService } from '../units/units.service.js';
+
 @Module({
   imports: [PrismaModule, AuthModule],
 
-  controllers: [ProductsController],
+  controllers: [ProductsController, UnitsController],
 
-  providers: [ProductsService],
+  providers: [ProductsService, UnitsService],
 })
 export class ProductsModule {}

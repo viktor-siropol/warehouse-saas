@@ -68,6 +68,7 @@ export async function addPurchaseOrderItemAction(
 
         body: JSON.stringify({
           productId: String(formData.get("productId") ?? ""),
+          packageCode: String(formData.get("packageCode") ?? "") || undefined,
 
           orderedQuantity: String(formData.get("orderedQuantity") ?? ""),
 
@@ -146,6 +147,7 @@ export async function receivePurchaseOrderAction(
   const items = itemIds
     .map((itemId) => ({
       purchaseOrderItemId: itemId,
+      packageCode: String(formData.get(`unit-${itemId}`) ?? "") || undefined,
 
       quantity: String(formData.get(`quantity-${itemId}`) ?? "").trim(),
       lotId: String(formData.get(`lot-${itemId}`) ?? "").trim() || undefined,

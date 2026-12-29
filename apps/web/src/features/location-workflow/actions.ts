@@ -131,12 +131,12 @@ export async function salesOperation(
           const rawLocation = field(form, "locationId");
           if (fefo && lotId) return { error: "Select either FEFO or a specific lot", success: null };
           if (!rawLocation && !fefo && !lotId) return { error: "Select a storage location", success: null };
-          body = { items: [{ salesOrderItemId, quantity: amount, locationId: rawLocation ? id(rawLocation) : undefined, lotId, fefo: fefo || undefined }] } satisfies Schemas["ReserveSalesOrderDto"];
+          body = { items: [{ salesOrderItemId, quantity: amount, packageCode: field(form, "packageCode") || undefined, locationId: rawLocation ? id(rawLocation) : undefined, lotId, fefo: fefo || undefined }] } satisfies Schemas["ReserveSalesOrderDto"];
         }
         break;
       case "ship":
         endpoint = "shipments";
-        body = { items: [{ salesOrderItemId, quantity: amount, lotId }],
+        body = { items: [{ salesOrderItemId, quantity: amount, packageCode: field(form, "packageCode") || undefined, lotId }],
           note: field(form, "note") || undefined };
         break;
       case "pick":
@@ -144,7 +144,7 @@ export async function salesOperation(
       case "stage":
         endpoint = operation === "pick" ? "picks" : operation === "pack" ? "packs" : "shipping-staging";
         body = { salesOrderItemId, fromLocationId: id(location ?? ""),
-          toLocationId: id(field(form, "toLocationId")), quantity: amount, lotId } satisfies Schemas["MoveSalesAllocationDto"];
+          toLocationId: id(field(form, "toLocationId")), quantity: amount, packageCode: field(form, "packageCode") || undefined, lotId } satisfies Schemas["MoveSalesAllocationDto"];
         break;
       default: throw new Error("Unknown operation");
     }

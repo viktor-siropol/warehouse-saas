@@ -660,6 +660,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizations/{organizationId}/products/{productId}/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UnitsController_get"];
+        put?: never;
+        post: operations["UnitsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/units/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UnitsController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/units/packages/{packageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["UnitsController_edit"];
+        trace?: never;
+    };
+    "/organizations/{organizationId}/products/{productId}/units/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UnitsController_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations/{organizationId}/purchase-orders": {
         parameters: {
             query?: never;
@@ -1481,15 +1545,34 @@ export interface components {
         };
         AddPurchaseOrderItemDto: {
             orderedQuantity: string;
+            /**
+             * @description When present, orderedQuantity and unitCost are per package
+             * @example CASE
+             */
+            packageCode?: string;
             /** Format: uuid */
             productId: string;
             unitCost: string;
         };
         AddSalesOrderItemDto: {
             orderedQuantity: string;
+            /**
+             * @description If set, orderedQuantity and unitPrice are per package.
+             * @example CASE
+             */
+            packageCode?: string;
             /** Format: uuid */
             productId: string;
             unitPrice: string;
+        };
+        AddUnitPackageDto: {
+            /** @example 12 */
+            basePerUnit: string;
+            /** @example CASE */
+            code: string;
+            /** @example 0 */
+            version: number;
+            wholeOnly: boolean;
         };
         AdjustStockDto: {
             delta: string;
@@ -1498,6 +1581,11 @@ export interface components {
             /** Format: uuid */
             lotId?: string;
             note: string;
+            /**
+             * @description Quantity in packages. Omit for base units.
+             * @example CASE
+             */
+            packageCode?: string;
             /** Format: uuid */
             productId: string;
             /** @description Exact serials, all in the specified lot (or without a lot); one per unit */
@@ -1694,6 +1782,10 @@ export interface components {
             name: string;
             phone?: string;
         };
+        CreateUnitProfileDto: {
+            /** @example EA */
+            baseCode: string;
+        };
         CreateWarehouseDto: {
             address?: string;
             code: string;
@@ -1884,6 +1976,14 @@ export interface components {
             status: "ok";
             users: number;
         };
+        EditUnitPackageDto: {
+            /** @example 12 */
+            basePerUnit: string;
+            isActive: boolean;
+            /** @example 0 */
+            version: number;
+            wholeOnly: boolean;
+        };
         FulfillSalesOrderDto: {
             items: components["schemas"]["FulfillSalesOrderLineDto"][];
             note?: string;
@@ -1894,6 +1994,11 @@ export interface components {
              * @description Optional named lot for physical shipments only
              */
             lotId?: string;
+            /**
+             * @description Quantity in packages. Omit for base units.
+             * @example CASE
+             */
+            packageCode?: string;
             quantity: string;
             /** Format: uuid */
             salesOrderItemId: string;
@@ -1939,6 +2044,11 @@ export interface components {
             /** Format: uuid */
             lotId?: string;
             note?: string;
+            /**
+             * @description Quantity in packages. Omit for base units.
+             * @example CASE
+             */
+            packageCode?: string;
             /** Format: uuid */
             productId: string;
             quantity: string;
@@ -2087,6 +2197,11 @@ export interface components {
             fromLocationId: string;
             /** Format: uuid */
             lotId?: string;
+            /**
+             * @description Quantity in packages. Omit for base units.
+             * @example CASE
+             */
+            packageCode?: string;
             quantity: string;
             /** Format: uuid */
             salesOrderItemId: string;
@@ -2253,6 +2368,13 @@ export interface components {
             lineVersion: number;
             version: number;
         };
+        PreviewUnitDto: {
+            /** @example CASE */
+            code: string;
+            /** @example 2 */
+            quantity: string;
+            serialized: boolean;
+        };
         ProductBarcodeResponseDto: {
             /** Format: date-time */
             createdAt: string;
@@ -2349,6 +2471,10 @@ export interface components {
             id: string;
             /** @description Decimal serialized as a string */
             orderedQuantity: string;
+            /** @description Original package code, baseCode, basePerUnit, wholeOnly, orderedQuantity and unitCost */
+            packageSnapshot: {
+                [key: string]: unknown;
+            } | null;
             product: components["schemas"]["ProductReferenceResponseDto"];
             /** @description Decimal serialized as a string */
             receivedQuantity: string;
@@ -2384,6 +2510,10 @@ export interface components {
             id: string;
             /** @description Decimal serialized as a string */
             orderedQuantity: string;
+            /** @description Original package code, baseCode, basePerUnit, wholeOnly, orderedQuantity and unitCost */
+            packageSnapshot: {
+                [key: string]: unknown;
+            } | null;
             product: components["schemas"]["ProductReferenceResponseDto"];
             /** @description Decimal serialized as a string */
             receivedQuantity: string;
@@ -2478,6 +2608,11 @@ export interface components {
             /** Format: uuid */
             lotId?: string;
             note?: string;
+            /**
+             * @description When present, quantity is in this package. Omit for base units.
+             * @example CASE
+             */
+            packageCode?: string;
             /** Format: uuid */
             productId: string;
             quantity: string;
@@ -2491,6 +2626,11 @@ export interface components {
         ReceivePurchaseOrderLineDto: {
             /** Format: uuid */
             lotId?: string;
+            /**
+             * @description When present, quantity is in this package. Omit for base units.
+             * @example CASE
+             */
+            packageCode?: string;
             /** Format: uuid */
             purchaseOrderItemId: string;
             quantity: string;
@@ -2543,6 +2683,11 @@ export interface components {
             locationId?: string;
             /** Format: uuid */
             lotId?: string;
+            /**
+             * @description Quantity in packages. Omit for base units.
+             * @example CASE
+             */
+            packageCode?: string;
             quantity: string;
             /** Format: uuid */
             salesOrderItemId: string;
@@ -2610,6 +2755,10 @@ export interface components {
             id: string;
             /** @description Decimal serialized as a string */
             orderedQuantity: string;
+            /** @description Original package, conversion, quantity and package price */
+            packageSnapshot: {
+                [key: string]: unknown;
+            } | null;
             product: components["schemas"]["ProductReferenceResponseDto"];
             /** Format: uuid */
             productId: string;
@@ -2671,6 +2820,10 @@ export interface components {
             id: string;
             /** @description Decimal serialized as a string */
             orderedQuantity: string;
+            /** @description Original package, conversion, quantity and package price */
+            packageSnapshot: {
+                [key: string]: unknown;
+            } | null;
             product: components["schemas"]["ProductReferenceResponseDto"];
             /** @description Decimal serialized as a string */
             reservedQuantity: string;
@@ -2933,6 +3086,11 @@ export interface components {
             /** Format: uuid */
             lotId?: string;
             note?: string;
+            /**
+             * @description Quantity in packages. Omit for base units.
+             * @example CASE
+             */
+            packageCode?: string;
             /** Format: uuid */
             productId: string;
             quantity: string;
@@ -2942,6 +3100,29 @@ export interface components {
             toLocationId?: string;
             /** Format: uuid */
             toWarehouseId: string;
+        };
+        UnitPackageViewDto: {
+            basePerUnit: string;
+            code: string;
+            id: string;
+            isActive: boolean;
+            wholeOnly: boolean;
+        };
+        UnitPreviewViewDto: {
+            baseCode: string;
+            baseQuantity: string;
+            /** @example CASE */
+            code: string;
+            /** @example 2 */
+            quantity: string;
+            serialized: boolean;
+            version: number;
+        };
+        UnitProfileViewDto: {
+            baseCode: string;
+            packages: components["schemas"]["UnitPackageViewDto"][];
+            productId: string;
+            version: number;
         };
         UpdateCustomerDto: {
             contactName?: string | null;
@@ -4092,6 +4273,133 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SerialHistoryEventDto"][];
+                };
+            };
+        };
+    };
+    UnitsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitProfileViewDto"];
+                };
+            };
+        };
+    };
+    UnitsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUnitProfileDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitProfileViewDto"];
+                };
+            };
+        };
+    };
+    UnitsController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddUnitPackageDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitProfileViewDto"];
+                };
+            };
+        };
+    };
+    UnitsController_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+                packageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditUnitPackageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitProfileViewDto"];
+                };
+            };
+        };
+    };
+    UnitsController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewUnitDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitPreviewViewDto"];
                 };
             };
         };

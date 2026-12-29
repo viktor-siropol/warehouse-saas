@@ -363,6 +363,9 @@ export class PurchaseOrderListResponseDto {
 }
 
 export class PurchaseOrderItemResponseDto {
+  @ApiProperty({ type: 'object', nullable: true, additionalProperties: true, description: 'Original package code, baseCode, basePerUnit, wholeOnly, orderedQuantity and unitCost' })
+  packageSnapshot!: Record<string, unknown> | null;
+
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string;
 
@@ -380,6 +383,9 @@ export class PurchaseOrderItemResponseDto {
 }
 
 export class PurchaseOrderDetailItemResponseDto {
+  @ApiProperty({ type: 'object', nullable: true, additionalProperties: true, description: 'Original package code, baseCode, basePerUnit, wholeOnly, orderedQuantity and unitCost' })
+  packageSnapshot!: Record<string, unknown> | null;
+
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string;
 
@@ -580,6 +586,9 @@ export class SalesOrderListResponseDto {
 }
 
 export class SalesOrderItemResponseDto {
+  @ApiProperty({ type: 'object', nullable: true, additionalProperties: true, description: 'Original package, conversion, quantity and package price' })
+  packageSnapshot!: Record<string, unknown> | null;
+
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string;
 
@@ -600,6 +609,9 @@ export class SalesOrderItemResponseDto {
 }
 
 export class SalesOrderDetailItemResponseDto {
+  @ApiProperty({ type: 'object', nullable: true, additionalProperties: true, description: 'Original package, conversion, quantity and package price' })
+  packageSnapshot!: Record<string, unknown> | null;
+
   @ApiProperty({ type: String, format: 'uuid' })
   id!: string;
 

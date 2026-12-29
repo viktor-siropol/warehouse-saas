@@ -50,13 +50,16 @@ jobs:
           while IFS= read -r name; do
             test "$(git rev-parse "HEAD:apps/api/prisma/migrations/$name")" = "$(git rev-parse "8192f37:apps/api/prisma/migrations/$name")"
           done < <(git ls-tree --name-only 8192f37:apps/api/prisma/migrations)
-          test "$(find apps/api/prisma/migrations -name migration.sql | wc -l)" = "20"
+          test "$(find apps/api/prisma/migrations -name migration.sql | wc -l)" = "23"
           sha256sum -c <<'CHECKSUMS'
           fd76cdc42ef4d930d878adfd7ca744f1f498bbfbcd9319f63ec50fb985f764dc  apps/api/prisma/migrations/20261211140000_add_product_lots/migration.sql
           a3b699ae26f62de7d83f87c0e23e4511ac9bc60c12f40e19f691694fb4f68993  apps/api/prisma/migrations/20261215140000_add_sales_lot_allocations/migration.sql
           f44bc4df1ee2155094de50781738fddfafa25300c8757af64d7681d29a93fead  apps/api/prisma/migrations/20261215230000_add_product_serials/migration.sql
           bcc2d10c687a1202326638fcc48bc4d5225ccc532ddd406e2c6b1cb0f88ce41d  apps/api/prisma/migrations/20261220233000_add_serial_returns/migration.sql
           e885bfca50cd8b3e03bd89b78d311f211039e3666d37955b2c8136c53cf43e0f  apps/api/prisma/migrations/20261223210000_add_stocktakes/migration.sql
+          f2fd2f24d437edf697be4474f54c2785d7774b961a6ac8280e602e8cc975dee1  apps/api/prisma/migrations/20261229010000_add_product_units/migration.sql
+          7e9969823c2d79a03cf930d3728b4aa1b88039dfde7f08bfd9b9d3bfbfa164af  apps/api/prisma/migrations/20261229020000_inbound_units/migration.sql
+          a11640771a62122a1e222d310070c474e72312f325944f4a9b2b82b4c08a2451  apps/api/prisma/migrations/20261229030000_outbound_units/migration.sql
           CHECKSUMS
           gh run list --workflow ci.yml --branch main --commit "$GITHUB_SHA" --limit 20 --json status,conclusion | jq -e 'any(.[]; .status == "completed" and .conclusion == "success")' >/dev/null
           echo 'Approved Prisma tree and successful CI verified'
@@ -137,7 +140,7 @@ jobs:
           import assert from 'node:assert/strict';
           import { readMigrationContract } from './apps/api/lambda/migration-contract.mjs';
           const contract = readMigrationContract('apps/api/prisma/migrations');
-          assert.equal(contract.migrationCount, 20);
+          assert.equal(contract.migrationCount, 23);
           fs.writeFileSync(path.join(process.env.RUNNER_TEMP, 'warehouse-migration-expected.json'), JSON.stringify(contract));
           fs.writeFileSync(path.join(process.env.RUNNER_TEMP, 'warehouse-migration-payload.json'), JSON.stringify({
             mode: 'deploy', expectedCount: contract.migrationCount, expectedFingerprint: contract.migrationFingerprint,

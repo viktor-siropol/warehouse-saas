@@ -216,3 +216,13 @@ export type Stocktake = Prisma.StocktakeModel
  * 
  */
 export type StocktakeLine = Prisma.StocktakeLineModel
+/**
+ * Model ProductUnitProfile
+ * 
+ */
+export type ProductUnitProfile = Prisma.ProductUnitProfileModel
+/**
+ * Model ProductPackaging
+ * 
+ */
+export type ProductPackaging = Prisma.ProductPackagingModel

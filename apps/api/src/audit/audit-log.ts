@@ -1,6 +1,7 @@
 import { Prisma } from '../generated/prisma/client.js';
 
 export const AUDIT_ACTION = {
+  UNIT_PROFILE_CHANGED: 'UNIT_PROFILE_CHANGED',
   STOCKTAKE_APPROVED: 'STOCKTAKE_APPROVED',
   STOCKTAKE_RECONCILED: 'STOCKTAKE_RECONCILED',
   STOCKTAKE_COUNTED: 'STOCKTAKE_COUNTED',
@@ -69,6 +70,7 @@ export const AUDIT_ACTION = {
 } as const;
 
 export const AUDIT_ENTITY_TYPE = {
+  UNIT_PROFILE: 'ProductUnitProfile',
   STOCKTAKE: 'Stocktake',
   PRODUCT_SERIAL: 'ProductSerial',
   PRODUCT_LOT: 'ProductLot',

@@ -17,6 +17,12 @@ import {
 import { UNSIGNED_STOCK_DECIMAL_PATTERN } from '../../inventory/dto/decimal-patterns.js';
 
 export class ReceivePurchaseOrderLineDto {
+  @ApiPropertyOptional({ example: 'CASE', description: 'When present, quantity is in this package. Omit for base units.' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  @Matches(/^[A-Z][A-Z0-9_]{0,15}$/)
+  packageCode?: string;
+
   @IsUUID()
   purchaseOrderItemId!: string;
 

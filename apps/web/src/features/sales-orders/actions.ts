@@ -81,6 +81,7 @@ export async function addSalesOrderItemAction(
 
         body: JSON.stringify({
           productId: String(formData.get("productId") ?? ""),
+          packageCode: String(formData.get("packageCode") ?? "") || undefined,
 
           orderedQuantity: String(formData.get("orderedQuantity") ?? ""),
 
@@ -140,6 +141,7 @@ export async function reserveSalesOrderAction(
   const items = itemIds
     .map((itemId) => ({
       salesOrderItemId: itemId,
+      packageCode: String(formData.get(`unit-${itemId}`) ?? "") || undefined,
 
       quantity: String(formData.get(`reserve-${itemId}`) ?? "").trim(),
     }))
@@ -188,6 +190,7 @@ export async function fulfillSalesOrderAction(
   const items = itemIds
     .map((itemId) => ({
       salesOrderItemId: itemId,
+      packageCode: String(formData.get(`unit-${itemId}`) ?? "") || undefined,
 
       quantity: String(formData.get(`fulfill-${itemId}`) ?? "").trim(),
     }))

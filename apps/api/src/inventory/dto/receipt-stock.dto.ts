@@ -14,6 +14,12 @@ import {
 import { UNSIGNED_STOCK_DECIMAL_PATTERN } from './decimal-patterns.js';
 
 export class ReceiptStockDto {
+  @ApiPropertyOptional({ example: 'CASE', description: 'When present, quantity is in this package. Omit for base units.' })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  @Matches(/^[A-Z][A-Z0-9_]{0,15}$/)
+  packageCode?: string;
+
   @IsUUID()
   productId!: string;
 

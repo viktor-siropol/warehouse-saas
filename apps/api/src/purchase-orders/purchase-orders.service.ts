@@ -1,3 +1,4 @@
+import { activePackage, basePrice, frozenPackage, inboundQuantity } from '../units/inbound.js';
 import { parseReceiptSerialNumbers, recordSerialReceipt } from '../product-serials/serial-receiving.js';
 import { recordLotReceipt } from '../product-lots/lot-stock.js';
 import { transferAvailableLocationStock, UNALLOCATED_CODE } from '../inventory/location-stock.js';
@@ -146,7 +147,7 @@ export class PurchaseOrdersService {
             id: true,
             orderedQuantity: true,
             receivedQuantity: true,
-            unitCost: true,
+            unitCost: true, packageSnapshot: true,
 
             product: {
               select: {
@@ -303,80 +304,86 @@ export class PurchaseOrdersService {
 
     dto: AddPurchaseOrderItemDto,
   ) {
-    const purchaseOrder = await this.prisma.purchaseOrder.findFirst({
-      where: {
-        id: purchaseOrderId,
-
-        organizationId,
-      },
-
-      select: {
-        id: true,
-        status: true,
-      },
-    });
-
-    if (!purchaseOrder) {
-      throw new NotFoundException(
-        'Purchase order not found in this organization',
-      );
-    }
-
-    if (purchaseOrder.status !== PurchaseOrderStatus.DRAFT) {
-      throw new ConflictException(
-        'Items can only be changed while the purchase order is in DRAFT status',
-      );
-    }
-
-    const product = await this.prisma.product.findFirst({
-      where: {
-        id: dto.productId,
-
-        organizationId,
-        isActive: true,
-      },
-
-      select: {
-        id: true,
-      },
-    });
-
-    if (!product) {
-      throw new NotFoundException(
-        'Active product not found in this organization',
-      );
-    }
-
-    const orderedQuantity = this.parsePositiveQuantity(dto.orderedQuantity);
-
-    const unitCost = this.parseNonNegativeMoney(dto.unitCost);
-
     try {
-      return await this.prisma.purchaseOrderItem.create({
-        data: {
-          purchaseOrderId,
+      return await this.runSerializableTransaction(() => this.prisma.$transaction(async tx => {
+        const purchaseOrder = await tx.purchaseOrder.findFirst({
+          where: {
+            id: purchaseOrderId,
 
-          productId: dto.productId,
+            organizationId,
+          },
 
-          orderedQuantity,
-          unitCost,
-        },
+          select: {
+            id: true,
+            status: true,
+          },
+        });
 
-        select: {
-          id: true,
-          orderedQuantity: true,
-          receivedQuantity: true,
-          unitCost: true,
+        if (!purchaseOrder) {
+          throw new NotFoundException(
+            'Purchase order not found in this organization',
+          );
+        }
 
-          product: {
+        if (purchaseOrder.status !== PurchaseOrderStatus.DRAFT) {
+          throw new ConflictException(
+            'Items can only be changed while the purchase order is in DRAFT status',
+          );
+        }
+
+        const product = await tx.product.findFirst({
+          where: {
+            id: dto.productId,
+
+            organizationId,
+            isActive: true,
+          },
+
+          select: {
+            id: true,
+          },
+        });
+
+        if (!product) {
+          throw new NotFoundException(
+            'Active product not found in this organization',
+          );
+        }
+
+        const pack = dto.packageCode === undefined ? undefined :
+          await activePackage(tx, organizationId, dto.productId, dto.packageCode);
+        const orderedQuantity = this.parsePositiveQuantity(pack ?
+          inboundQuantity(pack, dto.orderedQuantity, false) : dto.orderedQuantity);
+
+        const unitCost = this.parseNonNegativeMoney(pack ? basePrice(pack, dto.unitCost) : dto.unitCost);
+
+        return tx.purchaseOrderItem.create({
+            data: {
+              purchaseOrderId,
+
+              productId: dto.productId,
+
+              orderedQuantity,
+              unitCost,
+              ...(pack ? { packageSnapshot: { ...pack, orderedQuantity: dto.orderedQuantity, unitCost: dto.unitCost } } : {}),
+            },
+
             select: {
               id: true,
-              sku: true,
-              name: true,
+              orderedQuantity: true,
+              receivedQuantity: true,
+              unitCost: true, packageSnapshot: true,
+
+              product: {
+                select: {
+                  id: true,
+                  sku: true,
+                  name: true,
+                },
+              },
             },
-          },
-        },
-      });
+          });
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }));
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -676,20 +683,6 @@ export class PurchaseOrdersService {
       );
     }
 
-    const parsedItems = dto.items.map((item) => {
-      const quantity = this.parsePositiveQuantity(item.quantity);
-      return {
-        purchaseOrderItemId: item.purchaseOrderItemId,
-        quantity,
-        lotId: item.lotId,
-        receivingLocationId: item.receivingLocationId,
-        serialNumbers: parseReceiptSerialNumbers(item.serialNumbers, quantity),
-      };
-    });
-    if (parsedItems.reduce((sum, item) => sum + (item.serialNumbers?.length ?? 0), 0) > 500) {
-      throw new BadRequestException('At most 500 serials per purchase receipt');
-    }
-
     const note = this.normalizeOptionalText(dto.note);
 
     return this.runSerializableTransaction(() =>
@@ -720,6 +713,7 @@ export class PurchaseOrdersService {
                   productId: true,
                   orderedQuantity: true,
                   receivedQuantity: true,
+                  packageSnapshot: true,
                 },
               },
             },
@@ -747,6 +741,24 @@ export class PurchaseOrdersService {
           const itemsById = new Map(
             purchaseOrder.items.map((item) => [item.id, item]),
           );
+
+          const parsedItems = dto.items.map(input => {
+            const row = itemsById.get(input.purchaseOrderItemId);
+            if (!row) throw new BadRequestException('Unknown purchase order item');
+            const pack = input.packageCode === undefined ? undefined :
+              frozenPackage(row.packageSnapshot, input.packageCode);
+            const quantity = this.parsePositiveQuantity(pack ?
+              inboundQuantity(pack, input.quantity, input.serialNumbers !== undefined) : input.quantity);
+            return {
+              purchaseOrderItemId: input.purchaseOrderItemId, quantity,
+              packageCode: input.packageCode, enteredQuantity: input.quantity,
+              lotId: input.lotId, receivingLocationId: input.receivingLocationId,
+              serialNumbers: parseReceiptSerialNumbers(input.serialNumbers, quantity),
+            };
+          });
+          if (parsedItems.reduce((sum, item) => sum + (item.serialNumbers?.length ?? 0), 0) > 500) {
+            throw new BadRequestException('At most 500 serials per purchase receipt');
+          }
 
           for (const line of parsedItems) {
             const item = itemsById.get(line.purchaseOrderItemId);
@@ -935,6 +947,7 @@ export class PurchaseOrdersService {
                   purchaseOrderItemId: item.purchaseOrderItemId,
 
                   quantity: item.quantity.toString(),
+                  ...(item.packageCode ? { packageCode: item.packageCode, enteredQuantity: item.enteredQuantity } : {}),
                   ...(item.lotId !== undefined ? { lotId: item.lotId } : {}),
                   ...(item.receivingLocationId !== undefined ? { locationId: item.receivingLocationId } : {}),
                   ...(item.serialNumbers !== undefined ? { serialCount: item.serialNumbers.length } : {}),

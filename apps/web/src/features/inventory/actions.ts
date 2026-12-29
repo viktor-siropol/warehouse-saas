@@ -39,6 +39,7 @@ export async function receiveStockAction(
 
         body: JSON.stringify({
           productId: String(formData.get("productId") ?? ""),
+          packageCode: String(formData.get("packageCode") ?? "") || undefined,
 
           quantity: String(formData.get("quantity") ?? ""),
 
@@ -72,6 +73,7 @@ export async function issueStockAction(
 
         body: JSON.stringify({
           productId: String(formData.get("productId") ?? ""),
+          packageCode: String(formData.get("packageCode") ?? "") || undefined,
 
           quantity: String(formData.get("quantity") ?? ""),
 
@@ -105,6 +107,7 @@ export async function adjustStockAction(
 
         body: JSON.stringify({
           productId: String(formData.get("productId") ?? ""),
+          packageCode: String(formData.get("packageCode") ?? "") || undefined,
 
           delta: String(formData.get("delta") ?? ""),
 
@@ -140,6 +143,7 @@ export async function transferStockAction(
 
         body: JSON.stringify({
           productId: String(formData.get("productId") ?? ""),
+          packageCode: String(formData.get("packageCode") ?? "") || undefined,
 
           fromWarehouseId,
 

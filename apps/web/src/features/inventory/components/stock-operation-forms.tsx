@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductUnitPicker } from "@/features/units/picker";
 import { useActionState } from "react";
 
 import { ArrowRightLeft, Minus, Plus, SlidersHorizontal } from "lucide-react";
@@ -47,30 +48,6 @@ function Status({ state }: { state: InventoryActionState }) {
 
       {state.success && <p className="text-sm text-success">{state.success}</p>}
     </>
-  );
-}
-
-function ProductSelect({ items }: { items: InventoryItem[] }) {
-  return (
-    <div className="space-y-2">
-      <Label>Product</Label>
-
-      <select
-        name="productId"
-        required
-        className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20"
-      >
-        <option value="">Select product</option>
-
-        {items.map((item) => (
-          <option key={item.product.id} value={item.product.id}>
-            {item.product.sku}
-            {" — "}
-            {item.product.name}
-          </option>
-        ))}
-      </select>
-    </div>
   );
 }
 
@@ -154,7 +131,7 @@ export function StockOperationForms({
           action={receiveFormAction}
           className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4"
         >
-          <ProductSelect items={items} />
+          <ProductUnitPicker org={organizationId} products={items.map(row => row.product)} />
 
           <div className="space-y-2">
             <Label>Quantity</Label>
@@ -189,7 +166,7 @@ export function StockOperationForms({
           action={issueFormAction}
           className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4"
         >
-          <ProductSelect items={items} />
+          <ProductUnitPicker org={organizationId} products={items.map(row => row.product)} />
 
           <div className="space-y-2">
             <Label>Quantity</Label>
@@ -224,7 +201,7 @@ export function StockOperationForms({
           action={transferFormAction}
           className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4"
         >
-          <ProductSelect items={items} />
+          <ProductUnitPicker org={organizationId} products={items.map(row => row.product)} />
 
           <div className="space-y-2">
             <Label>Destination</Label>
@@ -283,7 +260,7 @@ export function StockOperationForms({
             action={adjustmentFormAction}
             className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4"
           >
-            <ProductSelect items={items} />
+            <ProductUnitPicker org={organizationId} products={items.map(row => row.product)} />
 
             <div className="space-y-2">
               <Label>Delta</Label>

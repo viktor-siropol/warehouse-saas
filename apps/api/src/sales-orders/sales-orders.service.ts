@@ -1,3 +1,4 @@
+import { activePackage, basePrice, frozenPackage, inboundQuantity as convertQuantity } from '../units/inbound.js';
 import { assertUnallocatedAvailable } from '../inventory/location-stock.js';
 import { reserveSerials, moveSerials, shipSerials, releaseSerials, guardSerialAllocation } from './location-allocations.js';
 import { lockStock, reservePhysical, reserveNamed, releasePhysical, consumeShipping, allocatedQuantity, moveAllocation } from './location-allocations.js';
@@ -155,7 +156,7 @@ export class SalesOrdersService {
             orderedQuantity: true,
             reservedQuantity: true,
             fulfilledQuantity: true,
-            unitPrice: true,
+            unitPrice: true, packageSnapshot: true,
 
             product: {
               select: {
@@ -365,79 +366,85 @@ export class SalesOrdersService {
 
     dto: AddSalesOrderItemDto,
   ) {
-    const salesOrder = await this.prisma.salesOrder.findFirst({
-      where: {
-        id: salesOrderId,
-
-        organizationId,
-      },
-
-      select: {
-        id: true,
-        status: true,
-      },
-    });
-
-    if (!salesOrder) {
-      throw new NotFoundException('Sales order not found in this organization');
-    }
-
-    if (salesOrder.status !== SalesOrderStatus.DRAFT) {
-      throw new ConflictException(
-        'Items can only be changed while the sales order is in DRAFT status',
-      );
-    }
-
-    const product = await this.prisma.product.findFirst({
-      where: {
-        id: dto.productId,
-
-        organizationId,
-        isActive: true,
-      },
-
-      select: {
-        id: true,
-      },
-    });
-
-    if (!product) {
-      throw new NotFoundException(
-        'Active product not found in this organization',
-      );
-    }
-
-    const orderedQuantity = this.parsePositiveQuantity(dto.orderedQuantity);
-
-    const unitPrice = this.parseNonNegativeMoney(dto.unitPrice);
-
     try {
-      return await this.prisma.salesOrderItem.create({
-        data: {
-          salesOrderId,
+      return await this.runSerializableTransaction(() => this.prisma.$transaction(async tx => {
+        const salesOrder = await tx.salesOrder.findFirst({
+          where: {
+            id: salesOrderId,
 
-          productId: dto.productId,
+            organizationId,
+          },
 
-          orderedQuantity,
-          unitPrice,
-        },
+          select: {
+            id: true,
+            status: true,
+          },
+        });
 
-        select: {
-          id: true,
-          orderedQuantity: true,
-          reservedQuantity: true,
-          fulfilledQuantity: true,
-          unitPrice: true,
+        if (!salesOrder) {
+          throw new NotFoundException('Sales order not found in this organization');
+        }
 
-          product: {
+        if (salesOrder.status !== SalesOrderStatus.DRAFT) {
+          throw new ConflictException(
+            'Items can only be changed while the sales order is in DRAFT status',
+          );
+        }
+
+        const product = await tx.product.findFirst({
+          where: {
+            id: dto.productId,
+
+            organizationId,
+            isActive: true,
+          },
+
+          select: {
+            id: true,
+          },
+        });
+
+        if (!product) {
+          throw new NotFoundException(
+            'Active product not found in this organization',
+          );
+        }
+
+        const pack = dto.packageCode === undefined ? undefined :
+          await activePackage(tx, organizationId, dto.productId, dto.packageCode);
+        const orderedQuantity = this.parsePositiveQuantity(pack ?
+          convertQuantity(pack, dto.orderedQuantity, false) : dto.orderedQuantity);
+
+        const unitPrice = this.parseNonNegativeMoney(pack ? basePrice(pack, dto.unitPrice) : dto.unitPrice);
+
+        return tx.salesOrderItem.create({
+            data: {
+              salesOrderId,
+
+              productId: dto.productId,
+
+              orderedQuantity,
+              unitPrice,
+              ...(pack ? { packageSnapshot: { ...pack, orderedQuantity: dto.orderedQuantity, unitPrice: dto.unitPrice } } : {}),
+            },
+
             select: {
               id: true,
-              sku: true,
-              name: true,
+              orderedQuantity: true,
+              reservedQuantity: true,
+              fulfilledQuantity: true,
+              unitPrice: true, packageSnapshot: true,
+
+              product: {
+                select: {
+                  id: true,
+                  sku: true,
+                  name: true,
+                },
+              },
             },
-          },
-        },
-      });
+          });
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }));
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -639,7 +646,8 @@ export class SalesOrdersService {
       );
     }
 
-    const parsedItems = dto.items.map((item) => ({
+    const requestedItems = dto.items.map((item) => ({
+      packageCode: item.packageCode, enteredQuantity: item.quantity,
       salesOrderItemId: item.salesOrderItemId,
 
       quantity: this.parsePositiveQuantity(item.quantity),
@@ -675,7 +683,7 @@ export class SalesOrdersService {
                 select: {
                   id: true,
                   productId: true,
-                  orderedQuantity: true,
+                  orderedQuantity: true, packageSnapshot: true,
                   reservedQuantity: true,
                   fulfilledQuantity: true,
                 },
@@ -709,6 +717,14 @@ export class SalesOrdersService {
           const itemsById = new Map(
             salesOrder.items.map((item) => [item.id, item]),
           );
+          const parsedItems = requestedItems.map(line => {
+            if (line.packageCode === undefined) return line;
+            const row = itemsById.get(line.salesOrderItemId);
+            if (!row) throw new BadRequestException('Unknown sales order item');
+            const pack = frozenPackage(row.packageSnapshot, line.packageCode);
+            return { ...line, quantity: this.parsePositiveQuantity(
+              convertQuantity(pack, line.enteredQuantity, line.serialNumbers !== undefined)) };
+          });
 
           for (const line of parsedItems) {
             const item = itemsById.get(line.salesOrderItemId);
@@ -865,6 +881,7 @@ export class SalesOrdersService {
                   salesOrderItemId: item.salesOrderItemId,
 
                   quantity: item.quantity.toString(),
+                  ...(item.packageCode ? { packageCode: item.packageCode, enteredQuantity: item.enteredQuantity } : {}),
                   ...(item.locationId === undefined ? {} : { locationId: item.locationId }),
                   ...(item.fefo ? { fefo: true } : {}),
                   ...(namedReservations.has(item.salesOrderItemId) ? { lots: namedReservations.get(item.salesOrderItemId)! } : {}),
@@ -928,7 +945,8 @@ export class SalesOrdersService {
       );
     }
 
-    const parsedItems = dto.items.map((item) => ({
+    const requestedItems = dto.items.map((item) => ({
+      packageCode: item.packageCode, enteredQuantity: item.quantity,
       salesOrderItemId: item.salesOrderItemId,
 
       quantity: this.parsePositiveQuantity(item.quantity),
@@ -936,8 +954,8 @@ export class SalesOrdersService {
       serialNumbers: item.serialNumbers,
     }));
 
-    if (!shipping && parsedItems.some(line => line.serialNumbers !== undefined)) throw new BadRequestException('Serials require physical shipping');
-    if (!shipping && parsedItems.some(line => line.lotId !== undefined)) throw new BadRequestException('lotId requires physical shipment');
+    if (!shipping && requestedItems.some(line => line.serialNumbers !== undefined)) throw new BadRequestException('Serials require physical shipping');
+    if (!shipping && requestedItems.some(line => line.lotId !== undefined)) throw new BadRequestException('lotId requires physical shipment');
     const note = this.normalizeOptionalText(dto.note);
 
     return this.runSerializableTransaction(() =>
@@ -966,7 +984,7 @@ export class SalesOrdersService {
                 select: {
                   id: true,
                   productId: true,
-                  orderedQuantity: true,
+                  orderedQuantity: true, packageSnapshot: true,
                   reservedQuantity: true,
                   fulfilledQuantity: true,
                 },
@@ -999,6 +1017,14 @@ export class SalesOrdersService {
           const itemsById = new Map(
             salesOrder.items.map((item) => [item.id, item]),
           );
+          const parsedItems = requestedItems.map(line => {
+            if (line.packageCode === undefined) return line;
+            const row = itemsById.get(line.salesOrderItemId);
+            if (!row) throw new BadRequestException('Unknown sales order item');
+            const pack = frozenPackage(row.packageSnapshot, line.packageCode);
+            return { ...line, quantity: this.parsePositiveQuantity(
+              convertQuantity(pack, line.enteredQuantity, line.serialNumbers !== undefined)) };
+          });
 
           for (const line of parsedItems) {
             const item = itemsById.get(line.salesOrderItemId);
@@ -1213,6 +1239,7 @@ export class SalesOrdersService {
                   salesOrderItemId: item.salesOrderItemId,
 
                   quantity: item.quantity.toString(),
+                  ...(item.packageCode ? { packageCode: item.packageCode, enteredQuantity: item.enteredQuantity } : {}),
                 })),
               },
             }),
@@ -1456,13 +1483,13 @@ export class SalesOrdersService {
     organizationId: string, salesOrderId: string, userId: string,
     dto: MoveSalesAllocationDto, stage: 'pick' | 'pack' | 'stage',
   ) {
-    const quantity = this.parsePositiveQuantity(dto.quantity);
+
     return this.runSerializableTransaction(() => this.prisma.$transaction(async tx => {
       const order = await tx.salesOrder.findFirst({
         where: { id: salesOrderId, organizationId },
         select: { id: true, warehouseId: true, status: true,
           warehouse: { select: { isActive: true } },
-          items: { select: { id: true, productId: true, reservedQuantity: true } } },
+          items: { select: { id: true, productId: true, reservedQuantity: true, packageSnapshot: true } } },
       });
       if (!order) throw new NotFoundException('Sales order not found in this organization');
       if (!order.warehouse.isActive || ![
@@ -1472,6 +1499,8 @@ export class SalesOrdersService {
       }
       const item = order.items.find(row => row.id === dto.salesOrderItemId);
       if (!item) throw new BadRequestException('Item does not belong to this sales order');
+      const quantity = this.parsePositiveQuantity(dto.packageCode === undefined ? dto.quantity :
+        convertQuantity(frozenPackage(item.packageSnapshot, dto.packageCode), dto.quantity, dto.serialNumbers !== undefined));
       await lockStock(tx, order.warehouseId, item.productId);
       const ctx = { organizationId, userId, orderId: order.id };
       if (dto.serialNumbers === undefined) await guardSerialAllocation(tx, item, dto.fromLocationId);
@@ -1483,6 +1512,7 @@ export class SalesOrdersService {
         action: stage === 'pick' ? AUDIT_ACTION.SALES_ORDER_PICKED : stage === 'pack' ? AUDIT_ACTION.SALES_ORDER_PACKED : AUDIT_ACTION.SALES_ORDER_STAGED,
         entityType: AUDIT_ENTITY_TYPE.SALES_ORDER, entityId: order.id,
         metadata: { salesOrderItemId: item.id, fromLocationId: dto.fromLocationId,
+          ...(dto.packageCode ? { packageCode: dto.packageCode, enteredQuantity: dto.quantity } : {}),
           toLocationId: dto.toLocationId, quantity: quantity.toString(), ...(result.lots ? { lots: result.lots } : {}) },
       }) });
       return result;

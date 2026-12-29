@@ -1,5 +1,6 @@
 "use client";
 
+import { OrderUnit } from "@/features/units/snapshot";
 import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -61,6 +62,7 @@ export function FulfillSalesOrderForm({ organizationId, salesOrder }: Props) {
           <div className="space-y-2">
             <Label>Fulfill</Label>
 
+            <OrderUnit value={item.packageSnapshot} name={`unit-${item.id}`} />
             <Input name={`fulfill-${item.id}`} placeholder="0.000" />
           </div>
         </div>

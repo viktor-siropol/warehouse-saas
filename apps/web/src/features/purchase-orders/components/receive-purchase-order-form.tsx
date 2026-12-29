@@ -1,5 +1,6 @@
 "use client";
 
+import { OrderUnit } from "@/features/units/snapshot";
 import { useActionState } from "react";
 import { LotSelect } from "@/features/lot-workflow/fields";
 import type { LotsByProduct } from "@/features/lot-workflow/types";
@@ -69,7 +70,8 @@ export function ReceivePurchaseOrderForm({
             <div className="space-y-2">
               <Label>Receive</Label>
 
-              <Input name={`quantity-${item.id}`} placeholder="0.000" />
+              <OrderUnit value={item.packageSnapshot} name={`unit-${item.id}`} />
+            <Input name={`quantity-${item.id}`} placeholder="0.000" />
               <LotSelect lots={lots[item.product.id] ?? []} name={`lot-${item.id}`} />
               <Field label="Receiving location (optional)"><select name={`receiving-${item.id}`} className={selectClass} defaultValue="">
                 <option value="">Unallocated stock</option>{receivingLocations.map(row => <option key={row.id} value={row.id}>{row.code}</option>)}

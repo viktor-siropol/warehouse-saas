@@ -1,3 +1,4 @@
+import { PackageNote } from "@/features/units/snapshot";
 import { PageHeader } from "@/components/layout/page-header";
 
 import { Badge } from "@/components/ui/badge";
@@ -154,7 +155,7 @@ export default async function PurchaseOrderPage({ params }: Props) {
                 </TableCell>
 
                 <TableCell className="font-medium">
-                  {item.product.name}
+                  {item.product.name}<PackageNote value={item.packageSnapshot} />
                 </TableCell>
 
                 <TableCell className="text-right font-mono">

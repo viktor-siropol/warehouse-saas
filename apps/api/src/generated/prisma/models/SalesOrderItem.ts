@@ -65,6 +65,7 @@ export type SalesOrderItemMaxAggregateOutputType = {
 }
 
 export type SalesOrderItemCountAggregateOutputType = {
+  packageSnapshot: number
   id: number
   salesOrderId: number
   productId: number
@@ -117,6 +118,7 @@ export type SalesOrderItemMaxAggregateInputType = {
 }
 
 export type SalesOrderItemCountAggregateInputType = {
+  packageSnapshot?: true
   id?: true
   salesOrderId?: true
   productId?: true
@@ -216,6 +218,7 @@ export type SalesOrderItemGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 export type SalesOrderItemGroupByOutputType = {
+  packageSnapshot: runtime.JsonValue | null
   id: string
   salesOrderId: string
   productId: string
@@ -251,6 +254,7 @@ export type SalesOrderItemWhereInput = {
   AND?: Prisma.SalesOrderItemWhereInput | Prisma.SalesOrderItemWhereInput[]
   OR?: Prisma.SalesOrderItemWhereInput[]
   NOT?: Prisma.SalesOrderItemWhereInput | Prisma.SalesOrderItemWhereInput[]
+  packageSnapshot?: Prisma.JsonNullableFilter<"SalesOrderItem">
   id?: Prisma.UuidFilter<"SalesOrderItem"> | string
   salesOrderId?: Prisma.UuidFilter<"SalesOrderItem"> | string
   productId?: Prisma.UuidFilter<"SalesOrderItem"> | string
@@ -267,6 +271,7 @@ export type SalesOrderItemWhereInput = {
 }
 
 export type SalesOrderItemOrderByWithRelationInput = {
+  packageSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   salesOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
@@ -288,6 +293,7 @@ export type SalesOrderItemWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.SalesOrderItemWhereInput | Prisma.SalesOrderItemWhereInput[]
   OR?: Prisma.SalesOrderItemWhereInput[]
   NOT?: Prisma.SalesOrderItemWhereInput | Prisma.SalesOrderItemWhereInput[]
+  packageSnapshot?: Prisma.JsonNullableFilter<"SalesOrderItem">
   salesOrderId?: Prisma.UuidFilter<"SalesOrderItem"> | string
   productId?: Prisma.UuidFilter<"SalesOrderItem"> | string
   orderedQuantity?: Prisma.DecimalFilter<"SalesOrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -303,6 +309,7 @@ export type SalesOrderItemWhereUniqueInput = Prisma.AtLeast<{
 }, "id" | "salesOrderId_productId">
 
 export type SalesOrderItemOrderByWithAggregationInput = {
+  packageSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   salesOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
@@ -323,6 +330,7 @@ export type SalesOrderItemScalarWhereWithAggregatesInput = {
   AND?: Prisma.SalesOrderItemScalarWhereWithAggregatesInput | Prisma.SalesOrderItemScalarWhereWithAggregatesInput[]
   OR?: Prisma.SalesOrderItemScalarWhereWithAggregatesInput[]
   NOT?: Prisma.SalesOrderItemScalarWhereWithAggregatesInput | Prisma.SalesOrderItemScalarWhereWithAggregatesInput[]
+  packageSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"SalesOrderItem">
   id?: Prisma.UuidWithAggregatesFilter<"SalesOrderItem"> | string
   salesOrderId?: Prisma.UuidWithAggregatesFilter<"SalesOrderItem"> | string
   productId?: Prisma.UuidWithAggregatesFilter<"SalesOrderItem"> | string
@@ -335,6 +343,7 @@ export type SalesOrderItemScalarWhereWithAggregatesInput = {
 }
 
 export type SalesOrderItemCreateInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   orderedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -349,6 +358,7 @@ export type SalesOrderItemCreateInput = {
 }
 
 export type SalesOrderItemUncheckedCreateInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   salesOrderId: string
   productId: string
@@ -363,6 +373,7 @@ export type SalesOrderItemUncheckedCreateInput = {
 }
 
 export type SalesOrderItemUpdateInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -377,6 +388,7 @@ export type SalesOrderItemUpdateInput = {
 }
 
 export type SalesOrderItemUncheckedUpdateInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -391,6 +403,7 @@ export type SalesOrderItemUncheckedUpdateInput = {
 }
 
 export type SalesOrderItemCreateManyInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   salesOrderId: string
   productId: string
@@ -403,6 +416,7 @@ export type SalesOrderItemCreateManyInput = {
 }
 
 export type SalesOrderItemUpdateManyMutationInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -413,6 +427,7 @@ export type SalesOrderItemUpdateManyMutationInput = {
 }
 
 export type SalesOrderItemUncheckedUpdateManyInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -440,6 +455,7 @@ export type SalesOrderItemSalesOrderIdProductIdCompoundUniqueInput = {
 }
 
 export type SalesOrderItemCountOrderByAggregateInput = {
+  packageSnapshot?: Prisma.SortOrder
   id?: Prisma.SortOrder
   salesOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
@@ -607,6 +623,7 @@ export type SalesOrderItemUpdateOneRequiredWithoutLocationAllocationsNestedInput
 }
 
 export type SalesOrderItemCreateWithoutProductInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   orderedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -620,6 +637,7 @@ export type SalesOrderItemCreateWithoutProductInput = {
 }
 
 export type SalesOrderItemUncheckedCreateWithoutProductInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   salesOrderId: string
   orderedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -662,6 +680,7 @@ export type SalesOrderItemScalarWhereInput = {
   AND?: Prisma.SalesOrderItemScalarWhereInput | Prisma.SalesOrderItemScalarWhereInput[]
   OR?: Prisma.SalesOrderItemScalarWhereInput[]
   NOT?: Prisma.SalesOrderItemScalarWhereInput | Prisma.SalesOrderItemScalarWhereInput[]
+  packageSnapshot?: Prisma.JsonNullableFilter<"SalesOrderItem">
   id?: Prisma.UuidFilter<"SalesOrderItem"> | string
   salesOrderId?: Prisma.UuidFilter<"SalesOrderItem"> | string
   productId?: Prisma.UuidFilter<"SalesOrderItem"> | string
@@ -674,6 +693,7 @@ export type SalesOrderItemScalarWhereInput = {
 }
 
 export type SalesOrderItemCreateWithoutSalesOrderInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   orderedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -687,6 +707,7 @@ export type SalesOrderItemCreateWithoutSalesOrderInput = {
 }
 
 export type SalesOrderItemUncheckedCreateWithoutSalesOrderInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   productId: string
   orderedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -726,6 +747,7 @@ export type SalesOrderItemUpdateManyWithWhereWithoutSalesOrderInput = {
 }
 
 export type SalesOrderItemCreateWithoutFulfillmentItemsInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   orderedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -739,6 +761,7 @@ export type SalesOrderItemCreateWithoutFulfillmentItemsInput = {
 }
 
 export type SalesOrderItemUncheckedCreateWithoutFulfillmentItemsInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   salesOrderId: string
   productId: string
@@ -768,6 +791,7 @@ export type SalesOrderItemUpdateToOneWithWhereWithoutFulfillmentItemsInput = {
 }
 
 export type SalesOrderItemUpdateWithoutFulfillmentItemsInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -781,6 +805,7 @@ export type SalesOrderItemUpdateWithoutFulfillmentItemsInput = {
 }
 
 export type SalesOrderItemUncheckedUpdateWithoutFulfillmentItemsInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -794,6 +819,7 @@ export type SalesOrderItemUncheckedUpdateWithoutFulfillmentItemsInput = {
 }
 
 export type SalesOrderItemCreateWithoutLocationAllocationsInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   orderedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -807,6 +833,7 @@ export type SalesOrderItemCreateWithoutLocationAllocationsInput = {
 }
 
 export type SalesOrderItemUncheckedCreateWithoutLocationAllocationsInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   salesOrderId: string
   productId: string
@@ -836,6 +863,7 @@ export type SalesOrderItemUpdateToOneWithWhereWithoutLocationAllocationsInput = 
 }
 
 export type SalesOrderItemUpdateWithoutLocationAllocationsInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -849,6 +877,7 @@ export type SalesOrderItemUpdateWithoutLocationAllocationsInput = {
 }
 
 export type SalesOrderItemUncheckedUpdateWithoutLocationAllocationsInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -862,6 +891,7 @@ export type SalesOrderItemUncheckedUpdateWithoutLocationAllocationsInput = {
 }
 
 export type SalesOrderItemCreateManyProductInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   salesOrderId: string
   orderedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -873,6 +903,7 @@ export type SalesOrderItemCreateManyProductInput = {
 }
 
 export type SalesOrderItemUpdateWithoutProductInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -886,6 +917,7 @@ export type SalesOrderItemUpdateWithoutProductInput = {
 }
 
 export type SalesOrderItemUncheckedUpdateWithoutProductInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   orderedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -899,6 +931,7 @@ export type SalesOrderItemUncheckedUpdateWithoutProductInput = {
 }
 
 export type SalesOrderItemUncheckedUpdateManyWithoutProductInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   orderedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -910,6 +943,7 @@ export type SalesOrderItemUncheckedUpdateManyWithoutProductInput = {
 }
 
 export type SalesOrderItemCreateManySalesOrderInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: string
   productId: string
   orderedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -921,6 +955,7 @@ export type SalesOrderItemCreateManySalesOrderInput = {
 }
 
 export type SalesOrderItemUpdateWithoutSalesOrderInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -934,6 +969,7 @@ export type SalesOrderItemUpdateWithoutSalesOrderInput = {
 }
 
 export type SalesOrderItemUncheckedUpdateWithoutSalesOrderInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   orderedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -947,6 +983,7 @@ export type SalesOrderItemUncheckedUpdateWithoutSalesOrderInput = {
 }
 
 export type SalesOrderItemUncheckedUpdateManyWithoutSalesOrderInput = {
+  packageSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   orderedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -998,6 +1035,7 @@ export type SalesOrderItemCountOutputTypeCountLocationAllocationsArgs<ExtArgs ex
 
 
 export type SalesOrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  packageSnapshot?: boolean
   id?: boolean
   salesOrderId?: boolean
   productId?: boolean
@@ -1015,6 +1053,7 @@ export type SalesOrderItemSelect<ExtArgs extends runtime.Types.Extensions.Intern
 }, ExtArgs["result"]["salesOrderItem"]>
 
 export type SalesOrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  packageSnapshot?: boolean
   id?: boolean
   salesOrderId?: boolean
   productId?: boolean
@@ -1029,6 +1068,7 @@ export type SalesOrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Type
 }, ExtArgs["result"]["salesOrderItem"]>
 
 export type SalesOrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  packageSnapshot?: boolean
   id?: boolean
   salesOrderId?: boolean
   productId?: boolean
@@ -1043,6 +1083,7 @@ export type SalesOrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
 }, ExtArgs["result"]["salesOrderItem"]>
 
 export type SalesOrderItemSelectScalar = {
+  packageSnapshot?: boolean
   id?: boolean
   salesOrderId?: boolean
   productId?: boolean
@@ -1054,7 +1095,7 @@ export type SalesOrderItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SalesOrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "salesOrderId" | "productId" | "orderedQuantity" | "reservedQuantity" | "fulfilledQuantity" | "unitPrice" | "createdAt" | "updatedAt", ExtArgs["result"]["salesOrderItem"]>
+export type SalesOrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"packageSnapshot" | "id" | "salesOrderId" | "productId" | "orderedQuantity" | "reservedQuantity" | "fulfilledQuantity" | "unitPrice" | "createdAt" | "updatedAt", ExtArgs["result"]["salesOrderItem"]>
 export type SalesOrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -1080,6 +1121,7 @@ export type $SalesOrderItemPayload<ExtArgs extends runtime.Types.Extensions.Inte
     locationAllocations: Prisma.$SalesLocationAllocationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    packageSnapshot: runtime.JsonValue | null
     id: string
     salesOrderId: string
     productId: string
@@ -1172,8 +1214,8 @@ export interface SalesOrderItemDelegate<ExtArgs extends runtime.Types.Extensions
    * // Get first 10 SalesOrderItems
    * const salesOrderItems = await prisma.salesOrderItem.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const salesOrderItemWithIdOnly = await prisma.salesOrderItem.findMany({ select: { id: true } })
+   * // Only select the `packageSnapshot`
+   * const salesOrderItemWithPackageSnapshotOnly = await prisma.salesOrderItem.findMany({ select: { packageSnapshot: true } })
    * 
    */
   findMany<T extends SalesOrderItemFindManyArgs>(args?: Prisma.SelectSubset<T, SalesOrderItemFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesOrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1217,9 +1259,9 @@ export interface SalesOrderItemDelegate<ExtArgs extends runtime.Types.Extensions
    *   ]
    * })
    * 
-   * // Create many SalesOrderItems and only return the `id`
-   * const salesOrderItemWithIdOnly = await prisma.salesOrderItem.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many SalesOrderItems and only return the `packageSnapshot`
+   * const salesOrderItemWithPackageSnapshotOnly = await prisma.salesOrderItem.createManyAndReturn({
+   *   select: { packageSnapshot: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1308,9 +1350,9 @@ export interface SalesOrderItemDelegate<ExtArgs extends runtime.Types.Extensions
    *   ]
    * })
    * 
-   * // Update zero or more SalesOrderItems and only return the `id`
-   * const salesOrderItemWithIdOnly = await prisma.salesOrderItem.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more SalesOrderItems and only return the `packageSnapshot`
+   * const salesOrderItemWithPackageSnapshotOnly = await prisma.salesOrderItem.updateManyAndReturn({
+   *   select: { packageSnapshot: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1516,6 +1558,7 @@ export interface Prisma__SalesOrderItemClient<T, Null = never, ExtArgs extends r
  * Fields of the SalesOrderItem model
  */
 export interface SalesOrderItemFieldRefs {
+  readonly packageSnapshot: Prisma.FieldRef<"SalesOrderItem", 'Json'>
   readonly id: Prisma.FieldRef<"SalesOrderItem", 'String'>
   readonly salesOrderId: Prisma.FieldRef<"SalesOrderItem", 'String'>
   readonly productId: Prisma.FieldRef<"SalesOrderItem", 'String'>

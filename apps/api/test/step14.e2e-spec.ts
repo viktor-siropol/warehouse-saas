@@ -234,6 +234,257 @@ describe('Warehouse API integration', () => {
 
   // Step 14 business integration tests
 
+  async function inbound19() {
+    const { supplier, warehouse, product } = await createBusinessFixture();
+    const units = '/products/' + product.id + '/units';
+    await postAsOwner(units, { baseCode: 'EA' }).expect(201);
+    const pack = (await postAsOwner(units + '/packages',
+      { code: 'CASE', version: 0, wholeOnly: true, basePerUnit: '12' }).expect(201)).body.packages[0];
+    const po = (await postAsOwner('/purchase-orders',
+      { supplierId: supplier.id, warehouseId: warehouse.id, currency: 'PLN' }).expect(201)).body;
+    const path = '/purchase-orders/' + po.id;
+    const item = { productId: product.id, packageCode: 'CASE', orderedQuantity: '2', unitCost: '30.00' };
+    const direct = '/warehouses/' + warehouse.id + '/inventory/receipts';
+    return { product, warehouse, units, pack, path, item, direct };
+  }
+
+  it('inbound units preserve the price and original case after deactivation', async () => {
+    const { path, item, pack, units } = await inbound19();
+    const row = (await postAsOwner(path + '/items', item).expect(201)).body;
+    expect(row).toMatchObject({ orderedQuantity: '24', unitCost: '2.5', packageSnapshot: { code: 'CASE', basePerUnit: '12' } });
+    await postAsOwner(path + '/submit').expect(201);
+    await request(app.getHttpServer()).patch('/organizations/' + organizationA + units + '/packages/' + pack.id)
+      .set('Authorization', 'Bearer ' + tokenA).send({ version: 1, wholeOnly: true, basePerUnit: '8', isActive: false }).expect(200);
+    const line = { purchaseOrderItemId: row.id, packageCode: 'CASE', quantity: '1' };
+    const receive = (input: object) => postAsOwner(path + '/receipts', { items: [input] });
+    await receive({ ...line, packageCode: 'OTHER' }).expect(400);
+    expect((await receive(line).expect(201)).body.status).toBe('PARTIALLY_RECEIVED');
+    expect((await getAsOwner(path).expect(200)).body.items[0].receivedQuantity).toBe('12');
+    await receive({ ...line, quantity: '2' }).expect(409);
+    expect((await receive(line).expect(201)).body.status).toBe('RECEIVED');
+  });
+
+  it('inbound units reject invalid cost and package requests without creating a line', async () => {
+    const { path, item } = await inbound19();
+    for (const patch of [{ unitCost: '10' }, { orderedQuantity: '1.5' }, { packageCode: 'BOX' }, { packageCode: null }]) {
+      await postAsOwner(path + '/items', { ...item, ...patch }).expect(400);
+    }
+    expect((await getAsOwner(path).expect(200)).body.items).toHaveLength(0);
+  });
+
+  it('inbound units count exact serials in base units for a named lot', async () => {
+    const { product, direct, warehouse } = await inbound19();
+    const lot = (await postAsOwner('/products/' + product.id + '/lots', { code: 'CASE-A' }).expect(201)).body;
+    const input = { productId: product.id, packageCode: 'CASE', quantity: '1', lotId: lot.id };
+    await postAsOwner(direct, { ...input, serialNumbers: ['ONLY-ONE'] }).expect(400);
+    const db = await getPrisma();
+    const where = { productId: product.id, warehouseId: warehouse.id };
+    expect(await db.inventory.count({ where })).toBe(0);
+    const serialNumbers = Array.from({ length: 12 }, () => randomUUID());
+    await postAsOwner(direct, { ...input, serialNumbers }).expect(201);
+    expect(await db.productSerial.count({ where: { ...where, lotId: lot.id } })).toBe(12);
+    expect((await db.inventory.findFirstOrThrow({ where })).quantity.toString()).toBe('12');
+  });
+
+  it('inbound units isolate package codes by product and reject partial cases', async () => {
+    const { product, direct } = await inbound19();
+    const other = await createBusinessFixture();
+    await postAsOwner(direct, { productId: other.product.id, quantity: '1', packageCode: 'CASE' }).expect(400);
+    await postAsOwner(direct, { productId: product.id, quantity: '0.5', packageCode: 'CASE' }).expect(400);
+  });
+
+  it('inbound units serialize receipts competing for the last cases', async () => {
+    const { path, item } = await inbound19();
+    const row = (await postAsOwner(path + '/items', item).expect(201)).body;
+    await postAsOwner(path + '/submit').expect(201);
+    const receive = () => postAsOwner(path + '/receipts', {
+      items: [{ purchaseOrderItemId: row.id, packageCode: 'CASE', quantity: '2' }],
+    });
+    const results = await Promise.all([receive(), receive()]);
+    expect(results.map(r => r.status).sort()).toEqual([201, 409]);
+    expect((await getAsOwner(path).expect(200)).body.items[0].receivedQuantity).toBe('24');
+  });
+
+  async function outbound19(f: Awaited<ReturnType<typeof createBusinessFixture>>) {
+    const units = '/products/' + f.product.id + '/units';
+    await postAsOwner(units, { baseCode: 'EA' }).expect(201);
+    const pack = (await postAsOwner(units + '/packages',
+      { code: 'BOX', basePerUnit: '3', wholeOnly: true, version: 0 }).expect(201)).body.packages[0];
+    const so = (await postAsOwner('/sales-orders', {
+      warehouseId: f.warehouse.id, customerId: f.customer.id, currency: 'PLN',
+    }).expect(201)).body;
+    const base = '/sales-orders/' + so.id;
+    const data = { productId: f.product.id, packageCode: 'BOX', orderedQuantity: '1', unitPrice: '15.00' };
+    async function confirm() {
+      const row = (await postAsOwner(base + '/items', data).expect(201)).body;
+      expect(row).toMatchObject({ orderedQuantity: '3', unitPrice: '5', packageSnapshot: { code: 'BOX', basePerUnit: '3' } });
+      await postAsOwner(base + '/confirm').expect(201);
+      return { salesOrderItemId: row.id as string, packageCode: 'BOX', quantity: '1' };
+    }
+    return { base, units, data, pack, confirm };
+  }
+
+  it('outbound units use the order snapshot after a package change and never convert base amounts twice', async () => {
+    const f = await createBusinessFixture();
+    const order = await outbound19(f);
+    await postAsOwner('/warehouses/' + f.warehouse.id + '/inventory/receipts', {
+      productId: f.product.id, quantity: '6',
+    }).expect(201);
+    const line = await order.confirm();
+    await request(app.getHttpServer()).patch('/organizations/' + organizationA + order.units + '/packages/' + order.pack.id)
+      .set('Authorization', 'Bearer ' + tokenA).send({ version: 1, wholeOnly: true, basePerUnit: '6', isActive: false }).expect(200);
+    await postAsOwner(order.base + '/reservations', { items: [{ ...line, packageCode: 'CASE' }] }).expect(400);
+    await postAsOwner(order.base + '/reservations', { items: [line] }).expect(201);
+    expect((await getAsOwner(order.base).expect(200)).body.items[0].reservedQuantity).toBe('3');
+    await postAsOwner(order.base + '/fulfillments', { items: [{ salesOrderItemId: line.salesOrderItemId, quantity: '3' }] }).expect(201);
+    expect(Number((await readInventory(f.warehouse.id, f.product.id, 'locations')).quantity)).toBe(3);
+  });
+
+  it('outbound units reject unknown packages, partial boxes and nonrepresentable unit prices', async () => {
+    const order = await outbound19(await createBusinessFixture());
+    for (const patch of [{ unitPrice: '10' }, { orderedQuantity: '0.5' }, { packageCode: 'WRONG' }, { packageCode: null }]) {
+      await postAsOwner(order.base + '/items', { ...order.data, ...patch }).expect(400);
+    }
+    expect((await getAsOwner(order.base).expect(200)).body.items).toHaveLength(0);
+  });
+
+  it('outbound units apply FEFO across lots for one box', async () => {
+    const f = await createBusinessFixture();
+    const { base, confirm } = await outbound19(f);
+    const bin = await createFlowLocation(f.warehouse.id, 'U-FEFO', 'STORAGE');
+    const early = await createFefoLot(f, bin, 'U-EARLY', '2', '2090-01-01');
+    const late = await createFefoLot(f, bin, 'U-LATE', '5', '2091-01-01');
+    const line = await confirm();
+    await postAsOwner(base + '/reservations', { items: [{ ...line, fefo: true }] }).expect(201);
+    const db = await getPrisma();
+    const rows = await db.salesLotAllocation.findMany({ where: { salesOrderItemId: line.salesOrderItemId } });
+    expect(rows.map(r => [r.lotId, r.quantity.toString()])).toEqual(expect.arrayContaining([[early, '2'], [late, '1']]));
+  });
+
+  it('outbound units pick pack stage and ship exactly three serialized units in one box', async () => {
+    const { fixture, bin, pick, pack, ship, lotId } = await serialOrderFixture(true);
+    const { base, confirm } = await outbound19(fixture);
+    const line = { ...await confirm(), lotId, serialNumbers: ['SO-001', 'SO-002', 'SO-003'] };
+    await postAsOwner(base + '/reservations', { items: [{ ...line, locationId: bin, serialNumbers: ['SO-001'] }] }).expect(400);
+    await postAsOwner(base + '/reservations', { items: [{ ...line, locationId: bin }] }).expect(201);
+    for (const [step, fromLocationId, toLocationId] of [['picks', bin, pick], ['packs', pick, pack], ['shipping-staging', pack, ship]]) {
+      await postAsOwner(base + '/' + step, { ...line, fromLocationId, toLocationId }).expect(201);
+    }
+    await postAsOwner(base + '/shipments', { items: [line] }).expect(201);
+    const db = await getPrisma();
+    expect(await db.productSerial.count({ where: { productId: fixture.product.id, status: 'SHIPPED' } })).toBe(3);
+  });
+
+  it('outbound units convert issues, signed adjustments and transfers exactly once', async () => {
+    const f = await createBusinessFixture();
+    const other = await createBusinessFixture();
+    await outbound19(f);
+    const root = '/warehouses/' + f.warehouse.id + '/inventory/';
+    const data = { productId: f.product.id, packageCode: 'BOX' };
+    await postAsOwner(root + 'receipts', { ...data, quantity: '4' }).expect(201);
+    await postAsOwner(root + 'issues', { ...data, quantity: '1' }).expect(201);
+    await postAsOwner(root + 'adjustments', { ...data, delta: '-1', note: 'Outbound box correction' }).expect(201);
+    await postAsOwner('/inventory/transfers', { ...data, fromWarehouseId: f.warehouse.id, toWarehouseId: other.warehouse.id, quantity: '1' }).expect(201);
+    for (const id of [f.warehouse.id, other.warehouse.id]) {
+      expect(Number((await readInventory(id, f.product.id, 'locations')).quantity)).toBe(3);
+    }
+  });
+
+  it('outbound units allow one competing reservation for the same box', async () => {
+    const f = await createBusinessFixture();
+    const order = await outbound19(f);
+    await postAsOwner('/warehouses/' + f.warehouse.id + '/inventory/receipts', { productId: f.product.id, quantity: '6' }).expect(201);
+    const line = await order.confirm();
+    const reserve = () => postAsOwner(order.base + '/reservations', { items: [line] });
+    const results = await Promise.all([reserve(), reserve()]);
+    expect(results.map(r => r.status).sort()).toEqual([201, 409]);
+    expect(Number((await readInventory(f.warehouse.id, f.product.id, 'locations')).reservedQuantity)).toBe(3);
+  });
+
+  async function unitFixture19() {
+    const { product } = await createBusinessFixture();
+    const path = '/products/' + product.id + '/units';
+    await postAsOwner(path, { baseCode: 'EA' }).expect(201);
+    const pack = { code: 'CASE', version: 0, wholeOnly: true, basePerUnit: '12' };
+    return { product, path, pack };
+  }
+
+  it('unit profile creates a base and refuses a second definition', async () => {
+    const { path } = await unitFixture19();
+    await postAsOwner(path, { baseCode: 'KG' }).expect(409);
+    expect((await getAsOwner(path).expect(200)).body).toMatchObject({ version: 0, baseCode: 'EA', packages: [] });
+  });
+
+  it('unit profile converts exact packages and preserves inventory', async () => {
+    const { product, path, pack } = await unitFixture19();
+    const db = await getPrisma();
+    const where = { productId: product.id };
+    const before = await db.inventory.findMany({ where });
+    await postAsOwner(path + '/packages', pack).expect(201);
+    const input = { code: 'CASE', quantity: '2', serialized: false };
+    const response = await postAsOwner(path + '/preview', input).expect(200);
+    expect(response.body).toMatchObject({ baseQuantity: '24', baseCode: 'EA', version: 1 });
+    await postAsOwner(path + '/preview', { ...input, quantity: '0.5' }).expect(400);
+    await postAsOwner(path + '/preview', { ...input, code: 'EA', serialized: true, quantity: '1.5' }).expect(400);
+    expect(await db.inventory.findMany({ where })).toEqual(before);
+  });
+
+  it('unit profile refuses invalid requests and rolls back duplicates', async () => {
+    const { path, pack } = await unitFixture19();
+    const url = path + '/packages';
+    for (const patch of [{ code: 'EA' }, { code: 'case' }, { basePerUnit: '0' },
+      { basePerUnit: '0.0001' }, { basePerUnit: 'NaN' }, { organizationId: organizationB }]) {
+      await postAsOwner(url, { ...pack, ...patch }).expect(400);
+    }
+    await postAsOwner(url, pack).expect(201);
+    await postAsOwner(url, { ...pack, version: 1 }).expect(409);
+    expect((await getAsOwner(path).expect(200)).body.version).toBe(1);
+  });
+
+  it('unit profile edits a package, rejects stale changes and disables conversion', async () => {
+    const { path, pack } = await unitFixture19();
+    const result = await postAsOwner(path + '/packages', pack).expect(201);
+    const url = '/organizations/' + organizationA + path + '/packages/' + result.body.packages[0].id;
+    const edit = (version: number, isActive: boolean) => request(app.getHttpServer())
+      .patch(url).set('Authorization', 'Bearer ' + tokenA)
+      .send({ version, basePerUnit: '8', wholeOnly: true, isActive });
+    await edit(0, true).expect(409);
+    await edit(1, true).expect(200);
+    const preview = () => postAsOwner(path + '/preview', { code: 'CASE', quantity: '2', serialized: false });
+    expect((await preview().expect(200)).body.baseQuantity).toBe('16');
+    await edit(2, false).expect(200);
+    await preview().expect(400);
+  });
+
+  it('unit profile isolates tenants and limits workers to read operations', async () => {
+    const { path, pack } = await unitFixture19();
+    const url = '/organizations/' + organizationA + path;
+    const auth = 'Bearer ' + tokenB;
+    const server = app.getHttpServer();
+    await request(server).get(url).expect(401);
+    await request(server).get(url).set('Authorization', auth).expect(403);
+    await request(server).get('/organizations/' + organizationB + path).set('Authorization', auth).expect(404);
+    const db = await getPrisma();
+    const me = await request(server).get('/auth/me').set('Authorization', auth).expect(200);
+    const userId = (me.body.user ?? me.body).id;
+    await db.membership.create({ data: { userId, organizationId: organizationA, role: 'WORKER' } });
+    try {
+      await request(server).get(url).set('Authorization', auth).expect(200);
+      await request(server).post(url + '/packages').set('Authorization', auth).send(pack).expect(403);
+    } finally {
+      await db.membership.delete({ where: { userId_organizationId: { userId, organizationId: organizationA } } });
+    }
+  });
+
+  it('unit profile accepts one competing change with a single additional audit event', async () => {
+    const { path, pack, product } = await unitFixture19();
+    const results = await Promise.all(['CASE', 'PALLET'].map(code => postAsOwner(path + '/packages', { ...pack, code })));
+    expect(results.map(r => r.status).sort()).toEqual([201, 409]);
+    const db = await getPrisma();
+    expect(await db.auditLog.count({ where: { organizationId: organizationA, entityId: product.id, action: 'UNIT_PROFILE_CHANGED' } })).toBe(2);
+    expect((await getAsOwner(path).expect(200)).body.packages).toHaveLength(1);
+  });
+
   async function getPrisma() {
     const { PrismaService } = await import(
       '../dist/prisma/prisma.service.js'

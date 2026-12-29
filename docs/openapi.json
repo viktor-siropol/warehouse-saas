@@ -55,6 +55,12 @@
           "orderedQuantity": {
             "type": "string"
           },
+          "packageCode": {
+            "description": "When present, orderedQuantity and unitCost are per package",
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
+            "type": "string"
+          },
           "productId": {
             "format": "uuid",
             "type": "string"
@@ -75,6 +81,12 @@
           "orderedQuantity": {
             "type": "string"
           },
+          "packageCode": {
+            "description": "If set, orderedQuantity and unitPrice are per package.",
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
+            "type": "string"
+          },
           "productId": {
             "format": "uuid",
             "type": "string"
@@ -87,6 +99,36 @@
           "productId",
           "orderedQuantity",
           "unitPrice"
+        ],
+        "type": "object"
+      },
+      "AddUnitPackageDto": {
+        "properties": {
+          "basePerUnit": {
+            "example": "12",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$",
+            "type": "string"
+          },
+          "code": {
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
+            "type": "string"
+          },
+          "version": {
+            "example": 0,
+            "maximum": 2147483646,
+            "minimum": 0,
+            "type": "number"
+          },
+          "wholeOnly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "basePerUnit",
+          "wholeOnly",
+          "code"
         ],
         "type": "object"
       },
@@ -106,6 +148,12 @@
           "note": {
             "maxLength": 500,
             "minLength": 3,
+            "type": "string"
+          },
+          "packageCode": {
+            "description": "Quantity in packages. Omit for base units.",
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
             "type": "string"
           },
           "productId": {
@@ -846,6 +894,19 @@
         "required": [
           "code",
           "name"
+        ],
+        "type": "object"
+      },
+      "CreateUnitProfileDto": {
+        "properties": {
+          "baseCode": {
+            "example": "EA",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseCode"
         ],
         "type": "object"
       },
@@ -1595,6 +1656,34 @@
         ],
         "type": "object"
       },
+      "EditUnitPackageDto": {
+        "properties": {
+          "basePerUnit": {
+            "example": "12",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "example": 0,
+            "maximum": 2147483646,
+            "minimum": 0,
+            "type": "number"
+          },
+          "wholeOnly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "basePerUnit",
+          "wholeOnly",
+          "isActive"
+        ],
+        "type": "object"
+      },
       "FulfillSalesOrderDto": {
         "properties": {
           "items": {
@@ -1619,6 +1708,12 @@
           "lotId": {
             "description": "Optional named lot for physical shipments only",
             "format": "uuid",
+            "type": "string"
+          },
+          "packageCode": {
+            "description": "Quantity in packages. Omit for base units.",
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
             "type": "string"
           },
           "quantity": {
@@ -1764,6 +1859,12 @@
           },
           "note": {
             "maxLength": 500,
+            "type": "string"
+          },
+          "packageCode": {
+            "description": "Quantity in packages. Omit for base units.",
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
             "type": "string"
           },
           "productId": {
@@ -2299,6 +2400,12 @@
           },
           "lotId": {
             "format": "uuid",
+            "type": "string"
+          },
+          "packageCode": {
+            "description": "Quantity in packages. Omit for base units.",
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
             "type": "string"
           },
           "quantity": {
@@ -2932,6 +3039,29 @@
         ],
         "type": "object"
       },
+      "PreviewUnitDto": {
+        "properties": {
+          "code": {
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
+            "type": "string"
+          },
+          "quantity": {
+            "example": "2",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$",
+            "type": "string"
+          },
+          "serialized": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "quantity",
+          "serialized"
+        ],
+        "type": "object"
+      },
       "ProductBarcodeResponseDto": {
         "properties": {
           "createdAt": {
@@ -3231,6 +3361,12 @@
             "description": "Decimal serialized as a string",
             "type": "string"
           },
+          "packageSnapshot": {
+            "additionalProperties": true,
+            "description": "Original package code, baseCode, basePerUnit, wholeOnly, orderedQuantity and unitCost",
+            "nullable": true,
+            "type": "object"
+          },
           "product": {
             "$ref": "#/components/schemas/ProductReferenceResponseDto"
           },
@@ -3248,6 +3384,7 @@
           }
         },
         "required": [
+          "packageSnapshot",
           "id",
           "orderedQuantity",
           "receivedQuantity",
@@ -3350,6 +3487,12 @@
             "description": "Decimal serialized as a string",
             "type": "string"
           },
+          "packageSnapshot": {
+            "additionalProperties": true,
+            "description": "Original package code, baseCode, basePerUnit, wholeOnly, orderedQuantity and unitCost",
+            "nullable": true,
+            "type": "object"
+          },
           "product": {
             "$ref": "#/components/schemas/ProductReferenceResponseDto"
           },
@@ -3363,6 +3506,7 @@
           }
         },
         "required": [
+          "packageSnapshot",
           "id",
           "orderedQuantity",
           "receivedQuantity",
@@ -3677,6 +3821,12 @@
             "maxLength": 500,
             "type": "string"
           },
+          "packageCode": {
+            "description": "When present, quantity is in this package. Omit for base units.",
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
+            "type": "string"
+          },
           "productId": {
             "format": "uuid",
             "type": "string"
@@ -3724,6 +3874,12 @@
         "properties": {
           "lotId": {
             "format": "uuid",
+            "type": "string"
+          },
+          "packageCode": {
+            "description": "When present, quantity is in this package. Omit for base units.",
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
             "type": "string"
           },
           "purchaseOrderItemId": {
@@ -3915,6 +4071,12 @@
           },
           "lotId": {
             "format": "uuid",
+            "type": "string"
+          },
+          "packageCode": {
+            "description": "Quantity in packages. Omit for base units.",
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
             "type": "string"
           },
           "quantity": {
@@ -4148,6 +4310,12 @@
             "description": "Decimal serialized as a string",
             "type": "string"
           },
+          "packageSnapshot": {
+            "additionalProperties": true,
+            "description": "Original package, conversion, quantity and package price",
+            "nullable": true,
+            "type": "object"
+          },
           "product": {
             "$ref": "#/components/schemas/ProductReferenceResponseDto"
           },
@@ -4185,6 +4353,7 @@
           }
         },
         "required": [
+          "packageSnapshot",
           "id",
           "productId",
           "orderedQuantity",
@@ -4345,6 +4514,12 @@
             "description": "Decimal serialized as a string",
             "type": "string"
           },
+          "packageSnapshot": {
+            "additionalProperties": true,
+            "description": "Original package, conversion, quantity and package price",
+            "nullable": true,
+            "type": "object"
+          },
           "product": {
             "$ref": "#/components/schemas/ProductReferenceResponseDto"
           },
@@ -4358,6 +4533,7 @@
           }
         },
         "required": [
+          "packageSnapshot",
           "id",
           "orderedQuantity",
           "reservedQuantity",
@@ -5230,6 +5406,12 @@
             "maxLength": 500,
             "type": "string"
           },
+          "packageCode": {
+            "description": "Quantity in packages. Omit for base units.",
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
+            "type": "string"
+          },
           "productId": {
             "format": "uuid",
             "type": "string"
@@ -5261,6 +5443,94 @@
           "fromWarehouseId",
           "toWarehouseId",
           "quantity"
+        ],
+        "type": "object"
+      },
+      "UnitPackageViewDto": {
+        "properties": {
+          "basePerUnit": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "wholeOnly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "basePerUnit",
+          "wholeOnly",
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "UnitPreviewViewDto": {
+        "properties": {
+          "baseCode": {
+            "type": "string"
+          },
+          "baseQuantity": {
+            "type": "string"
+          },
+          "code": {
+            "example": "CASE",
+            "pattern": "^[A-Z][A-Z0-9_]{0,15}$",
+            "type": "string"
+          },
+          "quantity": {
+            "example": "2",
+            "pattern": "^(0|[1-9][0-9]{0,14})(\\.[0-9]{1,3})?$",
+            "type": "string"
+          },
+          "serialized": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "quantity",
+          "serialized",
+          "baseCode",
+          "baseQuantity",
+          "version"
+        ],
+        "type": "object"
+      },
+      "UnitProfileViewDto": {
+        "properties": {
+          "baseCode": {
+            "type": "string"
+          },
+          "packages": {
+            "items": {
+              "$ref": "#/components/schemas/UnitPackageViewDto"
+            },
+            "type": "array"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "productId",
+          "baseCode",
+          "version",
+          "packages"
         ],
         "type": "object"
       },
@@ -7709,6 +7979,267 @@
         ],
         "tags": [
           "SerialReturns"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/products/{productId}/units": {
+      "get": {
+        "operationId": "UnitsController_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitProfileViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Units"
+        ]
+      },
+      "post": {
+        "operationId": "UnitsController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUnitProfileDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitProfileViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Units"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/products/{productId}/units/packages": {
+      "post": {
+        "operationId": "UnitsController_add",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddUnitPackageDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitProfileViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Units"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/products/{productId}/units/packages/{packageId}": {
+      "patch": {
+        "operationId": "UnitsController_edit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "packageId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditUnitPackageDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitProfileViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Units"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/products/{productId}/units/preview": {
+      "post": {
+        "operationId": "UnitsController_preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewUnitDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitPreviewViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Units"
         ]
       }
     },

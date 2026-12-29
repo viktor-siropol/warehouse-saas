@@ -1,4 +1,5 @@
 import { selectSerialStock, changeSerialStock } from '../product-serials/serial-stock.js';
+import { activePackage, inboundQuantity } from '../units/inbound.js';
 import { parseReceiptSerialNumbers, recordSerialReceipt } from '../product-serials/serial-receiving.js';
 import { recordLotReceipt, debitWarehouseLot, creditWarehouseLot } from '../product-lots/lot-stock.js';
 import {
@@ -131,8 +132,7 @@ export class InventoryService {
     dto: ReceiptStockDto,
     receivingLocationId?: string,
   ) {
-    const quantity = this.parsePositiveQuantity(dto.quantity);
-    const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, quantity);
+
 
     const operationId = randomUUID();
 
@@ -141,6 +141,11 @@ export class InventoryService {
     return this.runStockTransaction(() =>
       this.prisma.$transaction(
         async (tx) => {
+          const pack = dto.packageCode === undefined ? undefined :
+            await activePackage(tx, organizationId, dto.productId, dto.packageCode);
+          const quantity = this.parsePositiveQuantity(pack ?
+            inboundQuantity(pack, dto.quantity, dto.serialNumbers !== undefined) : dto.quantity);
+          const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, quantity);
           const warehouse = await tx.warehouse.findFirst({
             where: {
               id: warehouseId,
@@ -256,6 +261,7 @@ export class InventoryService {
 
               metadata: {
                 warehouseId,
+                ...(pack ? { packageSnapshot: { ...pack, enteredQuantity: dto.quantity } } : {}),
 
                 productId: dto.productId,
 
@@ -295,9 +301,6 @@ export class InventoryService {
     if (dto.serialNumbers === undefined && dto.lotId === undefined && dto.locationId !== undefined) {
       throw new BadRequestException('locationId requires lotId or serialNumbers');
     }
-    const quantity = this.parsePositiveQuantity(dto.quantity);
-    const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, quantity);
-
     const operationId = randomUUID();
 
     const note = this.normalizeOptionalNote(dto.note);
@@ -305,6 +308,11 @@ export class InventoryService {
     return this.runStockTransaction(() =>
       this.prisma.$transaction(
         async (tx) => {
+          const pack = dto.packageCode === undefined ? undefined :
+            await activePackage(tx, organizationId, dto.productId, dto.packageCode);
+          const quantity = this.parsePositiveQuantity(pack ?
+            inboundQuantity(pack, dto.quantity, dto.serialNumbers !== undefined) : dto.quantity);
+          const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, quantity);
           const warehouse = await tx.warehouse.findFirst({
             where: {
               id: warehouseId,
@@ -428,6 +436,7 @@ export class InventoryService {
               entityId: operationId,
 
               metadata: {
+                ...(pack ? { packageSnapshot: { ...pack, enteredQuantity: dto.quantity } } : {}),
                 warehouseId,
 
                 productId: dto.productId,
@@ -467,9 +476,6 @@ export class InventoryService {
     if (dto.serialNumbers === undefined && dto.lotId === undefined && dto.locationId !== undefined) {
       throw new BadRequestException('locationId requires lotId or serialNumbers');
     }
-    const delta = this.parseNonZeroDelta(dto.delta);
-    const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, delta.abs());
-
     const operationId = randomUUID();
 
     const note = dto.note.trim();
@@ -477,6 +483,12 @@ export class InventoryService {
     return this.runStockTransaction(() =>
       this.prisma.$transaction(
         async (tx) => {
+          const pack = dto.packageCode === undefined ? undefined :
+            await activePackage(tx, organizationId, dto.productId, dto.packageCode);
+          const sign = dto.delta.startsWith('-') ? '-' : '';
+          const delta = this.parseNonZeroDelta(pack ?
+            sign + inboundQuantity(pack, dto.delta.slice(sign.length), dto.serialNumbers !== undefined) : dto.delta);
+          const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, delta.abs());
           const warehouse = await tx.warehouse.findFirst({
             where: {
               id: warehouseId,
@@ -657,6 +669,7 @@ export class InventoryService {
               entityId: operationId,
 
               metadata: {
+                ...(pack ? { packageSnapshot: { ...pack, enteredQuantity: dto.delta } } : {}),
                 warehouseId,
 
                 productId: dto.productId,
@@ -700,9 +713,6 @@ export class InventoryService {
       );
     }
 
-    const quantity = this.parsePositiveQuantity(dto.quantity);
-    const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, quantity);
-
     const operationId = randomUUID();
 
     const note = this.normalizeOptionalNote(dto.note);
@@ -710,6 +720,11 @@ export class InventoryService {
     return this.runStockTransaction(() =>
       this.prisma.$transaction(
         async (tx) => {
+          const pack = dto.packageCode === undefined ? undefined :
+            await activePackage(tx, organizationId, dto.productId, dto.packageCode);
+          const quantity = this.parsePositiveQuantity(pack ?
+            inboundQuantity(pack, dto.quantity, dto.serialNumbers !== undefined) : dto.quantity);
+          const serialNumbers = parseReceiptSerialNumbers(dto.serialNumbers, quantity);
           const warehouses = await tx.warehouse.findMany({
             where: {
               organizationId,
@@ -896,6 +911,7 @@ export class InventoryService {
               entityId: operationId,
 
               metadata: {
+                ...(pack ? { packageSnapshot: { ...pack, enteredQuantity: dto.quantity } } : {}),
                 fromWarehouseId: dto.fromWarehouseId,
 
                 toWarehouseId: dto.toWarehouseId,
