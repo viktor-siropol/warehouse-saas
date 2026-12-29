@@ -2887,4 +2887,379 @@ describe('Warehouse API integration', () => {
       expect((await getAsOwner(path).expect(200)).body.status).toBe(settled.status === 200 ? 'RECONCILED' : 'APPROVED');
     });
   }
+
+  async function policyFixture20() {
+    const { product, warehouse } = await createBusinessFixture();
+    const base = '/warehouses/' + warehouse.id + '/inventory/' + product.id;
+    const path = base + '/replenishment-policy';
+    const root = '/organizations/' + organizationA;
+    const input = { version: 0, targetStock: '25.125', safetyStock: '2', dailyDemand: '2',
+      leadTimeDays: 3, reorderPoint: '10' };
+    const save = (changes: object = {}, token = tokenA, org = organizationA) =>
+      request(app.getHttpServer()).put('/organizations/' + org + path)
+        .set('Authorization', 'Bearer ' + token).send({ ...input, ...changes });
+    const read = () => getAsOwner(path);
+    const legacy = () => request(app.getHttpServer()).patch(root + base + '/reorder-point')
+      .set('Authorization', 'Bearer ' + tokenA).send({ reorderPoint: '4' });
+    const db = await getPrisma();
+    const audit = () => db.auditLog.count({ where: { organizationId: organizationA,
+      entityId: product.id, action: 'REPLENISHMENT_POLICY_SAVED' } });
+    return { product, warehouse, input, path, save, read, legacy, audit, db };
+  }
+
+  it('replenishment policy creates, reads and disables without changing balances', async () => {
+    const f = await policyFixture20();
+    await postAsOwner('/warehouses/' + f.warehouse.id + '/inventory/receipts',
+      { productId: f.product.id, quantity: '3.125' }).expect(201);
+    await f.read().expect(404);
+    await f.save().expect(200);
+    expect((await f.read().expect(200)).body).toMatchObject({ ...f.input, version: 1, packageCode: null });
+    await f.save({ version: 1, reorderPoint: '0' }).expect(200);
+    expect((await f.read()).body).toMatchObject({ version: 2, reorderPoint: '0' });
+    const row = await f.db.inventory.findUniqueOrThrow({ where: { warehouseId_productId: {
+      warehouseId: f.warehouse.id, productId: f.product.id } } });
+    expect(row.quantity.toFixed()).toBe('3.125');
+    expect(row.reservedQuantity.toFixed()).toBe('0');
+    expect(await f.audit()).toBe(2);
+  });
+
+  it('replenishment policy validates quantities and target before writes', async () => {
+    const f = await policyFixture20();
+    for (const bad of [{ safetyStock: '-1' }, { dailyDemand: '0.0001' }, { targetStock: '10' },
+      { leadTimeDays: 1.5 }, { version: -1 }, { extra: 'x' }, { packageCode: 'UNKNOWN' },
+      { reorderPoint: '0', targetStock: '8' }]) await f.save(bad).expect(400);
+    await f.read().expect(404);
+    expect(await f.audit()).toBe(0);
+  });
+
+  it('replenishment policy protects version and the legacy reorder endpoint', async () => {
+    const f = await policyFixture20();
+    await f.legacy().expect(200);
+    await f.save().expect(200);
+    await f.legacy().expect(409);
+    await f.save({ reorderPoint: '3' }).expect(409);
+    expect((await f.read()).body).toMatchObject({ version: 1, reorderPoint: '10' });
+    expect(await f.audit()).toBe(1);
+  });
+
+  it('replenishment policy scopes reads and writes to the organization', async () => {
+    const f = await policyFixture20();
+    await f.save().expect(200);
+    const server = app.getHttpServer();
+    await request(server).get('/organizations/' + organizationA + f.path).expect(401);
+    await request(server).get('/organizations/' + organizationB + f.path)
+      .set('Authorization', 'Bearer ' + tokenB).expect(404);
+    await f.save({ version: 1 }, tokenB, organizationB).expect(404);
+    expect([403, 404]).toContain((await f.save({ version: 1 }, tokenB)).status);
+    expect(await f.audit()).toBe(1);
+  });
+
+  it('replenishment policy workers read while managers and admins write', async () => {
+    const f = await policyFixture20();
+    await f.save().expect(200);
+    const server = app.getHttpServer();
+    const auth = 'Bearer ' + tokenB;
+    const me = await request(server).get('/auth/me').set('Authorization', auth).expect(200);
+    const userId = (me.body.user ?? me.body).id;
+    const member = await f.db.membership.create({ data: { userId, organizationId: organizationA, role: 'WORKER' } });
+    try {
+      await request(server).get('/organizations/' + organizationA + f.path).set('Authorization', auth).expect(200);
+      await f.save({ version: 1 }, tokenB).expect(403);
+      await f.db.membership.update({ where: { id: member.id }, data: { role: 'MANAGER' } });
+      await f.save({ version: 1 }, tokenB).expect(200);
+      await f.db.membership.update({ where: { id: member.id }, data: { role: 'ADMIN' } });
+      await f.save({ version: 2 }, tokenB).expect(200);
+    } finally {
+      await f.db.membership.delete({ where: { id: member.id } });
+    }
+    expect(await f.audit()).toBe(3);
+  });
+
+  it('replenishment policy accepts one competing update and one audit event', async () => {
+    const f = await policyFixture20();
+    await f.save().expect(200);
+    const results = await Promise.all([f.save({ version: 1, reorderPoint: '11' }),
+      f.save({ version: 1, reorderPoint: '12' })]);
+    expect(results.map(r => r.status).sort()).toEqual([200, 409]);
+    expect((await f.read()).body).toMatchObject({ version: 2,
+      reorderPoint: results.find(r => r.status === 200)?.body.reorderPoint });
+    expect(await f.audit()).toBe(2);
+  });
+
+  it('replenishment policy accepts active packaging and rejects inactive packages', async () => {
+    const f = await policyFixture20();
+    const path = '/products/' + f.product.id + '/units';
+    const profile = await postAsOwner(path, { baseCode: 'EA' }).expect(201);
+    const pack = await postAsOwner(path + '/packages', { version: profile.body.version,
+      code: 'CASE', basePerUnit: '12', wholeOnly: true }).expect(201);
+    await f.save({ packageCode: 'CASE' }).expect(200);
+    expect((await f.read()).body.packageCode).toBe('CASE');
+    await f.db.productPackaging.update({ where: { id: pack.body.packages[0].id }, data: { isActive: false } });
+    await f.save({ version: 1, packageCode: 'CASE' }).expect(400);
+    await f.save({ version: 1, packageCode: null }).expect(200);
+    expect((await f.read()).body.packageCode).toBeNull();
+    expect(await f.audit()).toBe(2);
+  });
+
+  async function procurementFixture20() {
+    const { warehouse, product, supplier, customer } = await createBusinessFixture();
+    const base = '/warehouses/' + warehouse.id + '/inventory/';
+    const policy = (extra: object = {}) => request(app.getHttpServer())
+      .put('/organizations/' + organizationA + base + product.id + '/replenishment-policy')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ version: 0, targetStock: '25.125', safetyStock: '2', dailyDemand: '2',
+        leadTimeDays: 3, reorderPoint: '10', ...extra });
+    const query = '/procurement-suggestions?warehouseId=' + warehouse.id + '&productId=' + product.id;
+    const list = (suffix = '') => getAsOwner(query + suffix);
+    const first = async () => (await list('&mode=all').expect(200)).body.items[0];
+    const po = async (quantity: string, warehouseId = warehouse.id) => {
+      const created = await postAsOwner('/purchase-orders', { warehouseId, supplierId: supplier.id, currency: 'PLN' }).expect(201);
+      const path = '/purchase-orders/' + created.body.id;
+      const item = await postAsOwner(path + '/items', { productId: product.id, orderedQuantity: quantity, unitCost: '2.50' }).expect(201);
+      const receive = (amount: string) => postAsOwner(path + '/receipts', {
+        items: [{ purchaseOrderItemId: item.body.id, quantity: amount }],
+      }).expect(201);
+      return { path, receive };
+    };
+    return { warehouse, product, customer, base, query, list, first, policy, po };
+  }
+
+  it('procurement suggestions preserve fractional stock and do not write orders', async () => {
+    const f = await procurementFixture20();
+    await f.policy().expect(200);
+    await postAsOwner(f.base + 'receipts', { productId: f.product.id, quantity: '3.125' }).expect(201);
+    const one = await f.first();
+    expect(one).toMatchObject({ incoming: '0', available: '3.125', projected: '3.125',
+      threshold: '10', suggestedQuantity: '22', reason: 'REORDER' });
+    expect(await f.first()).toEqual(one);
+    const db = await getPrisma();
+    expect(await db.purchaseOrder.count({ where: { warehouseId: f.warehouse.id } })).toBe(0);
+  });
+
+  it('procurement suggestions exclude drafts and cancelled orders', async () => {
+    const f = await procurementFixture20();
+    await f.policy().expect(200);
+    const po = await f.po('15');
+    expect((await f.first()).incoming).toBe('0');
+    await postAsOwner(po.path + '/submit').expect(201);
+    expect((await f.list().expect(200)).body.items).toHaveLength(0);
+    expect(await f.first()).toMatchObject({ incoming: '15', reason: 'SUFFICIENT', suggestedQuantity: '0' });
+    await postAsOwner(po.path + '/cancel').expect(201);
+    expect((await f.first()).incoming).toBe('0');
+  });
+
+  it('procurement suggestions count each partial and completed receipt once', async () => {
+    const f = await procurementFixture20();
+    await f.policy().expect(200);
+    const po = await f.po('8.125');
+    await postAsOwner(po.path + '/submit').expect(201);
+    await po.receive('3');
+    expect(await f.first()).toMatchObject({ available: '3', incoming: '5.125', projected: '8.125', suggestedQuantity: '17' });
+    await po.receive('5.125');
+    expect(await f.first()).toMatchObject({ available: '8.125', incoming: '0', projected: '8.125', suggestedQuantity: '17' });
+  });
+
+  it('procurement suggestions sum confirmed orders only in the requested warehouse', async () => {
+    const f = await procurementFixture20();
+    await f.policy().expect(200);
+    const other = await createBusinessFixture();
+    for (const po of [await f.po('3'), await f.po('4'), await f.po('18', other.warehouse.id)]) {
+      await postAsOwner(po.path + '/submit').expect(201);
+    }
+    expect(await f.first()).toMatchObject({ incoming: '7', suggestedQuantity: '18.125' });
+  });
+
+  it('procurement suggestions round cases and flag inactive packaging', async () => {
+    const f = await procurementFixture20();
+    const path = '/products/' + f.product.id + '/units';
+    const profile = await postAsOwner(path, { baseCode: 'EA' }).expect(201);
+    const pack = await postAsOwner(path + '/packages', { code: 'CASE', version: profile.body.version,
+      wholeOnly: true, basePerUnit: '12' }).expect(201);
+    await f.policy({ packageCode: 'CASE' }).expect(200);
+    expect(await f.first()).toMatchObject({ packageCount: '3', suggestedQuantity: '36' });
+    const db = await getPrisma();
+    await db.productPackaging.update({ where: { id: pack.body.packages[0].id }, data: { isActive: false } });
+    expect(await f.first()).toMatchObject({ reason: 'PACKAGE_UNAVAILABLE', suggestedQuantity: null });
+  });
+
+  it('procurement suggestions exclude unsellable lot balances once', async () => {
+    const f = await procurementFixture20();
+    await f.policy().expect(200);
+    const db = await getPrisma();
+    for (const code of ['EXPIRED', 'RECALLED']) {
+      const lot = await postAsOwner('/products/' + f.product.id + '/lots', { code }).expect(201);
+      await postAsOwner(f.base + 'receipts', { productId: f.product.id, quantity: '4',
+        lotId: lot.body.id }).expect(201);
+      await db.productLot.update({ where: { id: lot.body.id }, data: code === 'EXPIRED'
+        ? { expiryDate: new Date('2000-01-01T00:00:00Z') } : { recalledAt: new Date() } });
+    }
+    expect(await f.first()).toMatchObject({ quantity: '8', available: '0', excluded: '8', suggestedQuantity: '25.125' });
+  });
+
+  it('procurement suggestions validate filters and omit disabled policies', async () => {
+    const f = await procurementFixture20();
+    await f.policy().expect(200);
+    await f.list('&limit=101').expect(400);
+    await f.list('&mode=invalid').expect(400);
+    await f.list('&unexpected=1').expect(400);
+    expect((await f.list('&limit=1&offset=1').expect(200)).body.items).toHaveLength(0);
+    await f.policy({ version: 1, reorderPoint: '0' }).expect(200);
+    expect((await f.list('&mode=all').expect(200)).body.items).toHaveLength(0);
+  });
+
+  it('procurement suggestions isolate tenants and restrict workers', async () => {
+    const f = await procurementFixture20();
+    await f.policy().expect(200);
+    const server = app.getHttpServer();
+    const url = '/organizations/' + organizationA + f.query;
+    await request(server).get(url).expect(401);
+    const auth = 'Bearer ' + tokenB;
+    const other = await request(server).get('/organizations/' + organizationB + f.query).set('Authorization', auth).expect(200);
+    expect(other.body.items).toHaveLength(0);
+    const me = await request(server).get('/auth/me').set('Authorization', auth).expect(200);
+    const db = await getPrisma();
+    const member = await db.membership.create({ data: { userId: (me.body.user ?? me.body).id,
+      organizationId: organizationA, role: 'WORKER' } });
+    try {
+      await request(server).get(url).set('Authorization', auth).expect(403);
+      await db.membership.update({ where: { id: member.id }, data: { role: 'MANAGER' } });
+      await request(server).get(url).set('Authorization', auth).expect(200);
+    } finally {
+      await db.membership.delete({ where: { id: member.id } });
+    }
+  });
+
+  it('procurement suggestions subtract sales reservations and restore availability on cancellation', async () => {
+    const f = await procurementFixture20();
+    await f.policy().expect(200);
+    await postAsOwner(f.base + 'receipts', { productId: f.product.id, quantity: '12' }).expect(201);
+    const order = await postAsOwner('/sales-orders', { warehouseId: f.warehouse.id, customerId: f.customer.id, currency: 'PLN' }).expect(201);
+    const path = '/sales-orders/' + order.body.id;
+    const item = await postAsOwner(path + '/items', { productId: f.product.id, orderedQuantity: '4', unitPrice: '20.00' }).expect(201);
+    await postAsOwner(path + '/confirm').expect(201);
+    await postAsOwner(path + '/reservations', { items: [{ salesOrderItemId: item.body.id, quantity: '4' }] }).expect(201);
+    expect(await f.first()).toMatchObject({ reservedQuantity: '4', available: '8', suggestedQuantity: '17.125' });
+    await postAsOwner(path + '/cancel').expect(201);
+    expect(await f.first()).toMatchObject({ reservedQuantity: '0', available: '12', reason: 'SUFFICIENT' });
+  });
+
+  async function draftFixture20() {
+    const { supplier, warehouse, product } = await createBusinessFixture();
+    const db = await getPrisma();
+    const configure = (productId: string, extra: object = {}) => request(app.getHttpServer())
+      .put('/organizations/' + organizationA + '/warehouses/' + warehouse.id + '/inventory/' + productId + '/replenishment-policy')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ version: 0, targetStock: '25.125', reorderPoint: '10', safetyStock: '2', dailyDemand: '2', leadTimeDays: 3, ...extra })
+      .expect(200);
+    const item = { productId: product.id, suggestedQuantity: '25.125', version: 1, unitCost: '2.50' };
+    const create = (items: object[], extra: object = {}, token = tokenA, org = organizationA) =>
+      request(app.getHttpServer()).post('/organizations/' + org + '/procurement-suggestions/purchase-orders')
+        .set('Authorization', 'Bearer ' + token)
+        .send({ warehouseId: warehouse.id, supplierId: supplier.id, currency: 'pln', items, ...extra });
+    const orders = () => db.purchaseOrder.count({ where: { warehouseId: warehouse.id } });
+    return { db, warehouse, product, supplier, configure, item, create, orders };
+  }
+
+  it('suggested drafts create multiple lines and one audit without submitting', async () => {
+    const f = await draftFixture20();
+    const other = await createBusinessFixture();
+    await f.configure(f.product.id);
+    await f.configure(other.product.id);
+    const res = await f.create([f.item, { ...f.item, productId: other.product.id }]).expect(201);
+    expect(res.body).toMatchObject({ status: 'DRAFT', currency: 'PLN', itemCount: 2, supplierId: f.supplier.id });
+    const po = await f.db.purchaseOrder.findUniqueOrThrow({ where: { id: res.body.id }, include: { items: true } });
+    expect(po.items).toHaveLength(2);
+    expect(po.items.every(i => i.orderedQuantity.toFixed() === '25.125' && i.unitCost.toFixed() === '2.5')).toBe(true);
+    expect(await f.db.auditLog.count({ where: { organizationId: organizationA, entityId: po.id,
+      action: 'PROCUREMENT_DRAFT_CREATED' } })).toBe(1);
+    expect(await f.db.stockMovement.count({ where: { warehouseId: f.warehouse.id } })).toBe(0);
+  });
+
+  it('suggested drafts reject all lines when one suggestion changes', async () => {
+    const f = await draftFixture20();
+    const other = await createBusinessFixture();
+    await f.configure(f.product.id);
+    await f.configure(other.product.id);
+    await postAsOwner('/warehouses/' + f.warehouse.id + '/inventory/receipts',
+      { productId: other.product.id, quantity: '1' }).expect(201);
+    await f.create([f.item, { ...f.item, productId: other.product.id }]).expect(409);
+    expect(await f.orders()).toBe(0);
+  });
+
+  it('suggested drafts validate prices, duplicate products and false quantities', async () => {
+    const f = await draftFixture20();
+    await f.configure(f.product.id);
+    await f.create([]).expect(400);
+    await f.create([f.item, f.item]).expect(400);
+    await f.create([{ ...f.item, unitCost: '2.001' }]).expect(400);
+    await f.create([{ ...f.item, suggestedQuantity: '200' }]).expect(409);
+    await f.create([{ ...f.item, version: 2 }]).expect(409);
+    await f.create([f.item], { currency: 'PLNX' }).expect(400);
+    expect(await f.orders()).toBe(0);
+  });
+
+  it('suggested drafts preserve package conversion and require exact money', async () => {
+    const f = await draftFixture20();
+    const path = '/products/' + f.product.id + '/units';
+    const profile = await postAsOwner(path, { baseCode: 'EA' }).expect(201);
+    await postAsOwner(path + '/packages', { code: 'CASE', version: profile.body.version,
+      wholeOnly: true, basePerUnit: '12' }).expect(201);
+    await f.configure(f.product.id, { packageCode: 'CASE' });
+    const item = { ...f.item, packageCode: 'CASE', basePerUnit: '12', suggestedQuantity: '36', unitCost: '30.00' };
+    await f.create([{ ...item, basePerUnit: '6' }]).expect(409);
+    await f.create([{ ...item, unitCost: '1.00' }]).expect(400);
+    expect(await f.orders()).toBe(0);
+    const res = await f.create([item]).expect(201);
+    const line = await f.db.purchaseOrderItem.findFirstOrThrow({ where: { purchaseOrderId: res.body.id } });
+    expect(line.packageSnapshot).toMatchObject({ code: 'CASE', basePerUnit: '12', orderedQuantity: '3', unitCost: '30.00' });
+    expect(line.orderedQuantity.toFixed()).toBe('36');
+    expect(line.unitCost.toFixed()).toBe('2.5');
+  });
+
+  it('suggested drafts prevent duplicates and allow a fresh draft after cancellation', async () => {
+    const f = await draftFixture20();
+    await f.configure(f.product.id);
+    const result = await f.create([f.item]).expect(201);
+    await f.create([f.item]).expect(409);
+    await postAsOwner('/purchase-orders/' + result.body.id + '/cancel').expect(201);
+    await f.create([f.item]).expect(201);
+    expect(await f.orders()).toBe(2);
+  });
+
+  it('suggested drafts serialize competing purchase requests', async () => {
+    const f = await draftFixture20();
+    await f.configure(f.product.id);
+    const responses = await Promise.all([f.create([f.item]), f.create([f.item])]);
+    expect(responses.map(r => r.status).sort()).toEqual([201, 409]);
+    expect(await f.orders()).toBe(1);
+  });
+
+  it('suggested drafts recheck incoming orders after submission', async () => {
+    const f = await draftFixture20();
+    await f.configure(f.product.id);
+    const draft = await f.create([f.item]).expect(201);
+    await postAsOwner('/purchase-orders/' + draft.body.id + '/submit').expect(201);
+    await f.create([f.item]).expect(409);
+    expect(await f.orders()).toBe(1);
+  });
+
+  it('suggested drafts isolate tenants, workers and inactive suppliers', async () => {
+    const f = await draftFixture20();
+    await f.configure(f.product.id);
+    await f.create([f.item], {}, tokenB, organizationB).expect(404);
+    const me = await request(app.getHttpServer()).get('/auth/me').set('Authorization', 'Bearer ' + tokenB).expect(200);
+    const member = await f.db.membership.create({ data: { userId: (me.body.user ?? me.body).id,
+      organizationId: organizationA, role: 'WORKER' } });
+    try {
+      await f.create([f.item], {}, tokenB).expect(403);
+      await f.db.membership.update({ where: { id: member.id }, data: { role: 'MANAGER' } });
+      await f.db.supplier.update({ where: { id: f.supplier.id }, data: { isActive: false } });
+      await f.create([f.item], {}, tokenB).expect(404);
+      await f.db.supplier.update({ where: { id: f.supplier.id }, data: { isActive: true } });
+      await f.create([f.item], {}, tokenB).expect(201);
+    } finally {
+      await f.db.membership.delete({ where: { id: member.id } });
+    }
+    expect(await f.orders()).toBe(1);
+  });
 });

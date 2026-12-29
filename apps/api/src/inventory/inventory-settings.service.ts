@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../generated/prisma/client.js';
 
@@ -73,49 +73,57 @@ export class InventorySettingsService {
 
     const reorderPoint = new Prisma.Decimal(dto.reorderPoint);
 
-    return this.prisma.inventory.upsert({
-      where: {
-        warehouseId_productId: {
+    return this.prisma.$transaction(async tx => {
+      const result = await tx.inventory.upsert({
+        where: {
+          warehouseId_productId: {
+            warehouseId,
+            productId,
+          },
+        },
+
+        create: {
           warehouseId,
           productId,
+
+          quantity: new Prisma.Decimal(0),
+
+          reorderPoint,
         },
-      },
 
-      create: {
-        warehouseId,
-        productId,
+        update: {
+          reorderPoint,
+        },
 
-        quantity: new Prisma.Decimal(0),
+        select: {
+          quantity: true,
+          reservedQuantity: true,
+          reorderPoint: true,
+          updatedAt: true,
 
-        reorderPoint,
-      },
+          product: {
+            select: {
+              id: true,
+              sku: true,
+              name: true,
+            },
+          },
 
-      update: {
-        reorderPoint,
-      },
-
-      select: {
-        quantity: true,
-        reservedQuantity: true,
-        reorderPoint: true,
-        updatedAt: true,
-
-        product: {
-          select: {
-            id: true,
-            sku: true,
-            name: true,
+          warehouse: {
+            select: {
+              id: true,
+              code: true,
+              name: true,
+            },
           },
         },
-
-        warehouse: {
-          select: {
-            id: true,
-            code: true,
-            name: true,
-          },
-        },
-      },
+      });
+      // The inventory upsert locks the row. Roll it back if the versioned policy owns this point.
+      const policy = await tx.replenishmentPolicy.findFirst({
+        where: { organizationId, warehouseId, productId }, select: { version: true },
+      });
+      if (policy) throw new ConflictException('Update the reorder point through the replenishment policy');
+      return result;
     });
   }
 

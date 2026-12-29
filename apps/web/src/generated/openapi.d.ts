@@ -420,6 +420,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizations/{organizationId}/procurement-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProcurementController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/procurement-suggestions/purchase-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SuggestedDraftController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations/{organizationId}/product-barcodes/lookup": {
         parameters: {
             query?: never;
@@ -1428,6 +1460,22 @@ export interface paths {
         patch: operations["InventoryController_setReorderPoint"];
         trace?: never;
     };
+    "/organizations/{organizationId}/warehouses/{warehouseId}/inventory/{productId}/replenishment-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PolicyController_get"];
+        put: operations["PolicyController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizations/{organizationId}/warehouses/{warehouseId}/locations": {
         parameters: {
             query?: never;
@@ -2368,12 +2416,56 @@ export interface components {
             lineVersion: number;
             version: number;
         };
+        PolicyViewDto: {
+            dailyDemand: string;
+            leadTimeDays: number;
+            packageCode: string | null;
+            productId: string;
+            reorderPoint: string;
+            safetyStock: string;
+            targetStock: string;
+            version: number;
+            warehouseId: string;
+        };
         PreviewUnitDto: {
             /** @example CASE */
             code: string;
             /** @example 2 */
             quantity: string;
             serialized: boolean;
+        };
+        ProcurementLineDto: {
+            available: string;
+            basePerUnit: string | null;
+            /** @description Unreserved units in recalled or expired lots */
+            excluded: string;
+            /** @description All unreceived confirmed units, delivery dates unavailable */
+            incoming: string;
+            packageCode: string | null;
+            packageCount: string | null;
+            productId: string;
+            productName: string;
+            projected: string;
+            quantity: string;
+            /** @enum {string} */
+            reason: "REORDER" | "SUFFICIENT" | "PACKAGE_UNAVAILABLE" | "REVIEW";
+            reorderPoint: string;
+            reservedQuantity: string;
+            sku: string;
+            /** @description Base units; null requires review */
+            suggestedQuantity: string | null;
+            targetStock: string;
+            threshold: string;
+            version: number;
+            warehouseCode: string;
+            warehouseId: string;
+        };
+        ProcurementPageDto: {
+            hasMore: boolean;
+            incomingBasis: string;
+            items: components["schemas"]["ProcurementLineDto"][];
+            limit: number;
+            offset: number;
         };
         ProductBarcodeResponseDto: {
             /** Format: date-time */
@@ -2891,6 +2983,18 @@ export interface components {
             count: number;
             status: components["schemas"]["SalesOrderStatus"];
         };
+        SavePolicyDto: {
+            dailyDemand: string;
+            leadTimeDays: number;
+            /** @description Omit or pass null to clear packaging */
+            packageCode?: string | null;
+            /** @description Zero disables suggestions */
+            reorderPoint: string;
+            safetyStock: string;
+            targetStock: string;
+            /** @description 0 for creation, current version for replacement */
+            version: number;
+        };
         SerialHistoryEventDto: {
             action: string;
             /** Format: date-time */
@@ -3024,6 +3128,35 @@ export interface components {
             warehouseId: string;
         };
         StocktakeVersionDto: {
+            version: number;
+        };
+        SuggestedDraftDto: {
+            /** @example PLN */
+            currency: string;
+            items: components["schemas"]["SuggestedItemDto"][];
+            /** Format: uuid */
+            supplierId: string;
+            /** Format: uuid */
+            warehouseId: string;
+        };
+        SuggestedDraftViewDto: {
+            currency: string;
+            id: string;
+            itemCount: number;
+            number: string;
+            status: string;
+            supplierId: string;
+            warehouseId: string;
+        };
+        SuggestedItemDto: {
+            basePerUnit?: string | null;
+            packageCode?: string | null;
+            /** Format: uuid */
+            productId: string;
+            /** @description Current suggestion in base units */
+            suggestedQuantity: string;
+            /** @description Cost per selected package, otherwise per base unit */
+            unitCost: string;
             version: number;
         };
         SupplierCountResponseDto: {
@@ -3809,6 +3942,65 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OperationsHealthResponseDto"];
                 };
+            };
+        };
+    };
+    ProcurementController_list: {
+        parameters: {
+            query?: {
+                warehouseId?: string;
+                productId?: string;
+                mode?: "needed" | "all";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcurementPageDto"];
+                };
+            };
+        };
+    };
+    SuggestedDraftController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestedDraftDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestedDraftViewDto"];
+                };
+            };
+            /** @description Refresh suggestions or review an open draft */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -5594,6 +5786,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReorderPointResponseDto"];
+                };
+            };
+        };
+    };
+    PolicyController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                warehouseId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyViewDto"];
+                };
+            };
+        };
+    };
+    PolicyController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                warehouseId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePolicyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyViewDto"];
                 };
             };
         };

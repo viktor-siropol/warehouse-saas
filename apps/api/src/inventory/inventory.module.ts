@@ -1,3 +1,9 @@
+import { SuggestedDraftController } from '../replenishment/draft.controller.js';
+import { SuggestedDraftService } from '../replenishment/draft.service.js';
+import { ProcurementController } from '../replenishment/procurement.controller.js';
+import { ProcurementService } from '../replenishment/procurement.service.js';
+import { PolicyController } from '../replenishment/policy.controller.js';
+import { PolicyService } from '../replenishment/policy.service.js';
 import { Module } from '@nestjs/common';
 
 import { AuthModule } from '../auth/auth.module.js';
@@ -13,8 +19,8 @@ import { InventoryService } from './inventory.service.js';
 @Module({
   imports: [PrismaModule, AuthModule],
 
-  controllers: [InventoryController],
+  controllers: [InventoryController, PolicyController, ProcurementController, SuggestedDraftController],
 
-  providers: [InventoryService, InventorySettingsService],
+  providers: [InventoryService, InventorySettingsService, PolicyService, ProcurementService, SuggestedDraftService],
 })
 export class InventoryModule {}

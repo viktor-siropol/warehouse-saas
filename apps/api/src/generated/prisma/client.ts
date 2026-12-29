@@ -226,3 +226,8 @@ export type ProductUnitProfile = Prisma.ProductUnitProfileModel
  * 
  */
 export type ProductPackaging = Prisma.ProductPackagingModel
+/**
+ * Model ReplenishmentPolicy
+ * 
+ */
+export type ReplenishmentPolicy = Prisma.ReplenishmentPolicyModel

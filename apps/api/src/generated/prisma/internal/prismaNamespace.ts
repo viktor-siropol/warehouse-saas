@@ -433,7 +433,8 @@ export const ModelName = {
   Stocktake: 'Stocktake',
   StocktakeLine: 'StocktakeLine',
   ProductUnitProfile: 'ProductUnitProfile',
-  ProductPackaging: 'ProductPackaging'
+  ProductPackaging: 'ProductPackaging',
+  ReplenishmentPolicy: 'ReplenishmentPolicy'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -449,7 +450,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "refreshSession" | "membership" | "warehouse" | "category" | "product" | "inventory" | "stockMovement" | "supplier" | "purchaseOrder" | "purchaseOrderItem" | "purchaseReceipt" | "purchaseReceiptItem" | "customer" | "salesOrder" | "salesOrderItem" | "salesFulfillment" | "salesFulfillmentItem" | "auditLog" | "outboxEvent" | "notification" | "dataJob" | "dataJobError" | "warehouseLocation" | "productBarcode" | "locationInventory" | "salesLocationAllocation" | "productLot" | "lotInventory" | "salesLotAllocation" | "productSerial" | "serialReturn" | "stocktake" | "stocktakeLine" | "productUnitProfile" | "productPackaging"
+    modelProps: "organization" | "user" | "refreshSession" | "membership" | "warehouse" | "category" | "product" | "inventory" | "stockMovement" | "supplier" | "purchaseOrder" | "purchaseOrderItem" | "purchaseReceipt" | "purchaseReceiptItem" | "customer" | "salesOrder" | "salesOrderItem" | "salesFulfillment" | "salesFulfillmentItem" | "auditLog" | "outboxEvent" | "notification" | "dataJob" | "dataJobError" | "warehouseLocation" | "productBarcode" | "locationInventory" | "salesLocationAllocation" | "productLot" | "lotInventory" | "salesLotAllocation" | "productSerial" | "serialReturn" | "stocktake" | "stocktakeLine" | "productUnitProfile" | "productPackaging" | "replenishmentPolicy"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3191,6 +3192,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ReplenishmentPolicy: {
+      payload: Prisma.$ReplenishmentPolicyPayload<ExtArgs>
+      fields: Prisma.ReplenishmentPolicyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReplenishmentPolicyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplenishmentPolicyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReplenishmentPolicyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplenishmentPolicyPayload>
+        }
+        findFirst: {
+          args: Prisma.ReplenishmentPolicyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplenishmentPolicyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReplenishmentPolicyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplenishmentPolicyPayload>
+        }
+        findMany: {
+          args: Prisma.ReplenishmentPolicyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplenishmentPolicyPayload>[]
+        }
+        create: {
+          args: Prisma.ReplenishmentPolicyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplenishmentPolicyPayload>
+        }
+        createMany: {
+          args: Prisma.ReplenishmentPolicyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReplenishmentPolicyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplenishmentPolicyPayload>[]
+        }
+        delete: {
+          args: Prisma.ReplenishmentPolicyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplenishmentPolicyPayload>
+        }
+        update: {
+          args: Prisma.ReplenishmentPolicyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplenishmentPolicyPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReplenishmentPolicyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReplenishmentPolicyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReplenishmentPolicyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplenishmentPolicyPayload>[]
+        }
+        upsert: {
+          args: Prisma.ReplenishmentPolicyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReplenishmentPolicyPayload>
+        }
+        aggregate: {
+          args: Prisma.ReplenishmentPolicyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReplenishmentPolicy>
+        }
+        groupBy: {
+          args: Prisma.ReplenishmentPolicyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReplenishmentPolicyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReplenishmentPolicyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReplenishmentPolicyCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3783,6 +3858,23 @@ export const ProductPackagingScalarFieldEnum = {
 export type ProductPackagingScalarFieldEnum = (typeof ProductPackagingScalarFieldEnum)[keyof typeof ProductPackagingScalarFieldEnum]
 
 
+export const ReplenishmentPolicyScalarFieldEnum = {
+  organizationId: 'organizationId',
+  warehouseId: 'warehouseId',
+  productId: 'productId',
+  safetyStock: 'safetyStock',
+  dailyDemand: 'dailyDemand',
+  leadTimeDays: 'leadTimeDays',
+  targetStock: 'targetStock',
+  packageCode: 'packageCode',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReplenishmentPolicyScalarFieldEnum = (typeof ReplenishmentPolicyScalarFieldEnum)[keyof typeof ReplenishmentPolicyScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4283,6 +4375,7 @@ export type GlobalOmitConfig = {
   stocktakeLine?: Prisma.StocktakeLineOmit
   productUnitProfile?: Prisma.ProductUnitProfileOmit
   productPackaging?: Prisma.ProductPackagingOmit
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyOmit
 }
 
 /* Types for Logging */

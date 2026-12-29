@@ -256,6 +256,7 @@ export type ProductPackagingWhereInput = {
   isActive?: Prisma.BoolFilter<"ProductPackaging"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ProductPackaging"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProductPackaging"> | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyListRelationFilter
   profile?: Prisma.XOR<Prisma.ProductUnitProfileScalarRelationFilter, Prisma.ProductUnitProfileWhereInput>
 }
 
@@ -270,6 +271,7 @@ export type ProductPackagingOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyOrderByRelationAggregateInput
   profile?: Prisma.ProductUnitProfileOrderByWithRelationInput
 }
 
@@ -288,6 +290,7 @@ export type ProductPackagingWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"ProductPackaging"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ProductPackaging"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProductPackaging"> | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyListRelationFilter
   profile?: Prisma.XOR<Prisma.ProductUnitProfileScalarRelationFilter, Prisma.ProductUnitProfileWhereInput>
 }, "id" | "organizationId_productId_code">
 
@@ -333,6 +336,7 @@ export type ProductPackagingCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutPackagingInput
   profile: Prisma.ProductUnitProfileCreateNestedOneWithoutPackagesInput
 }
 
@@ -347,6 +351,7 @@ export type ProductPackagingUncheckedCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutPackagingInput
 }
 
 export type ProductPackagingUpdateInput = {
@@ -357,6 +362,7 @@ export type ProductPackagingUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutPackagingNestedInput
   profile?: Prisma.ProductUnitProfileUpdateOneRequiredWithoutPackagesNestedInput
 }
 
@@ -371,6 +377,7 @@ export type ProductPackagingUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutPackagingNestedInput
 }
 
 export type ProductPackagingCreateManyInput = {
@@ -472,6 +479,11 @@ export type ProductPackagingSumOrderByAggregateInput = {
   basePerUnit?: Prisma.SortOrder
 }
 
+export type ProductPackagingNullableScalarRelationFilter = {
+  is?: Prisma.ProductPackagingWhereInput | null
+  isNot?: Prisma.ProductPackagingWhereInput | null
+}
+
 export type ProductPackagingCreateNestedManyWithoutProfileInput = {
   create?: Prisma.XOR<Prisma.ProductPackagingCreateWithoutProfileInput, Prisma.ProductPackagingUncheckedCreateWithoutProfileInput> | Prisma.ProductPackagingCreateWithoutProfileInput[] | Prisma.ProductPackagingUncheckedCreateWithoutProfileInput[]
   connectOrCreate?: Prisma.ProductPackagingCreateOrConnectWithoutProfileInput | Prisma.ProductPackagingCreateOrConnectWithoutProfileInput[]
@@ -514,6 +526,22 @@ export type ProductPackagingUncheckedUpdateManyWithoutProfileNestedInput = {
   deleteMany?: Prisma.ProductPackagingScalarWhereInput | Prisma.ProductPackagingScalarWhereInput[]
 }
 
+export type ProductPackagingCreateNestedOneWithoutReplenishmentPoliciesInput = {
+  create?: Prisma.XOR<Prisma.ProductPackagingCreateWithoutReplenishmentPoliciesInput, Prisma.ProductPackagingUncheckedCreateWithoutReplenishmentPoliciesInput>
+  connectOrCreate?: Prisma.ProductPackagingCreateOrConnectWithoutReplenishmentPoliciesInput
+  connect?: Prisma.ProductPackagingWhereUniqueInput
+}
+
+export type ProductPackagingUpdateOneWithoutReplenishmentPoliciesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductPackagingCreateWithoutReplenishmentPoliciesInput, Prisma.ProductPackagingUncheckedCreateWithoutReplenishmentPoliciesInput>
+  connectOrCreate?: Prisma.ProductPackagingCreateOrConnectWithoutReplenishmentPoliciesInput
+  upsert?: Prisma.ProductPackagingUpsertWithoutReplenishmentPoliciesInput
+  disconnect?: Prisma.ProductPackagingWhereInput | boolean
+  delete?: Prisma.ProductPackagingWhereInput | boolean
+  connect?: Prisma.ProductPackagingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductPackagingUpdateToOneWithWhereWithoutReplenishmentPoliciesInput, Prisma.ProductPackagingUpdateWithoutReplenishmentPoliciesInput>, Prisma.ProductPackagingUncheckedUpdateWithoutReplenishmentPoliciesInput>
+}
+
 export type ProductPackagingCreateWithoutProfileInput = {
   id?: string
   code: string
@@ -522,6 +550,7 @@ export type ProductPackagingCreateWithoutProfileInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutPackagingInput
 }
 
 export type ProductPackagingUncheckedCreateWithoutProfileInput = {
@@ -532,6 +561,7 @@ export type ProductPackagingUncheckedCreateWithoutProfileInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutPackagingInput
 }
 
 export type ProductPackagingCreateOrConnectWithoutProfileInput = {
@@ -576,6 +606,70 @@ export type ProductPackagingScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"ProductPackaging"> | Date | string
 }
 
+export type ProductPackagingCreateWithoutReplenishmentPoliciesInput = {
+  id?: string
+  code: string
+  basePerUnit: runtime.Decimal | runtime.DecimalJsLike | number | string
+  wholeOnly?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  profile: Prisma.ProductUnitProfileCreateNestedOneWithoutPackagesInput
+}
+
+export type ProductPackagingUncheckedCreateWithoutReplenishmentPoliciesInput = {
+  id?: string
+  organizationId: string
+  productId: string
+  baseCode: string
+  code: string
+  basePerUnit: runtime.Decimal | runtime.DecimalJsLike | number | string
+  wholeOnly?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ProductPackagingCreateOrConnectWithoutReplenishmentPoliciesInput = {
+  where: Prisma.ProductPackagingWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductPackagingCreateWithoutReplenishmentPoliciesInput, Prisma.ProductPackagingUncheckedCreateWithoutReplenishmentPoliciesInput>
+}
+
+export type ProductPackagingUpsertWithoutReplenishmentPoliciesInput = {
+  update: Prisma.XOR<Prisma.ProductPackagingUpdateWithoutReplenishmentPoliciesInput, Prisma.ProductPackagingUncheckedUpdateWithoutReplenishmentPoliciesInput>
+  create: Prisma.XOR<Prisma.ProductPackagingCreateWithoutReplenishmentPoliciesInput, Prisma.ProductPackagingUncheckedCreateWithoutReplenishmentPoliciesInput>
+  where?: Prisma.ProductPackagingWhereInput
+}
+
+export type ProductPackagingUpdateToOneWithWhereWithoutReplenishmentPoliciesInput = {
+  where?: Prisma.ProductPackagingWhereInput
+  data: Prisma.XOR<Prisma.ProductPackagingUpdateWithoutReplenishmentPoliciesInput, Prisma.ProductPackagingUncheckedUpdateWithoutReplenishmentPoliciesInput>
+}
+
+export type ProductPackagingUpdateWithoutReplenishmentPoliciesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  basePerUnit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  wholeOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profile?: Prisma.ProductUnitProfileUpdateOneRequiredWithoutPackagesNestedInput
+}
+
+export type ProductPackagingUncheckedUpdateWithoutReplenishmentPoliciesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  basePerUnit?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  wholeOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type ProductPackagingCreateManyProfileInput = {
   id?: string
   code: string
@@ -594,6 +688,7 @@ export type ProductPackagingUpdateWithoutProfileInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutPackagingNestedInput
 }
 
 export type ProductPackagingUncheckedUpdateWithoutProfileInput = {
@@ -604,6 +699,7 @@ export type ProductPackagingUncheckedUpdateWithoutProfileInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutPackagingNestedInput
 }
 
 export type ProductPackagingUncheckedUpdateManyWithoutProfileInput = {
@@ -617,6 +713,35 @@ export type ProductPackagingUncheckedUpdateManyWithoutProfileInput = {
 }
 
 
+/**
+ * Count Type ProductPackagingCountOutputType
+ */
+
+export type ProductPackagingCountOutputType = {
+  replenishmentPolicies: number
+}
+
+export type ProductPackagingCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  replenishmentPolicies?: boolean | ProductPackagingCountOutputTypeCountReplenishmentPoliciesArgs
+}
+
+/**
+ * ProductPackagingCountOutputType without action
+ */
+export type ProductPackagingCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductPackagingCountOutputType
+   */
+  select?: Prisma.ProductPackagingCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ProductPackagingCountOutputType without action
+ */
+export type ProductPackagingCountOutputTypeCountReplenishmentPoliciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReplenishmentPolicyWhereInput
+}
+
 
 export type ProductPackagingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -629,7 +754,9 @@ export type ProductPackagingSelect<ExtArgs extends runtime.Types.Extensions.Inte
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  replenishmentPolicies?: boolean | Prisma.ProductPackaging$replenishmentPoliciesArgs<ExtArgs>
   profile?: boolean | Prisma.ProductUnitProfileDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.ProductPackagingCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productPackaging"]>
 
 export type ProductPackagingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -675,7 +802,9 @@ export type ProductPackagingSelectScalar = {
 
 export type ProductPackagingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "productId" | "baseCode" | "code" | "basePerUnit" | "wholeOnly" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["productPackaging"]>
 export type ProductPackagingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  replenishmentPolicies?: boolean | Prisma.ProductPackaging$replenishmentPoliciesArgs<ExtArgs>
   profile?: boolean | Prisma.ProductUnitProfileDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.ProductPackagingCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductPackagingIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.ProductUnitProfileDefaultArgs<ExtArgs>
@@ -687,6 +816,7 @@ export type ProductPackagingIncludeUpdateManyAndReturn<ExtArgs extends runtime.T
 export type $ProductPackagingPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ProductPackaging"
   objects: {
+    replenishmentPolicies: Prisma.$ReplenishmentPolicyPayload<ExtArgs>[]
     profile: Prisma.$ProductUnitProfilePayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1094,6 +1224,7 @@ readonly fields: ProductPackagingFieldRefs;
  */
 export interface Prisma__ProductPackagingClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  replenishmentPolicies<T extends Prisma.ProductPackaging$replenishmentPoliciesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductPackaging$replenishmentPoliciesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReplenishmentPolicyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   profile<T extends Prisma.ProductUnitProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductUnitProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductUnitProfileClient<runtime.Types.Result.GetResult<Prisma.$ProductUnitProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1532,6 +1663,30 @@ export type ProductPackagingDeleteManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many ProductPackagings to delete.
    */
   limit?: number
+}
+
+/**
+ * ProductPackaging.replenishmentPolicies
+ */
+export type ProductPackaging$replenishmentPoliciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReplenishmentPolicy
+   */
+  select?: Prisma.ReplenishmentPolicySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReplenishmentPolicy
+   */
+  omit?: Prisma.ReplenishmentPolicyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReplenishmentPolicyInclude<ExtArgs> | null
+  where?: Prisma.ReplenishmentPolicyWhereInput
+  orderBy?: Prisma.ReplenishmentPolicyOrderByWithRelationInput | Prisma.ReplenishmentPolicyOrderByWithRelationInput[]
+  cursor?: Prisma.ReplenishmentPolicyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReplenishmentPolicyScalarFieldEnum | Prisma.ReplenishmentPolicyScalarFieldEnum[]
 }
 
 /**

@@ -232,6 +232,7 @@ export type InventoryWhereInput = {
   reservedQuantity?: Prisma.DecimalFilter<"Inventory"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: Prisma.DecimalFilter<"Inventory"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFilter<"Inventory"> | Date | string
+  replenishmentPolicy?: Prisma.XOR<Prisma.ReplenishmentPolicyNullableScalarRelationFilter, Prisma.ReplenishmentPolicyWhereInput> | null
   warehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   locationInventories?: Prisma.LocationInventoryListRelationFilter
@@ -244,6 +245,7 @@ export type InventoryOrderByWithRelationInput = {
   reservedQuantity?: Prisma.SortOrder
   reorderPoint?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyOrderByWithRelationInput
   warehouse?: Prisma.WarehouseOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
   locationInventories?: Prisma.LocationInventoryOrderByRelationAggregateInput
@@ -260,6 +262,7 @@ export type InventoryWhereUniqueInput = Prisma.AtLeast<{
   reservedQuantity?: Prisma.DecimalFilter<"Inventory"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: Prisma.DecimalFilter<"Inventory"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFilter<"Inventory"> | Date | string
+  replenishmentPolicy?: Prisma.XOR<Prisma.ReplenishmentPolicyNullableScalarRelationFilter, Prisma.ReplenishmentPolicyWhereInput> | null
   warehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   locationInventories?: Prisma.LocationInventoryListRelationFilter
@@ -296,6 +299,7 @@ export type InventoryCreateInput = {
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyCreateNestedOneWithoutInventoryInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutInventoriesInput
   product: Prisma.ProductCreateNestedOneWithoutInventoriesInput
   locationInventories?: Prisma.LocationInventoryCreateNestedManyWithoutInventoryInput
@@ -308,6 +312,7 @@ export type InventoryUncheckedCreateInput = {
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyUncheckedCreateNestedOneWithoutInventoryInput
   locationInventories?: Prisma.LocationInventoryUncheckedCreateNestedManyWithoutInventoryInput
 }
 
@@ -316,6 +321,7 @@ export type InventoryUpdateInput = {
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyUpdateOneWithoutInventoryNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutInventoriesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutInventoriesNestedInput
   locationInventories?: Prisma.LocationInventoryUpdateManyWithoutInventoryNestedInput
@@ -328,6 +334,7 @@ export type InventoryUncheckedUpdateInput = {
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyUncheckedUpdateOneWithoutInventoryNestedInput
   locationInventories?: Prisma.LocationInventoryUncheckedUpdateManyWithoutInventoryNestedInput
 }
 
@@ -521,11 +528,26 @@ export type InventoryUpdateOneRequiredWithoutLocationInventoriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryUpdateToOneWithWhereWithoutLocationInventoriesInput, Prisma.InventoryUpdateWithoutLocationInventoriesInput>, Prisma.InventoryUncheckedUpdateWithoutLocationInventoriesInput>
 }
 
+export type InventoryCreateNestedOneWithoutReplenishmentPolicyInput = {
+  create?: Prisma.XOR<Prisma.InventoryCreateWithoutReplenishmentPolicyInput, Prisma.InventoryUncheckedCreateWithoutReplenishmentPolicyInput>
+  connectOrCreate?: Prisma.InventoryCreateOrConnectWithoutReplenishmentPolicyInput
+  connect?: Prisma.InventoryWhereUniqueInput
+}
+
+export type InventoryUpdateOneRequiredWithoutReplenishmentPolicyNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryCreateWithoutReplenishmentPolicyInput, Prisma.InventoryUncheckedCreateWithoutReplenishmentPolicyInput>
+  connectOrCreate?: Prisma.InventoryCreateOrConnectWithoutReplenishmentPolicyInput
+  upsert?: Prisma.InventoryUpsertWithoutReplenishmentPolicyInput
+  connect?: Prisma.InventoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryUpdateToOneWithWhereWithoutReplenishmentPolicyInput, Prisma.InventoryUpdateWithoutReplenishmentPolicyInput>, Prisma.InventoryUncheckedUpdateWithoutReplenishmentPolicyInput>
+}
+
 export type InventoryCreateWithoutWarehouseInput = {
   quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyCreateNestedOneWithoutInventoryInput
   product: Prisma.ProductCreateNestedOneWithoutInventoriesInput
   locationInventories?: Prisma.LocationInventoryCreateNestedManyWithoutInventoryInput
 }
@@ -536,6 +558,7 @@ export type InventoryUncheckedCreateWithoutWarehouseInput = {
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyUncheckedCreateNestedOneWithoutInventoryInput
   locationInventories?: Prisma.LocationInventoryUncheckedCreateNestedManyWithoutInventoryInput
 }
 
@@ -582,6 +605,7 @@ export type InventoryCreateWithoutProductInput = {
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyCreateNestedOneWithoutInventoryInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutInventoriesInput
   locationInventories?: Prisma.LocationInventoryCreateNestedManyWithoutInventoryInput
 }
@@ -592,6 +616,7 @@ export type InventoryUncheckedCreateWithoutProductInput = {
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyUncheckedCreateNestedOneWithoutInventoryInput
   locationInventories?: Prisma.LocationInventoryUncheckedCreateNestedManyWithoutInventoryInput
 }
 
@@ -626,6 +651,7 @@ export type InventoryCreateWithoutLocationInventoriesInput = {
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyCreateNestedOneWithoutInventoryInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutInventoriesInput
   product: Prisma.ProductCreateNestedOneWithoutInventoriesInput
 }
@@ -637,6 +663,7 @@ export type InventoryUncheckedCreateWithoutLocationInventoriesInput = {
   reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyUncheckedCreateNestedOneWithoutInventoryInput
 }
 
 export type InventoryCreateOrConnectWithoutLocationInventoriesInput = {
@@ -660,6 +687,7 @@ export type InventoryUpdateWithoutLocationInventoriesInput = {
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyUpdateOneWithoutInventoryNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutInventoriesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutInventoriesNestedInput
 }
@@ -671,6 +699,63 @@ export type InventoryUncheckedUpdateWithoutLocationInventoriesInput = {
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyUncheckedUpdateOneWithoutInventoryNestedInput
+}
+
+export type InventoryCreateWithoutReplenishmentPolicyInput = {
+  quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderPoint?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedAt?: Date | string
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutInventoriesInput
+  product: Prisma.ProductCreateNestedOneWithoutInventoriesInput
+  locationInventories?: Prisma.LocationInventoryCreateNestedManyWithoutInventoryInput
+}
+
+export type InventoryUncheckedCreateWithoutReplenishmentPolicyInput = {
+  warehouseId: string
+  productId: string
+  quantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderPoint?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedAt?: Date | string
+  locationInventories?: Prisma.LocationInventoryUncheckedCreateNestedManyWithoutInventoryInput
+}
+
+export type InventoryCreateOrConnectWithoutReplenishmentPolicyInput = {
+  where: Prisma.InventoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryCreateWithoutReplenishmentPolicyInput, Prisma.InventoryUncheckedCreateWithoutReplenishmentPolicyInput>
+}
+
+export type InventoryUpsertWithoutReplenishmentPolicyInput = {
+  update: Prisma.XOR<Prisma.InventoryUpdateWithoutReplenishmentPolicyInput, Prisma.InventoryUncheckedUpdateWithoutReplenishmentPolicyInput>
+  create: Prisma.XOR<Prisma.InventoryCreateWithoutReplenishmentPolicyInput, Prisma.InventoryUncheckedCreateWithoutReplenishmentPolicyInput>
+  where?: Prisma.InventoryWhereInput
+}
+
+export type InventoryUpdateToOneWithWhereWithoutReplenishmentPolicyInput = {
+  where?: Prisma.InventoryWhereInput
+  data: Prisma.XOR<Prisma.InventoryUpdateWithoutReplenishmentPolicyInput, Prisma.InventoryUncheckedUpdateWithoutReplenishmentPolicyInput>
+}
+
+export type InventoryUpdateWithoutReplenishmentPolicyInput = {
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderPoint?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutInventoriesNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutInventoriesNestedInput
+  locationInventories?: Prisma.LocationInventoryUpdateManyWithoutInventoryNestedInput
+}
+
+export type InventoryUncheckedUpdateWithoutReplenishmentPolicyInput = {
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderPoint?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  locationInventories?: Prisma.LocationInventoryUncheckedUpdateManyWithoutInventoryNestedInput
 }
 
 export type InventoryCreateManyWarehouseInput = {
@@ -686,6 +771,7 @@ export type InventoryUpdateWithoutWarehouseInput = {
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyUpdateOneWithoutInventoryNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutInventoriesNestedInput
   locationInventories?: Prisma.LocationInventoryUpdateManyWithoutInventoryNestedInput
 }
@@ -696,6 +782,7 @@ export type InventoryUncheckedUpdateWithoutWarehouseInput = {
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyUncheckedUpdateOneWithoutInventoryNestedInput
   locationInventories?: Prisma.LocationInventoryUncheckedUpdateManyWithoutInventoryNestedInput
 }
 
@@ -720,6 +807,7 @@ export type InventoryUpdateWithoutProductInput = {
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyUpdateOneWithoutInventoryNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutInventoriesNestedInput
   locationInventories?: Prisma.LocationInventoryUpdateManyWithoutInventoryNestedInput
 }
@@ -730,6 +818,7 @@ export type InventoryUncheckedUpdateWithoutProductInput = {
   reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reorderPoint?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicy?: Prisma.ReplenishmentPolicyUncheckedUpdateOneWithoutInventoryNestedInput
   locationInventories?: Prisma.LocationInventoryUncheckedUpdateManyWithoutInventoryNestedInput
 }
 
@@ -779,6 +868,7 @@ export type InventorySelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   reservedQuantity?: boolean
   reorderPoint?: boolean
   updatedAt?: boolean
+  replenishmentPolicy?: boolean | Prisma.Inventory$replenishmentPolicyArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   locationInventories?: boolean | Prisma.Inventory$locationInventoriesArgs<ExtArgs>
@@ -818,6 +908,7 @@ export type InventorySelectScalar = {
 
 export type InventoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"warehouseId" | "productId" | "quantity" | "reservedQuantity" | "reorderPoint" | "updatedAt", ExtArgs["result"]["inventory"]>
 export type InventoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  replenishmentPolicy?: boolean | Prisma.Inventory$replenishmentPolicyArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   locationInventories?: boolean | Prisma.Inventory$locationInventoriesArgs<ExtArgs>
@@ -835,6 +926,7 @@ export type InventoryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
 export type $InventoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Inventory"
   objects: {
+    replenishmentPolicy: Prisma.$ReplenishmentPolicyPayload<ExtArgs> | null
     warehouse: Prisma.$WarehousePayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
     locationInventories: Prisma.$LocationInventoryPayload<ExtArgs>[]
@@ -1240,6 +1332,7 @@ readonly fields: InventoryFieldRefs;
  */
 export interface Prisma__InventoryClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  replenishmentPolicy<T extends Prisma.Inventory$replenishmentPolicyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Inventory$replenishmentPolicyArgs<ExtArgs>>): Prisma.Prisma__ReplenishmentPolicyClient<runtime.Types.Result.GetResult<Prisma.$ReplenishmentPolicyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   warehouse<T extends Prisma.WarehouseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarehouseDefaultArgs<ExtArgs>>): Prisma.Prisma__WarehouseClient<runtime.Types.Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   locationInventories<T extends Prisma.Inventory$locationInventoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Inventory$locationInventoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationInventoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1676,6 +1769,25 @@ export type InventoryDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many Inventories to delete.
    */
   limit?: number
+}
+
+/**
+ * Inventory.replenishmentPolicy
+ */
+export type Inventory$replenishmentPolicyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReplenishmentPolicy
+   */
+  select?: Prisma.ReplenishmentPolicySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReplenishmentPolicy
+   */
+  omit?: Prisma.ReplenishmentPolicyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReplenishmentPolicyInclude<ExtArgs> | null
+  where?: Prisma.ReplenishmentPolicyWhereInput
 }
 
 /**

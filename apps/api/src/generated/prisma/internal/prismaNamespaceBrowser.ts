@@ -87,7 +87,8 @@ export const ModelName = {
   Stocktake: 'Stocktake',
   StocktakeLine: 'StocktakeLine',
   ProductUnitProfile: 'ProductUnitProfile',
-  ProductPackaging: 'ProductPackaging'
+  ProductPackaging: 'ProductPackaging',
+  ReplenishmentPolicy: 'ReplenishmentPolicy'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -657,6 +658,23 @@ export const ProductPackagingScalarFieldEnum = {
 } as const
 
 export type ProductPackagingScalarFieldEnum = (typeof ProductPackagingScalarFieldEnum)[keyof typeof ProductPackagingScalarFieldEnum]
+
+
+export const ReplenishmentPolicyScalarFieldEnum = {
+  organizationId: 'organizationId',
+  warehouseId: 'warehouseId',
+  productId: 'productId',
+  safetyStock: 'safetyStock',
+  dailyDemand: 'dailyDemand',
+  leadTimeDays: 'leadTimeDays',
+  targetStock: 'targetStock',
+  packageCode: 'packageCode',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReplenishmentPolicyScalarFieldEnum = (typeof ReplenishmentPolicyScalarFieldEnum)[keyof typeof ReplenishmentPolicyScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -149,6 +149,11 @@ export function AppSidebar({ user, organizationId }: AppSidebarProps) {
 
           icon: ClipboardList,
         },
+        ...(membership.role !== "WORKER" ? [{
+          label: "Procurement suggestions",
+          href: `/organizations/${organizationId}/procurement-suggestions`,
+          icon: ClipboardList,
+        }] : []),
       ],
     },
 

@@ -55,6 +55,7 @@ export default async function PurchaseOrdersPage({ params }: Props) {
       <PageHeader
         title="Purchase orders"
         description="Create procurement orders and track receiving progress."
+        actions={canManage ? <Link className="text-sm underline" href={`/organizations/${organizationId}/procurement-suggestions`}>Procurement suggestions</Link> : undefined}
       />
 
       {canManage && (

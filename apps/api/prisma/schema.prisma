@@ -142,6 +142,7 @@ model Membership {
 }
 
 model Warehouse {
+  replenishmentPolicies ReplenishmentPolicy[]
   stocktakes Stocktake[]
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @db.Uuid
@@ -184,6 +185,7 @@ model Category {
 }
 
 model Product {
+  replenishmentPolicies ReplenishmentPolicy[]
   unitProfile ProductUnitProfile?
   stocktakeLines StocktakeLine[]
   id             String   @id @default(uuid()) @db.Uuid
@@ -215,6 +217,7 @@ model Product {
 }
 
 model Inventory {
+  replenishmentPolicy ReplenishmentPolicy?
   warehouseId      String   @db.Uuid
   productId        String   @db.Uuid
   quantity         Decimal  @default(0) @db.Decimal(18, 3)
@@ -889,6 +892,7 @@ model ProductUnitProfile {
 }
 
 model ProductPackaging {
+  replenishmentPolicies ReplenishmentPolicy[]
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @db.Uuid
   productId      String   @db.Uuid
@@ -903,4 +907,27 @@ model ProductPackaging {
   profile ProductUnitProfile @relation(fields: [organizationId, productId, baseCode], references: [organizationId, productId, baseCode], onDelete: Cascade, onUpdate: NoAction, map: "Packaging_profile_fk")
 
   @@unique([organizationId, productId, code], map: "Packaging_code_key")
+}
+
+model ReplenishmentPolicy {
+  organizationId String   @db.Uuid
+  warehouseId    String   @db.Uuid
+  productId      String   @db.Uuid
+  safetyStock    Decimal  @default(0) @db.Decimal(18, 3)
+  dailyDemand    Decimal  @default(0) @db.Decimal(18, 3)
+  leadTimeDays   Int      @default(0)
+  targetStock    Decimal  @db.Decimal(18, 3)
+  packageCode    String?  @db.VarChar(16)
+  version        Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  warehouse Warehouse @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction, map: "Replenishment_warehouse_fk")
+  product Product @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction, map: "Replenishment_product_fk")
+  inventory Inventory @relation(fields: [warehouseId, productId], references: [warehouseId, productId], onDelete: Cascade, onUpdate: NoAction, map: "Replenishment_inventory_fk")
+  packaging ProductPackaging? @relation(fields: [organizationId, productId, packageCode], references: [organizationId, productId, code], onDelete: NoAction, onUpdate: NoAction, map: "Replenishment_package_fk")
+
+  @@id([warehouseId, productId])
+  @@index([organizationId, warehouseId], map: "Replenishment_warehouse_idx")
+  @@index([organizationId, productId, packageCode], map: "Replenishment_package_idx")
 }

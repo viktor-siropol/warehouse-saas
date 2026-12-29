@@ -206,6 +206,7 @@ export type WarehouseWhereInput = {
   isActive?: Prisma.BoolFilter<"Warehouse"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Warehouse"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Warehouse"> | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyListRelationFilter
   stocktakes?: Prisma.StocktakeListRelationFilter
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   inventories?: Prisma.InventoryListRelationFilter
@@ -228,6 +229,7 @@ export type WarehouseOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyOrderByRelationAggregateInput
   stocktakes?: Prisma.StocktakeOrderByRelationAggregateInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
   inventories?: Prisma.InventoryOrderByRelationAggregateInput
@@ -255,6 +257,7 @@ export type WarehouseWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"Warehouse"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Warehouse"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Warehouse"> | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyListRelationFilter
   stocktakes?: Prisma.StocktakeListRelationFilter
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   inventories?: Prisma.InventoryListRelationFilter
@@ -304,6 +307,7 @@ export type WarehouseCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeCreateNestedManyWithoutWarehouseInput
   organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
@@ -326,6 +330,7 @@ export type WarehouseUncheckedCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutWarehouseInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
@@ -346,6 +351,7 @@ export type WarehouseUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUpdateManyWithoutWarehouseNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
@@ -368,6 +374,7 @@ export type WarehouseUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutWarehouseNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -667,6 +674,20 @@ export type WarehouseUpdateOneRequiredWithoutStocktakesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WarehouseUpdateToOneWithWhereWithoutStocktakesInput, Prisma.WarehouseUpdateWithoutStocktakesInput>, Prisma.WarehouseUncheckedUpdateWithoutStocktakesInput>
 }
 
+export type WarehouseCreateNestedOneWithoutReplenishmentPoliciesInput = {
+  create?: Prisma.XOR<Prisma.WarehouseCreateWithoutReplenishmentPoliciesInput, Prisma.WarehouseUncheckedCreateWithoutReplenishmentPoliciesInput>
+  connectOrCreate?: Prisma.WarehouseCreateOrConnectWithoutReplenishmentPoliciesInput
+  connect?: Prisma.WarehouseWhereUniqueInput
+}
+
+export type WarehouseUpdateOneRequiredWithoutReplenishmentPoliciesNestedInput = {
+  create?: Prisma.XOR<Prisma.WarehouseCreateWithoutReplenishmentPoliciesInput, Prisma.WarehouseUncheckedCreateWithoutReplenishmentPoliciesInput>
+  connectOrCreate?: Prisma.WarehouseCreateOrConnectWithoutReplenishmentPoliciesInput
+  upsert?: Prisma.WarehouseUpsertWithoutReplenishmentPoliciesInput
+  connect?: Prisma.WarehouseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WarehouseUpdateToOneWithWhereWithoutReplenishmentPoliciesInput, Prisma.WarehouseUpdateWithoutReplenishmentPoliciesInput>, Prisma.WarehouseUncheckedUpdateWithoutReplenishmentPoliciesInput>
+}
+
 export type WarehouseCreateWithoutOrganizationInput = {
   id?: string
   name: string
@@ -675,6 +696,7 @@ export type WarehouseCreateWithoutOrganizationInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeCreateNestedManyWithoutWarehouseInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
@@ -695,6 +717,7 @@ export type WarehouseUncheckedCreateWithoutOrganizationInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutWarehouseInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
@@ -755,6 +778,7 @@ export type WarehouseCreateWithoutInventoriesInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeCreateNestedManyWithoutWarehouseInput
   organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
@@ -776,6 +800,7 @@ export type WarehouseUncheckedCreateWithoutInventoriesInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
@@ -811,6 +836,7 @@ export type WarehouseUpdateWithoutInventoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUpdateManyWithoutWarehouseNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
@@ -832,6 +858,7 @@ export type WarehouseUncheckedUpdateWithoutInventoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -851,6 +878,7 @@ export type WarehouseCreateWithoutStockMovementsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeCreateNestedManyWithoutWarehouseInput
   organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
@@ -872,6 +900,7 @@ export type WarehouseUncheckedCreateWithoutStockMovementsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutWarehouseInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
@@ -907,6 +936,7 @@ export type WarehouseUpdateWithoutStockMovementsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUpdateManyWithoutWarehouseNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
@@ -928,6 +958,7 @@ export type WarehouseUncheckedUpdateWithoutStockMovementsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutWarehouseNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -947,6 +978,7 @@ export type WarehouseCreateWithoutPurchaseOrdersInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeCreateNestedManyWithoutWarehouseInput
   organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
@@ -968,6 +1000,7 @@ export type WarehouseUncheckedCreateWithoutPurchaseOrdersInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutWarehouseInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1003,6 +1036,7 @@ export type WarehouseUpdateWithoutPurchaseOrdersInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUpdateManyWithoutWarehouseNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
@@ -1024,6 +1058,7 @@ export type WarehouseUncheckedUpdateWithoutPurchaseOrdersInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutWarehouseNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1043,6 +1078,7 @@ export type WarehouseCreateWithoutPurchaseReceiptsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeCreateNestedManyWithoutWarehouseInput
   organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
@@ -1064,6 +1100,7 @@ export type WarehouseUncheckedCreateWithoutPurchaseReceiptsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutWarehouseInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1099,6 +1136,7 @@ export type WarehouseUpdateWithoutPurchaseReceiptsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUpdateManyWithoutWarehouseNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
@@ -1120,6 +1158,7 @@ export type WarehouseUncheckedUpdateWithoutPurchaseReceiptsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutWarehouseNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1139,6 +1178,7 @@ export type WarehouseCreateWithoutSalesOrdersInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeCreateNestedManyWithoutWarehouseInput
   organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
@@ -1160,6 +1200,7 @@ export type WarehouseUncheckedCreateWithoutSalesOrdersInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutWarehouseInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1195,6 +1236,7 @@ export type WarehouseUpdateWithoutSalesOrdersInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUpdateManyWithoutWarehouseNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
@@ -1216,6 +1258,7 @@ export type WarehouseUncheckedUpdateWithoutSalesOrdersInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutWarehouseNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1235,6 +1278,7 @@ export type WarehouseCreateWithoutSalesFulfillmentsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeCreateNestedManyWithoutWarehouseInput
   organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
@@ -1256,6 +1300,7 @@ export type WarehouseUncheckedCreateWithoutSalesFulfillmentsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutWarehouseInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1291,6 +1336,7 @@ export type WarehouseUpdateWithoutSalesFulfillmentsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUpdateManyWithoutWarehouseNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
@@ -1312,6 +1358,7 @@ export type WarehouseUncheckedUpdateWithoutSalesFulfillmentsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutWarehouseNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1331,6 +1378,7 @@ export type WarehouseCreateWithoutLocationsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeCreateNestedManyWithoutWarehouseInput
   organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
@@ -1352,6 +1400,7 @@ export type WarehouseUncheckedCreateWithoutLocationsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutWarehouseInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1387,6 +1436,7 @@ export type WarehouseUpdateWithoutLocationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUpdateManyWithoutWarehouseNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
@@ -1408,6 +1458,7 @@ export type WarehouseUncheckedUpdateWithoutLocationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutWarehouseNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1427,6 +1478,7 @@ export type WarehouseCreateWithoutSerialsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeCreateNestedManyWithoutWarehouseInput
   organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
@@ -1448,6 +1500,7 @@ export type WarehouseUncheckedCreateWithoutSerialsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutWarehouseInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1483,6 +1536,7 @@ export type WarehouseUpdateWithoutSerialsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUpdateManyWithoutWarehouseNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
@@ -1504,6 +1558,7 @@ export type WarehouseUncheckedUpdateWithoutSerialsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutWarehouseNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1523,6 +1578,7 @@ export type WarehouseCreateWithoutSerialReturnsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeCreateNestedManyWithoutWarehouseInput
   organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
@@ -1544,6 +1600,7 @@ export type WarehouseUncheckedCreateWithoutSerialReturnsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutWarehouseInput
   stocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutWarehouseInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1579,6 +1636,7 @@ export type WarehouseUpdateWithoutSerialReturnsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUpdateManyWithoutWarehouseNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
@@ -1600,6 +1658,7 @@ export type WarehouseUncheckedUpdateWithoutSerialReturnsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutWarehouseNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1619,6 +1678,7 @@ export type WarehouseCreateWithoutStocktakesInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyCreateNestedManyWithoutWarehouseInput
   organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
@@ -1640,6 +1700,7 @@ export type WarehouseUncheckedCreateWithoutStocktakesInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedCreateNestedManyWithoutWarehouseInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1675,6 +1736,7 @@ export type WarehouseUpdateWithoutStocktakesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutWarehouseNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
@@ -1696,6 +1758,107 @@ export type WarehouseUncheckedUpdateWithoutStocktakesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutWarehouseNestedInput
+  inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWarehouseNestedInput
+  salesFulfillments?: Prisma.SalesFulfillmentUncheckedUpdateManyWithoutWarehouseNestedInput
+  locations?: Prisma.WarehouseLocationUncheckedUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUncheckedUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUncheckedUpdateManyWithoutWarehouseNestedInput
+}
+
+export type WarehouseCreateWithoutReplenishmentPoliciesInput = {
+  id?: string
+  name: string
+  code: string
+  address?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stocktakes?: Prisma.StocktakeCreateNestedManyWithoutWarehouseInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
+  inventories?: Prisma.InventoryCreateNestedManyWithoutWarehouseInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWarehouseInput
+  salesFulfillments?: Prisma.SalesFulfillmentCreateNestedManyWithoutWarehouseInput
+  locations?: Prisma.WarehouseLocationCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnCreateNestedManyWithoutWarehouseInput
+}
+
+export type WarehouseUncheckedCreateWithoutReplenishmentPoliciesInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code: string
+  address?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stocktakes?: Prisma.StocktakeUncheckedCreateNestedManyWithoutWarehouseInput
+  inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutWarehouseInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWarehouseInput
+  salesFulfillments?: Prisma.SalesFulfillmentUncheckedCreateNestedManyWithoutWarehouseInput
+  locations?: Prisma.WarehouseLocationUncheckedCreateNestedManyWithoutWarehouseInput
+  serials?: Prisma.ProductSerialUncheckedCreateNestedManyWithoutWarehouseInput
+  serialReturns?: Prisma.SerialReturnUncheckedCreateNestedManyWithoutWarehouseInput
+}
+
+export type WarehouseCreateOrConnectWithoutReplenishmentPoliciesInput = {
+  where: Prisma.WarehouseWhereUniqueInput
+  create: Prisma.XOR<Prisma.WarehouseCreateWithoutReplenishmentPoliciesInput, Prisma.WarehouseUncheckedCreateWithoutReplenishmentPoliciesInput>
+}
+
+export type WarehouseUpsertWithoutReplenishmentPoliciesInput = {
+  update: Prisma.XOR<Prisma.WarehouseUpdateWithoutReplenishmentPoliciesInput, Prisma.WarehouseUncheckedUpdateWithoutReplenishmentPoliciesInput>
+  create: Prisma.XOR<Prisma.WarehouseCreateWithoutReplenishmentPoliciesInput, Prisma.WarehouseUncheckedCreateWithoutReplenishmentPoliciesInput>
+  where?: Prisma.WarehouseWhereInput
+}
+
+export type WarehouseUpdateToOneWithWhereWithoutReplenishmentPoliciesInput = {
+  where?: Prisma.WarehouseWhereInput
+  data: Prisma.XOR<Prisma.WarehouseUpdateWithoutReplenishmentPoliciesInput, Prisma.WarehouseUncheckedUpdateWithoutReplenishmentPoliciesInput>
+}
+
+export type WarehouseUpdateWithoutReplenishmentPoliciesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocktakes?: Prisma.StocktakeUpdateManyWithoutWarehouseNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
+  inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutWarehouseNestedInput
+  salesFulfillments?: Prisma.SalesFulfillmentUpdateManyWithoutWarehouseNestedInput
+  locations?: Prisma.WarehouseLocationUpdateManyWithoutWarehouseNestedInput
+  serials?: Prisma.ProductSerialUpdateManyWithoutWarehouseNestedInput
+  serialReturns?: Prisma.SerialReturnUpdateManyWithoutWarehouseNestedInput
+}
+
+export type WarehouseUncheckedUpdateWithoutReplenishmentPoliciesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutWarehouseNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1725,6 +1888,7 @@ export type WarehouseUpdateWithoutOrganizationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUpdateManyWithoutWarehouseNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
@@ -1745,6 +1909,7 @@ export type WarehouseUncheckedUpdateWithoutOrganizationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replenishmentPolicies?: Prisma.ReplenishmentPolicyUncheckedUpdateManyWithoutWarehouseNestedInput
   stocktakes?: Prisma.StocktakeUncheckedUpdateManyWithoutWarehouseNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1773,6 +1938,7 @@ export type WarehouseUncheckedUpdateManyWithoutOrganizationInput = {
  */
 
 export type WarehouseCountOutputType = {
+  replenishmentPolicies: number
   stocktakes: number
   inventories: number
   stockMovements: number
@@ -1786,6 +1952,7 @@ export type WarehouseCountOutputType = {
 }
 
 export type WarehouseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  replenishmentPolicies?: boolean | WarehouseCountOutputTypeCountReplenishmentPoliciesArgs
   stocktakes?: boolean | WarehouseCountOutputTypeCountStocktakesArgs
   inventories?: boolean | WarehouseCountOutputTypeCountInventoriesArgs
   stockMovements?: boolean | WarehouseCountOutputTypeCountStockMovementsArgs
@@ -1806,6 +1973,13 @@ export type WarehouseCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ex
    * Select specific fields to fetch from the WarehouseCountOutputType
    */
   select?: Prisma.WarehouseCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * WarehouseCountOutputType without action
+ */
+export type WarehouseCountOutputTypeCountReplenishmentPoliciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReplenishmentPolicyWhereInput
 }
 
 /**
@@ -1888,6 +2062,7 @@ export type WarehouseSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  replenishmentPolicies?: boolean | Prisma.Warehouse$replenishmentPoliciesArgs<ExtArgs>
   stocktakes?: boolean | Prisma.Warehouse$stocktakesArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   inventories?: boolean | Prisma.Warehouse$inventoriesArgs<ExtArgs>
@@ -1939,6 +2114,7 @@ export type WarehouseSelectScalar = {
 
 export type WarehouseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "code" | "address" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["warehouse"]>
 export type WarehouseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  replenishmentPolicies?: boolean | Prisma.Warehouse$replenishmentPoliciesArgs<ExtArgs>
   stocktakes?: boolean | Prisma.Warehouse$stocktakesArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   inventories?: boolean | Prisma.Warehouse$inventoriesArgs<ExtArgs>
@@ -1962,6 +2138,7 @@ export type WarehouseIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
 export type $WarehousePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Warehouse"
   objects: {
+    replenishmentPolicies: Prisma.$ReplenishmentPolicyPayload<ExtArgs>[]
     stocktakes: Prisma.$StocktakePayload<ExtArgs>[]
     organization: Prisma.$OrganizationPayload<ExtArgs>
     inventories: Prisma.$InventoryPayload<ExtArgs>[]
@@ -2377,6 +2554,7 @@ readonly fields: WarehouseFieldRefs;
  */
 export interface Prisma__WarehouseClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  replenishmentPolicies<T extends Prisma.Warehouse$replenishmentPoliciesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$replenishmentPoliciesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReplenishmentPolicyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stocktakes<T extends Prisma.Warehouse$stocktakesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$stocktakesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StocktakePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   inventories<T extends Prisma.Warehouse$inventoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$inventoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2823,6 +3001,30 @@ export type WarehouseDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many Warehouses to delete.
    */
   limit?: number
+}
+
+/**
+ * Warehouse.replenishmentPolicies
+ */
+export type Warehouse$replenishmentPoliciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReplenishmentPolicy
+   */
+  select?: Prisma.ReplenishmentPolicySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReplenishmentPolicy
+   */
+  omit?: Prisma.ReplenishmentPolicyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReplenishmentPolicyInclude<ExtArgs> | null
+  where?: Prisma.ReplenishmentPolicyWhereInput
+  orderBy?: Prisma.ReplenishmentPolicyOrderByWithRelationInput | Prisma.ReplenishmentPolicyOrderByWithRelationInput[]
+  cursor?: Prisma.ReplenishmentPolicyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReplenishmentPolicyScalarFieldEnum | Prisma.ReplenishmentPolicyScalarFieldEnum[]
 }
 
 /**

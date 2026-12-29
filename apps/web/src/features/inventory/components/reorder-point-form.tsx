@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { Save } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
@@ -60,6 +61,7 @@ export function ReorderPointForm({
           <Save className="size-4" />
         </Button>
       </form>
+      <Link className="text-xs underline" href={`/organizations/${organizationId}/procurement-suggestions?warehouse=${warehouseId}&product=${productId}`}>Replenishment policy</Link>
 
       {state.error && <p className="text-xs text-destructive">{state.error}</p>}
     </div>
