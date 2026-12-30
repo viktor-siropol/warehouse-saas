@@ -1,3 +1,4 @@
+import { completeOutbox, pollWebhooks } from '../integrations/webhook.delivery.js';
 import type {
   Handler,
 } from 'aws-lambda';
@@ -364,37 +365,7 @@ async function publishEvent(
     );
 
     const result =
-      await prisma.outboxEvent.updateMany({
-        where: {
-          id:
-            event.id,
-
-          status:
-            OutboxEventStatus
-              .PROCESSING,
-
-          lockedBy:
-            publisherId,
-        },
-
-        data: {
-          status:
-            OutboxEventStatus
-              .PROCESSED,
-
-          processedAt:
-            new Date(),
-
-          lockedAt:
-            null,
-
-          lockedBy:
-            null,
-
-          lastError:
-            null,
-        },
-      });
+      await completeOutbox(prisma, event.id, publisherId);
 
     return (
       result.count ===
@@ -420,7 +391,7 @@ async function publishEvent(
 
 export const handler:
   Handler =
-  async () => {
+  async (_event, context) => {
     const app =
       await getWorkerContext();
 
@@ -457,6 +428,8 @@ export const handler:
           1;
       }
     }
+
+    if ((context?.getRemainingTimeInMillis?.() ?? 0) > 15000) await pollWebhooks(prisma);
 
     return {
       claimed:

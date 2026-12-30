@@ -67,6 +67,8 @@ enum DataJobStatus {
 }
 
 model Organization {
+  integrationApiKeys IntegrationApiKey[]
+  webhookSubscriptions WebhookSubscription[]
   id        String   @id @default(uuid()) @db.Uuid
   name      String
   slug      String   @unique
@@ -930,4 +932,75 @@ model ReplenishmentPolicy {
   @@id([warehouseId, productId])
   @@index([organizationId, warehouseId], map: "Replenishment_warehouse_idx")
   @@index([organizationId, productId, packageCode], map: "Replenishment_package_idx")
+}
+
+model IntegrationApiKey {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  name           String    @db.VarChar(100)
+  prefix         String    @unique @db.VarChar(32)
+  secretHash     String    @unique @db.VarChar(64)
+  scopes         String[]
+  expiresAt      DateTime?
+  lastUsedAt     DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([organizationId, revokedAt])
+}
+
+model WebhookSubscription {
+  id               String   @id @default(uuid()) @db.Uuid
+  organizationId   String   @db.Uuid
+  name             String   @db.VarChar(100)
+  endpoint         String   @db.VarChar(2048)
+  eventTypes       String[]
+  signingSecretRef String   @db.VarChar(512)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  deliveries       WebhookDelivery[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+}
+
+model WebhookDelivery {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  subscriptionId String    @db.Uuid
+  eventId        String    @db.Uuid
+  eventType      String    @db.VarChar(120)
+  payload        Json
+  status         String    @default("PENDING") @db.VarChar(16)
+  attemptCount   Int       @default(0)
+  nextAttemptAt  DateTime  @default(now())
+  lockedUntil    DateTime?
+  deliveredAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  subscription   WebhookSubscription @relation(fields: [organizationId, subscriptionId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+  attempts       WebhookAttempt[]
+
+  @@unique([organizationId, id])
+  @@unique([subscriptionId, eventId])
+  @@index([status, nextAttemptAt])
+}
+
+model WebhookAttempt {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  deliveryId     String   @db.Uuid
+  attemptNo      Int
+  httpStatus     Int?
+  errorCode      String?  @db.VarChar(80)
+  durationMs     Int
+  createdAt      DateTime @default(now())
+  delivery       WebhookDelivery @relation(fields: [organizationId, deliveryId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([deliveryId, attemptNo])
+  @@index([organizationId, createdAt])
 }

@@ -78,6 +78,7 @@ try {
     )
     .setVersion('1.0.0')
     .addBearerAuth()
+    .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'API key', description: 'Organization integration key. Use the full credential as a Bearer token.' }, 'integrationKey')
     .build();
 
   const document = SwaggerModule.createDocument(

@@ -1,3 +1,4 @@
+import { IntegrationKeysModule } from './integrations/keys.module.js';
 import { Module } from '@nestjs/common';
 
 import { ConfigModule } from '@nestjs/config';
@@ -67,6 +68,7 @@ import { StocktakesModule } from './stocktakes/stocktakes.module.js';
     HealthModule,
 
     AuthModule,
+    IntegrationKeysModule,
 
     ProductsModule,
 

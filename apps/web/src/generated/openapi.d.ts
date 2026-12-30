@@ -132,6 +132,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizations/{organizationId}/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["IntegrationKeysController_list"];
+        put?: never;
+        post: operations["IntegrationKeysController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/api-keys/{keyId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["IntegrationKeysController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/api-keys/{keyId}/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["IntegrationKeysController_rotate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/api-keys/{keyId}/scopes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["IntegrationKeysController_scopes"];
+        trace?: never;
+    };
     "/organizations/{organizationId}/audit-logs": {
         parameters: {
             query?: never;
@@ -1572,6 +1636,130 @@ export interface paths {
         patch: operations["WarehouseLocationsController_setStatus"];
         trace?: never;
     };
+    "/organizations/{organizationId}/webhooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WebhookController_list"];
+        put?: never;
+        post: operations["WebhookController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/webhooks/event-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WebhookController_types"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations/{organizationId}/webhooks/{subscriptionId}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["WebhookController_events"];
+        trace?: never;
+    };
+    "/organizations/{organizationId}/webhooks/{subscriptionId}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["WebhookController_state"];
+        trace?: never;
+    };
+    "/public/v1/organizations/{organizationId}/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List stock balances
+         * @description Requires inventory:read. Quantities are decimal strings in base units.
+         */
+        get: operations["PublicReadController_inventory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/organizations/{organizationId}/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List products
+         * @description Requires products:read. Includes inactive products.
+         */
+        get: operations["PublicReadController_products"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/organizations/{organizationId}/warehouses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List warehouses
+         * @description Requires warehouses:read. Includes inactive warehouses.
+         */
+        get: operations["PublicReadController_warehouses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1729,6 +1917,12 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        ChangeIntegrationScopesDto: {
+            /** @description Current public prefix, used to reject stale rotations */
+            expectedPrefix: string;
+            expectedScopes: ("inventory:read" | "products:read" | "warehouses:read")[];
+            scopes: ("inventory:read" | "products:read" | "warehouses:read")[];
+        };
         CountingLineDto: {
             /** Format: date-time */
             countedAt: string | null;
@@ -1780,6 +1974,12 @@ export interface components {
             name: string;
             phone?: string;
             shippingAddress?: string;
+        };
+        CreateIntegrationKeyDto: {
+            /** @default 90 */
+            expiresInDays: number;
+            name: string;
+            scopes: ("inventory:read" | "products:read" | "warehouses:read")[];
         };
         CreateProductDto: {
             /** Format: uuid */
@@ -1844,6 +2044,43 @@ export interface components {
             code: string;
             kind: components["schemas"]["WarehouseLocationKind"];
             name: string;
+        };
+        CreateWebhookDto: {
+            /** @description HTTPS endpoint on an approved host, without credentials, query or fragment */
+            endpoint: string;
+            eventTypes: ("PURCHASE_ORDER.SUBMITTED" | "PURCHASE_ORDER.RECEIVED" | "PURCHASE_ORDER.CANCELLED" | "SALES_ORDER.CONFIRMED" | "SALES_ORDER.RESERVED" | "SALES_ORDER.FULFILLED" | "SALES_ORDER.CANCELLED")[];
+            name: string;
+        };
+        CreatedIntegrationKeyDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastUsedAt: string | null;
+            name: string;
+            prefix: string;
+            /** Format: date-time */
+            revokedAt: string | null;
+            scopes: string[];
+            /** @description Returned only at creation. Store securely. */
+            secret: string;
+        };
+        CreatedWebhookDto: {
+            /** Format: date-time */
+            createdAt: string;
+            endpoint: string;
+            eventTypes: string[];
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            name: string;
+            /** @description Shown once. Use the complete UTF-8 string as the HMAC key. */
+            signingSecret: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         CustomerCountResponseDto: {
             salesOrders: number;
@@ -2052,6 +2289,27 @@ export interface components {
             salesOrderItemId: string;
             /** @description Exact case-sensitive serial numbers */
             serialNumbers?: string[];
+        };
+        IntegrationKeyPageDto: {
+            hasMore: boolean;
+            items: components["schemas"]["IntegrationKeyViewDto"][];
+            limit: number;
+            offset: number;
+        };
+        IntegrationKeyViewDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastUsedAt: string | null;
+            name: string;
+            prefix: string;
+            /** Format: date-time */
+            revokedAt: string | null;
+            scopes: string[];
         };
         InventoryProductResponseDto: {
             category: components["schemas"]["CategoryReferenceResponseDto"];
@@ -2545,6 +2803,49 @@ export interface components {
             /** Format: uuid */
             warehouseId: string | null;
         };
+        PublicProductPage: {
+            hasMore: boolean;
+            items: components["schemas"]["PublicProductView"][];
+            limit: number;
+            offset: number;
+        };
+        PublicProductView: {
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            name: string;
+            sku: string;
+        };
+        PublicStockPage: {
+            hasMore: boolean;
+            items: components["schemas"]["PublicStockView"][];
+            limit: number;
+            offset: number;
+        };
+        PublicStockView: {
+            /** Format: uuid */
+            productId: string;
+            /** @description Physical quantity in base units, decimal string */
+            quantity: string;
+            reservedQuantity: string;
+            /** @description Physical minus reserved. Includes unreserved expired and recalled stock. */
+            unreservedQuantity: string;
+            /** Format: uuid */
+            warehouseId: string;
+        };
+        PublicWarehousePage: {
+            hasMore: boolean;
+            items: components["schemas"]["PublicWarehouseView"][];
+            limit: number;
+            offset: number;
+        };
+        PublicWarehouseView: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            name: string;
+        };
         PurchaseOrderCountResponseDto: {
             items: number;
             receipts: number;
@@ -2789,6 +3090,10 @@ export interface components {
         RestockSerialReturnDto: {
             /** Format: uuid */
             locationId: string;
+        };
+        RotateIntegrationKeyDto: {
+            /** @description Current public prefix, used to reject stale rotations */
+            expectedPrefix: string;
         };
         SalesAllocationDto: {
             locationCode: string;
@@ -3332,6 +3637,30 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        WebhookEventsDto: {
+            eventTypes: ("PURCHASE_ORDER.SUBMITTED" | "PURCHASE_ORDER.RECEIVED" | "PURCHASE_ORDER.CANCELLED" | "SALES_ORDER.CONFIRMED" | "SALES_ORDER.RESERVED" | "SALES_ORDER.FULFILLED" | "SALES_ORDER.CANCELLED")[];
+        };
+        WebhookPageDto: {
+            hasMore: boolean;
+            items: components["schemas"]["WebhookViewDto"][];
+            limit: number;
+            offset: number;
+        };
+        WebhookStateDto: {
+            isActive: boolean;
+        };
+        WebhookViewDto: {
+            /** Format: date-time */
+            createdAt: string;
+            endpoint: string;
+            eventTypes: string[];
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            name: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -3504,6 +3833,143 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReadinessResponseDto"];
                 };
+            };
+        };
+    };
+    IntegrationKeysController_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationKeyPageDto"];
+                };
+            };
+        };
+    };
+    IntegrationKeysController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIntegrationKeyDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedIntegrationKeyDto"];
+                };
+            };
+        };
+    };
+    IntegrationKeysController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                keyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationKeyViewDto"];
+                };
+            };
+        };
+    };
+    IntegrationKeysController_rotate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                keyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RotateIntegrationKeyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedIntegrationKeyDto"];
+                };
+            };
+            /** @description Stale, revoked or expired key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    IntegrationKeysController_scopes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                keyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeIntegrationScopesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationKeyViewDto"];
+                };
+            };
+            /** @description Stale, revoked or expired key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6015,6 +6481,242 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["WarehouseLocationResponseDto"];
                 };
+            };
+        };
+    };
+    WebhookController_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookPageDto"];
+                };
+            };
+        };
+    };
+    WebhookController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWebhookDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedWebhookDto"];
+                };
+            };
+        };
+    };
+    WebhookController_types: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    WebhookController_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookEventsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookViewDto"];
+                };
+            };
+        };
+    };
+    WebhookController_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookStateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookViewDto"];
+                };
+            };
+        };
+    };
+    PublicReadController_inventory: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                warehouseId?: string;
+                productId?: string;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicStockPage"];
+                };
+            };
+            /** @description Missing, invalid, expired or revoked organization API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicReadController_products: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProductPage"];
+                };
+            };
+            /** @description Missing, invalid, expired or revoked organization API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicReadController_warehouses: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicWarehousePage"];
+                };
+            };
+            /** @description Missing, invalid, expired or revoked organization API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

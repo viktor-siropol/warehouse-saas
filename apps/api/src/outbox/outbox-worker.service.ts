@@ -1,3 +1,4 @@
+import { completeOutbox, pollWebhooks } from '../integrations/webhook.delivery.js';
 import {
   Injectable,
   Logger,
@@ -97,6 +98,7 @@ export class OutboxWorkerService
       for (const event of events) {
         await this.processEvent(event);
       }
+      await pollWebhooks(this.prisma);
     } catch (error) {
       this.logger.error(
         'Outbox polling iteration failed',
@@ -200,27 +202,7 @@ export class OutboxWorkerService
     try {
       await this.processor.process(event);
 
-      await this.prisma.outboxEvent.updateMany({
-        where: {
-          id: event.id,
-
-          status: OutboxEventStatus.PROCESSING,
-
-          lockedBy: this.workerId,
-        },
-
-        data: {
-          status: OutboxEventStatus.PROCESSED,
-
-          processedAt: new Date(),
-
-          lockedAt: null,
-
-          lockedBy: null,
-
-          lastError: null,
-        },
-      });
+      await completeOutbox(this.prisma, event.id, this.workerId);
     } catch (error) {
       await this.handleFailure(event, error);
     }

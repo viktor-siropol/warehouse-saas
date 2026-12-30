@@ -160,6 +160,551 @@ describe('Warehouse API integration', () => {
     await app?.close();
   });
 
+  function integrationKeys21(org: string) {
+    return '/organizations/' + org + '/api-keys';
+  }
+
+  it('integration keys return the credential once and audit only safe fields', async () => {
+    const { createHash } = await import('node:crypto');
+    const db = await getPrisma();
+    const path = integrationKeys21(organizationA);
+    const created = await request(app.getHttpServer()).post(path)
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ name: '  ERP test  ', scopes: ['inventory:read'], expiresInDays: 2 }).expect(201);
+    const key = created.body;
+    expect(created.headers['cache-control']).toContain('no-store');
+    expect(key.name).toBe('ERP test');
+    expect(/^wh_[a-f0-9]{24}\.[a-zA-Z0-9_-]{43}$/.test(key.secret)).toBe(true);
+    expect(key.secret.startsWith(key.prefix + '.')).toBe(true);
+    expect('secretHash' in key).toBe(false);
+    const stored = await db.integrationApiKey.findUniqueOrThrow({ where: { id: key.id } });
+    expect(stored.organizationId).toBe(organizationA);
+    expect(stored.secretHash === createHash('sha256').update(key.secret).digest('hex')).toBe(true);
+    expect(Math.abs(Date.parse(key.expiresAt) - Date.now() - 172800000)).toBeLessThan(60000);
+    const logs = await db.auditLog.findMany({ where: { organizationId: organizationA, entityId: key.id, action: 'INTEGRATION_KEY_CREATED' } });
+    expect(logs.length).toBe(1);
+    expect(JSON.stringify(logs).includes(key.secret)).toBe(false);
+    expect(JSON.stringify(logs).includes(stored.secretHash)).toBe(false);
+    const page = await request(app.getHttpServer()).get(path + '?limit=100').set('Authorization', 'Bearer ' + tokenA).expect(200);
+    expect(page.body.items.some((x: { id: string }) => x.id === key.id)).toBe(true);
+    expect(page.body.items.every((x: object) => !('secret' in x) && !('secretHash' in x))).toBe(true);
+    expect(page.text.includes(key.secret)).toBe(false);
+  });
+
+  it('integration keys reject invalid scopes names expiry and injected fields without writes', async () => {
+    const db = await getPrisma();
+    const where = { organizationId: organizationA };
+    const before = await db.integrationApiKey.count({ where });
+    for (const extra of [{ scopes: [] }, { scopes: ['admin:write'] }, { name: '  ' },
+      { scopes: ['products:read', 'products:read'] }, { expiresInDays: 0 }, { expiresInDays: 366 },
+      { expiresInDays: null }, { organizationId: randomUUID() }, { secretHash: 'invalid' }]) {
+      await request(app.getHttpServer()).post(integrationKeys21(organizationA)).set('Authorization', 'Bearer ' + tokenA)
+        .send({ name: 'ERP', scopes: ['products:read'], ...extra }).expect(400);
+    }
+    expect(await db.integrationApiKey.count({ where })).toBe(before);
+  });
+
+  it('integration keys reject anonymous requests and unrelated organizations', async () => {
+    const path = integrationKeys21(randomUUID());
+    await request(app.getHttpServer()).get(integrationKeys21(organizationA)).expect(401);
+    await request(app.getHttpServer()).get(path).set('Authorization', 'Bearer ' + tokenA).expect(403);
+    await request(app.getHttpServer()).post(path).set('Authorization', 'Bearer ' + tokenA)
+      .send({ name: 'ERP', scopes: ['products:read'] }).expect(403);
+  });
+
+  it('integration keys restrict both operations to the owner', async () => {
+    const db = await getPrisma();
+    const auth = 'Bearer ' + tokenA;
+    const me = await request(app.getHttpServer()).get('/auth/me').set('Authorization', auth).expect(200);
+    const org = await db.organization.create({ data: { name: 'Integration test', slug: 'key-' + randomUUID(),
+      memberships: { create: { userId: me.body.id, role: 'WORKER' } } } });
+    try {
+      const path = integrationKeys21(org.id);
+      await request(app.getHttpServer()).get(path).set('Authorization', auth).expect(403);
+      await request(app.getHttpServer()).post(path).set('Authorization', auth)
+        .send({ name: 'ERP', scopes: ['products:read'] }).expect(403);
+      expect(await db.integrationApiKey.count({ where: { organizationId: org.id } })).toBe(0);
+    } finally {
+      await db.organization.delete({ where: { id: org.id } });
+    }
+  });
+
+  it('integration keys provide bounded pagination with independent secrets', async () => {
+    const path = integrationKeys21(organizationA);
+    const auth = 'Bearer ' + tokenA;
+    const values: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      const res = await request(app.getHttpServer()).post(path).set('Authorization', auth)
+        .send({ name: 'Connector ' + i, scopes: ['products:read', 'warehouses:read'] }).expect(201);
+      values.push(res.body.secret);
+    }
+    expect(new Set(values).size).toBe(2);
+    const first = await request(app.getHttpServer()).get(path + '?limit=1').set('Authorization', auth).expect(200);
+    const second = await request(app.getHttpServer()).get(path + '?limit=1&offset=1').set('Authorization', auth).expect(200);
+    expect(first.body.items.length).toBe(1);
+    expect(first.body.hasMore).toBe(true);
+    expect(first.body.items[0].id).not.toBe(second.body.items[0].id);
+    await request(app.getHttpServer()).get(path + '?limit=101').set('Authorization', auth).expect(400);
+  });
+
+  async function lifecycle21() {
+    const db = await getPrisma();
+    const modulePath = '../dist/integrations/keys.service.js';
+    const { IntegrationKeysService } = await import(modulePath);
+    const service = new IntegrationKeysService(db);
+    const auth = 'Bearer ' + tokenA;
+    const http = () => request(app.getHttpServer());
+    const created = await http().post(integrationKeys21(organizationA)).set('Authorization', auth)
+      .send({ name: 'Lifecycle test', scopes: ['inventory:read'] }).expect(201);
+    const key = created.body;
+    const url = integrationKeys21(organizationA) + '/' + key.id;
+    const rotate = (prefix = key.prefix) => http().post(url + '/rotate').set('Authorization', auth).send({ expectedPrefix: prefix });
+    const revoke = () => http().post(url + '/revoke').set('Authorization', auth);
+    const scopes = (next: string[], previous = key.scopes) => http().patch(url + '/scopes').set('Authorization', auth)
+      .send({ expectedPrefix: key.prefix, expectedScopes: previous, scopes: next });
+    const verify = (value: string, scope = 'inventory:read', org = organizationA) => service.authorize(org, value, scope);
+    const audit = (action: string) => db.auditLog.findMany({ where: { entityId: key.id, organizationId: organizationA, action } });
+    return { db, key, auth, http, url, rotate, revoke, scopes, verify, audit };
+  }
+
+  it('key lifecycle validates tenant secret and endpoint permissions before recording usage', async () => {
+    const f = await lifecycle21();
+    await expect(f.verify('invalid')).rejects.toMatchObject({ status: 401 });
+    await expect(f.verify(f.key.secret, 'inventory:read', randomUUID())).rejects.toMatchObject({ status: 401 });
+    await expect(f.verify(f.key.secret, 'products:read')).rejects.toMatchObject({ status: 403 });
+    const where = { id: f.key.id };
+    expect((await f.db.integrationApiKey.findUniqueOrThrow({ where })).lastUsedAt).toBeNull();
+    await expect(f.verify(f.key.secret)).resolves.toEqual({ organizationId: organizationA, keyId: f.key.id });
+    expect((await f.db.integrationApiKey.findUniqueOrThrow({ where })).lastUsedAt).not.toBeNull();
+  });
+
+  it('key lifecycle rotates once and invalidates the previous credential without extending expiry', async () => {
+    const f = await lifecycle21();
+    const res = await f.rotate().expect(200);
+    expect(res.headers['cache-control']).toContain('no-store');
+    expect(res.body.id).toBe(f.key.id);
+    expect(res.body.expiresAt).toBe(f.key.expiresAt);
+    expect(res.body.scopes).toEqual(f.key.scopes);
+    expect(res.body.prefix).not.toBe(f.key.prefix);
+    expect('secretHash' in res.body).toBe(false);
+    await expect(f.verify(f.key.secret)).rejects.toMatchObject({ status: 401 });
+    await expect(f.verify(res.body.secret)).resolves.toMatchObject({ keyId: f.key.id });
+    await f.rotate().expect(409);
+    const logs = await f.audit('INTEGRATION_KEY_ROTATED');
+    expect(logs.length).toBe(1);
+    expect(JSON.stringify(logs).includes(res.body.secret)).toBe(false);
+    expect(JSON.stringify(logs).includes(f.key.secret)).toBe(false);
+  });
+
+  it('key lifecycle applies scope changes immediately and rejects stale or invalid edits', async () => {
+    const f = await lifecycle21();
+    await f.scopes([]).expect(400);
+    await f.scopes(['admin:write']).expect(400);
+    const res = await f.scopes(['products:read']).expect(200);
+    expect('secret' in res.body || 'secretHash' in res.body).toBe(false);
+    await f.scopes(['warehouses:read']).expect(409);
+    await f.scopes(['products:read'], ['products:read']).expect(200);
+    await expect(f.verify(f.key.secret)).rejects.toMatchObject({ status: 403 });
+    await expect(f.verify(f.key.secret, 'products:read')).resolves.toMatchObject({ keyId: f.key.id });
+    expect((await f.audit('INTEGRATION_KEY_SCOPES_CHANGED')).length).toBe(1);
+  });
+
+  it('key lifecycle revokes idempotently and refuses subsequent use and mutation', async () => {
+    const f = await lifecycle21();
+    const results = await Promise.all([f.revoke().expect(200), f.revoke().expect(200)]);
+    expect(results[0].body.revokedAt).toBeTruthy();
+    expect(results[1].body.revokedAt).toBe(results[0].body.revokedAt);
+    expect('secret' in results[0].body || 'secretHash' in results[0].body).toBe(false);
+    await expect(f.verify(f.key.secret)).rejects.toMatchObject({ status: 401 });
+    await f.rotate().expect(409);
+    await f.scopes(['products:read']).expect(409);
+    expect((await f.audit('INTEGRATION_KEY_REVOKED')).length).toBe(1);
+  });
+
+  it('key lifecycle accepts only one simultaneous rotation per prefix', async () => {
+    const f = await lifecycle21();
+    const [a, b] = await Promise.all([f.rotate(), f.rotate()]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    await expect(f.verify((a.status === 200 ? a : b).body.secret)).resolves.toMatchObject({ keyId: f.key.id });
+    expect((await f.audit('INTEGRATION_KEY_ROTATED')).length).toBe(1);
+  });
+
+  it('key lifecycle refuses expired credentials and expired rotations', async () => {
+    const f = await lifecycle21();
+    await f.db.integrationApiKey.update({ where: { id: f.key.id }, data: { expiresAt: new Date(Date.now() - 60000) } });
+    await expect(f.verify(f.key.secret)).rejects.toMatchObject({ status: 401 });
+    await f.rotate().expect(409);
+    await f.scopes(['products:read']).expect(409);
+    await f.revoke().expect(200);
+  });
+
+  it('key lifecycle blocks API keys as management credentials and isolates foreign tenants', async () => {
+    const f = await lifecycle21();
+    await f.http().post(f.url + '/revoke').set('Authorization', 'Bearer ' + f.key.secret).expect(401);
+    const foreign = integrationKeys21(randomUUID()) + '/' + f.key.id;
+    await f.http().post(foreign + '/revoke').set('Authorization', f.auth).expect(403);
+    await f.http().post(integrationKeys21(organizationA) + '/' + randomUUID() + '/revoke').set('Authorization', f.auth).expect(404);
+    await expect(f.verify(f.key.secret)).resolves.toMatchObject({ keyId: f.key.id });
+  });
+
+  async function publicReader21(scopes: string[]) {
+    const auth = 'Bearer ' + tokenA;
+    const created = await request(app.getHttpServer()).post(integrationKeys21(organizationA))
+      .set('Authorization', auth).send({ name: 'External ERP', scopes }).expect(201);
+    const key = created.body;
+    const base = (org: string) => '/public/v1/organizations/' + org + '/';
+    const get = (resource: string, secret = key.secret, org = organizationA) =>
+      request(app.getHttpServer()).get(base(org) + resource).set('Authorization', 'Bearer ' + secret);
+    const management = integrationKeys21(organizationA) + '/' + key.id;
+    return { key, auth, management, get, base };
+  }
+
+  it('public v1 requires an organization API key instead of anonymous or session access', async () => {
+    const f = await publicReader21(['products:read']);
+    const url = f.base(organizationA) + 'products';
+    await request(app.getHttpServer()).get(url).expect(401);
+    await f.get('products', tokenA).expect(401);
+    await f.get('products', 'invalid').expect(401);
+    await f.get('products', f.key.secret, randomUUID()).expect(401);
+    await f.get('products', f.key.secret, 'invalid').expect(400);
+  });
+
+  it('public v1 checks the individual scope of each resource', async () => {
+    for (const resource of ['products', 'warehouses', 'inventory']) {
+      const f = await publicReader21([resource + ':read']);
+      for (const path of ['products', 'warehouses', 'inventory']) {
+        await f.get(path).expect(path === resource ? 200 : 403);
+      }
+    }
+  });
+
+  it('public v1 exposes only selected product and warehouse properties', async () => {
+    await createBusinessFixture();
+    const f = await publicReader21(['products:read', 'warehouses:read']);
+    for (const path of ['products', 'warehouses']) {
+      const r = await f.get(path + '?limit=1').expect(200);
+      expect(r.headers['cache-control']).toContain('no-store');
+      expect(r.body.items.length).toBe(1);
+      expect(Object.keys(r.body.items[0]).sort()).toEqual(['id', 'name', 'isActive', path === 'products' ? 'sku' : 'code'].sort());
+      expect(r.body.limit).toBe(1);
+      expect(r.body.offset).toBe(0);
+    }
+  });
+
+  it('public v1 paginates deterministically and rejects invalid or unexpected query parameters', async () => {
+    await createBusinessFixture();
+    await createBusinessFixture();
+    const f = await publicReader21(['products:read', 'inventory:read']);
+    const first = await f.get('products?limit=1').expect(200);
+    const second = await f.get('products?limit=1&offset=1').expect(200);
+    expect(first.body.hasMore).toBe(true);
+    expect(first.body.items[0].id).not.toBe(second.body.items[0].id);
+    expect((await f.get('products?limit=1').expect(200)).body).toEqual(first.body);
+    for (const q of ['limit=0', 'limit=101', 'offset=-1', 'limit=1.5', 'scope=admin', 'organizationId=' + randomUUID()]) {
+      await f.get('products?' + q).expect(400);
+    }
+    await f.get('inventory?warehouseId=broken').expect(400);
+    await f.get('inventory?productId=broken').expect(400);
+  });
+
+  it('public v1 filters inventory and preserves decimal quantities without changing stock', async () => {
+    const { warehouse, product } = await createBusinessFixture();
+    const f = await publicReader21(['inventory:read']);
+    await postAsOwner('/warehouses/' + warehouse.id + '/inventory/receipts',
+      { productId: product.id, quantity: '2.125' }).expect(201);
+    const url = 'inventory?warehouseId=' + warehouse.id + '&productId=' + product.id;
+    const r = await f.get(url).expect(200);
+    expect(r.body.items).toEqual([{ warehouseId: warehouse.id, productId: product.id,
+      quantity: '2.125', reservedQuantity: '0', unreservedQuantity: '2.125' }]);
+    expect((await f.get('inventory?productId=' + randomUUID()).expect(200)).body.items).toEqual([]);
+    expect((await f.get(url).expect(200)).body).toEqual(r.body);
+  });
+
+  it('public v1 enforces scope changes rotation and revocation immediately', async () => {
+    const f = await publicReader21(['inventory:read']);
+    await f.get('inventory').expect(200);
+    await request(app.getHttpServer()).patch(f.management + '/scopes').set('Authorization', f.auth)
+      .send({ expectedPrefix: f.key.prefix, expectedScopes: f.key.scopes, scopes: ['products:read'] }).expect(200);
+    await f.get('inventory').expect(403);
+    await f.get('products').expect(200);
+    const rotated = await request(app.getHttpServer()).post(f.management + '/rotate').set('Authorization', f.auth)
+      .send({ expectedPrefix: f.key.prefix }).expect(200);
+    await f.get('products').expect(401);
+    await f.get('products', rotated.body.secret).expect(200);
+    await request(app.getHttpServer()).post(f.management + '/revoke').set('Authorization', f.auth).expect(200);
+    await f.get('products', rotated.body.secret).expect(401);
+  });
+
+  it('public v1 refuses an expired key and leaves private management routes protected', async () => {
+    const f = await publicReader21(['products:read']);
+    await request(app.getHttpServer()).get(integrationKeys21(organizationA))
+      .set('Authorization', 'Bearer ' + f.key.secret).expect(401);
+    const db = await getPrisma();
+    await db.integrationApiKey.update({ where: { id: f.key.id }, data: { expiresAt: new Date(Date.now() - 60000) } });
+    await f.get('products').expect(401);
+  });
+
+  it('public v1 hides real stock belonging to a second organization', async () => {
+    const db = await getPrisma();
+    const f = await publicReader21(['inventory:read']);
+    const org = await db.organization.create({ data: { name: 'External stock', slug: 'ext-' + randomUUID() } });
+    try {
+      const category = await db.category.create({ data: { organizationId: org.id, name: 'External' } });
+      const product = await db.product.create({ data: { organizationId: org.id, categoryId: category.id, sku: 'EXT', name: 'External' } });
+      const warehouse = await db.warehouse.create({ data: { organizationId: org.id, code: 'EXT', name: 'External' } });
+      await db.inventory.create({ data: { warehouseId: warehouse.id, productId: product.id, quantity: '9' } });
+      const url = 'inventory?warehouseId=' + warehouse.id + '&productId=' + product.id;
+      expect((await f.get(url).expect(200)).body.items).toEqual([]);
+      await f.get(url, f.key.secret, org.id).expect(401);
+    } finally {
+      await db.inventory.deleteMany({ where: { warehouse: { organizationId: org.id } } });
+      await db.product.deleteMany({ where: { organizationId: org.id } });
+      const warehouses = await db.warehouse.findMany({
+        where: { organizationId: org.id }, select: { id: true },
+      });
+      await db.warehouseLocation.deleteMany({
+        where: { warehouseId: { in: warehouses.map((w: { id: string }) => w.id) } },
+      });
+      await db.warehouse.deleteMany({ where: { organizationId: org.id } });
+      await db.category.deleteMany({ where: { organizationId: org.id } });
+      await db.organization.delete({ where: { id: org.id } });
+    }
+  });
+
+  function webhookCase21(title: string, run: (f: Awaited<ReturnType<typeof webhookFixture21>>) => Promise<void>) {
+    it('webhook subscriptions ' + title, async () => {
+      const oldKey = process.env.WEBHOOK_SIGNING_KEY_V1;
+      const oldHosts = process.env.WEBHOOK_ALLOWED_HOSTS;
+      try {
+        process.env.WEBHOOK_SIGNING_KEY_V1 = randomBytes(32).toString('hex');
+        process.env.WEBHOOK_ALLOWED_HOSTS = 'hooks.example.com';
+        await run(await webhookFixture21());
+      } finally {
+        if (oldKey === undefined) delete process.env.WEBHOOK_SIGNING_KEY_V1;
+        else process.env.WEBHOOK_SIGNING_KEY_V1 = oldKey;
+        if (oldHosts === undefined) delete process.env.WEBHOOK_ALLOWED_HOSTS;
+        else process.env.WEBHOOK_ALLOWED_HOSTS = oldHosts;
+      }
+    });
+  }
+
+  async function webhookFixture21() {
+    const db = await getPrisma();
+    const path = '/organizations/' + organizationA + '/webhooks';
+    const auth = 'Bearer ' + tokenA;
+    const http = () => request(app.getHttpServer());
+    const get = (suffix = '') => http().get(path + suffix).set('Authorization', auth);
+    const types = (await get('/event-types').expect(200)).body as string[];
+    expect(new Set(types).size).toBe(7);
+    const create = (extra: object = {}) => http().post(path).set('Authorization', auth)
+      .send({ name: 'Webhook test', endpoint: 'https://hooks.example.com/warehouse', eventTypes: [types[0]], ...extra });
+    const patch = (id: string, field: string, data: object) =>
+      http().patch(path + '/' + id + '/' + field).set('Authorization', auth).send(data);
+    return { db, path, auth, http, get, types, create, patch };
+  }
+
+  webhookCase21('return the signing secret once and exclude it from storage, audit and list', async f => {
+    const res = await f.create().expect(201);
+    expect(res.headers['cache-control']).toContain('no-store');
+    const { id, signingSecret } = res.body;
+    expect(/^whsec_[A-Za-z0-9_-]{43}$/.test(signingSecret)).toBe(true);
+    expect('signingSecretRef' in res.body).toBe(false);
+    const stored = await f.db.webhookSubscription.findUniqueOrThrow({ where: { id } });
+    const logs = await f.db.auditLog.findMany({ where: { entityId: id, action: 'WEBHOOK_CREATED' } });
+    expect(logs.length).toBe(1);
+    expect(JSON.stringify([stored, logs]).includes(signingSecret)).toBe(false);
+    const page = await f.get('?limit=100').expect(200);
+    expect(page.body.items.some((x: { id: string }) => x.id === id)).toBe(true);
+    expect(page.text.includes('signingSecret')).toBe(false);
+    expect(page.text.includes(signingSecret)).toBe(false);
+    expect(JSON.stringify(logs).includes(stored.signingSecretRef)).toBe(false);
+  });
+
+  webhookCase21('reject invalid and unapproved endpoints', async f => {
+    const good = 'https://hooks.example.com';
+    for (const endpoint of ['http://hooks.example.com', 'https://127.0.0.1', 'https://[::1]',
+      'https://localhost', 'https://other.example.com', 'https://user@hooks.example.com',
+      good + ':444/hook', good + '/?x=1', good + '#part', good + '.example.net']) {
+      await f.create({ endpoint }).expect(400);
+    }
+  });
+
+  webhookCase21('reject unsupported events duplicates and user supplied secrets', async f => {
+    for (const extra of [{ eventTypes: [] }, { eventTypes: ['unexpected'] },
+      { eventTypes: [f.types[0], f.types[0]] }, { signingSecretRef: 'forged' }, { name: '  ' }]) {
+      await f.create(extra).expect(400);
+    }
+    await f.get('?limit=101').expect(400);
+  });
+
+  webhookCase21('change events and serialize duplicate pause requests', async f => {
+    const { id } = (await f.create().expect(201)).body;
+    const patch = () => f.patch(id, 'state', { isActive: false }).expect(200);
+    const results = await Promise.all([patch(), patch()]);
+    expect(results.every(r => r.body.isActive === false)).toBe(true);
+    expect(await f.db.auditLog.count({ where: { entityId: id, action: 'WEBHOOK_STATE_CHANGED' } })).toBe(1);
+    const events = await f.patch(id, 'events', { eventTypes: [f.types[1]] }).expect(200);
+    expect(events.body.eventTypes).toEqual([f.types[1]]);
+    expect(events.text.includes('signingSecret')).toBe(false);
+    await f.patch(id, 'state', { isActive: true }).expect(200);
+    await f.patch(randomUUID(), 'state', { isActive: false }).expect(404);
+  });
+
+  webhookCase21('enforce owner role and tenant isolation', async f => {
+    await f.http().get(f.path).expect(401);
+    await f.http().get('/organizations/' + randomUUID() + '/webhooks').set('Authorization', f.auth).expect(403);
+    const me = await f.http().get('/auth/me').set('Authorization', f.auth).expect(200);
+    const org = await f.db.organization.create({ data: { name: 'Webhook role', slug: 'wh-' + randomUUID(),
+      memberships: { create: { userId: me.body.id, role: 'WORKER' } } } });
+    try {
+      const url = '/organizations/' + org.id + '/webhooks';
+      await f.http().get(url).set('Authorization', f.auth).expect(403);
+      await f.http().post(url).set('Authorization', f.auth).send({}).expect(403);
+    } finally { await f.db.organization.delete({ where: { id: org.id } }); }
+  });
+
+  webhookCase21('fail closed when configuration is absent', async f => {
+    delete process.env.WEBHOOK_SIGNING_KEY_V1;
+    await f.create().expect(503);
+    delete process.env.WEBHOOK_ALLOWED_HOSTS;
+    await f.create().expect(503);
+  });
+
+  webhookCase21('sign the exact bytes with timestamp and delivery ID and detect key mismatch', async f => {
+    const { createHmac } = await import('node:crypto');
+    const modulePath = '../dist/integrations/webhook.security.js';
+    const { signWebhook } = await import(modulePath);
+    const { id, signingSecret } = (await f.create().expect(201)).body;
+    const row = await f.db.webhookSubscription.findUniqueOrThrow({ where: { id } });
+    const delivery = randomUUID();
+    const body = Buffer.from('{"name":"Łódź","qty":"2.125"}');
+    const t = 1798500000;
+    const signed = signWebhook(row, delivery, body, t);
+    const expected = createHmac('sha256', signingSecret).update(t + '.' + delivery + '.').update(body).digest('hex');
+    expect(signed['X-Warehouse-Signature'] === 'v1=' + expected).toBe(true);
+    expect(signWebhook(row, delivery, Buffer.from('{}'), t)['X-Warehouse-Signature'] === 'v1=' + expected).toBe(false);
+    expect(() => signWebhook({ ...row, organizationId: randomUUID() }, delivery, body, t)).toThrow();
+    process.env.WEBHOOK_SIGNING_KEY_V1 = randomBytes(32).toString('hex');
+    expect(() => signWebhook(row, delivery, body, t)).toThrow();
+  });
+
+  type Post21 = (url: string, body: Buffer, headers: Record<string, string>) => Promise<number>;
+
+  async function deliveryFixture21(f: Awaited<ReturnType<typeof webhookFixture21>>) {
+    const modulePath = '../dist/integrations/webhook.delivery.js';
+    const { completeOutbox, deliverOne } = await import(modulePath);
+    const db = f.db;
+    const eventType = f.types[6];
+    const sub = (await f.create({ eventTypes: [eventType] }).expect(201)).body;
+    const worker = randomUUID();
+    const event = await db.outboxEvent.create({ data: {
+      organizationId: organizationA, eventType, aggregateType: 'SalesOrder', aggregateId: randomUUID(),
+      payload: { internal: 'private' }, status: 'PROCESSING', lockedBy: worker, lockedAt: new Date(),
+      createdAt: new Date(Date.now() + 1000),
+    } });
+    const finish = (owner = worker) => completeOutbox(db, event.id, owner);
+    const cleanup = async () => {
+      await db.webhookDelivery.deleteMany({ where: { eventId: event.id } });
+      await db.outboxEvent.delete({ where: { id: event.id } });
+      await db.webhookSubscription.delete({ where: { id: sub.id } });
+    };
+    try {
+      expect((await finish(randomUUID())).count).toBe(0);
+      const results = await Promise.all([finish(), finish()]);
+      expect(results.map(r => r.count).sort()).toEqual([0, 1]);
+      const where = { subscriptionId: sub.id, eventId: event.id };
+      const d = await db.webhookDelivery.findFirstOrThrow({ where });
+      const send = (post: Post21) => deliverOne(db, post, d.id);
+      const update = (data: { nextAttemptAt?: Date; lockedUntil?: Date }) =>
+        db.webhookDelivery.update({ where: { id: d.id }, data });
+      const attempts = () => db.webhookAttempt.findMany({ where: { deliveryId: d.id }, orderBy: { attemptNo: 'asc' } });
+      return { db, d, sub, f, send, event, update, attempts, cleanup, where };
+    } catch (e) { await cleanup(); throw e; }
+  }
+
+  function deliveryCase21(title: string, run: (x: Awaited<ReturnType<typeof deliveryFixture21>>) => Promise<void>) {
+    webhookCase21('delivery ' + title, async f => {
+      const fixture = await deliveryFixture21(f);
+      try { await run(fixture); } finally { await fixture.cleanup(); }
+    });
+  }
+
+  deliveryCase21('completes owned events once without exporting private payloads', async ({ db, where, d, event }) => {
+    expect(await db.webhookDelivery.count({ where })).toBe(1);
+    expect((await db.outboxEvent.findUniqueOrThrow({ where: { id: event.id } })).status).toBe('PROCESSED');
+    expect(d.payload).toMatchObject({ eventId: event.id, organizationId: organizationA, version: 1 });
+    expect(JSON.stringify(d.payload)).not.toContain('private');
+  });
+
+  deliveryCase21('sends one signed body under competing claims', async ({ send, sub, d, attempts }) => {
+    const { createHmac } = await import('node:crypto');
+    const sent: { body: Buffer; headers: Record<string, string> }[] = [];
+    const post: Post21 = async (_url, body, headers) => { sent.push({ body, headers }); return 204; };
+    expect((await Promise.all([send(post), send(post)])).sort()).toEqual(['DELIVERED', 'IDLE']);
+    expect(sent).toHaveLength(1);
+    const { headers, body } = sent[0];
+    const expected = createHmac('sha256', sub.signingSecret)
+      .update(headers['X-Warehouse-Timestamp'] + '.' + d.id + '.').update(body).digest('hex');
+    expect(headers['X-Warehouse-Signature']).toBe('v1=' + expected);
+    expect(headers['Idempotency-Key']).toBe(d.id);
+    expect(await attempts()).toMatchObject([{ httpStatus: 204, errorCode: null }]);
+  });
+
+  deliveryCase21('keeps the same body and idempotency key after 503', async ({ send, update, d }) => {
+    const sent: string[] = [];
+    const post: Post21 = async (_url, body, h) => {
+      sent.push(h['Idempotency-Key'] + body.toString());
+      return sent.length === 1 ? 503 : 200;
+    };
+    expect(await send(post)).toBe('RETRY');
+    expect(await send(post)).toBe('IDLE');
+    await update({ nextAttemptAt: new Date(0) });
+    expect(await send(post)).toBe('DELIVERED');
+    expect(sent).toEqual(Array(2).fill(d.id + JSON.stringify(d.payload)));
+  });
+
+  deliveryCase21('stops after five transport errors', async ({ send, update, attempts }) => {
+    for (let n = 1; n <= 5; n++) {
+      await update({ nextAttemptAt: new Date(0) });
+      expect(await send(async () => { throw new Error('test timeout'); })).toBe(n < 5 ? 'RETRY' : 'FAILED');
+    }
+    expect(await send(async () => 200)).toBe('IDLE');
+    expect((await attempts()).map((a: { errorCode: string | null }) => a.errorCode)).toEqual(Array(5).fill('TRANSPORT'));
+  });
+
+  deliveryCase21('rejects late completion after lease recovery', async ({ send, update, attempts }) => {
+    const result = await send(async () => {
+      await update({ lockedUntil: new Date(0) });
+      await send(async () => 200);
+      return 500;
+    });
+    expect(result).toBe('STALE');
+    expect(await attempts()).toMatchObject([{ errorCode: 'LEASE_EXPIRED' }, { httpStatus: 200 }]);
+  });
+
+  deliveryCase21('cancels paused subscriptions before sending', async ({ f, sub, db, d, send, attempts }) => {
+    await f.patch(sub.id, 'state', { isActive: false }).expect(200);
+    expect(await send(async () => 200)).toBe('IDLE');
+    expect(await attempts()).toHaveLength(0);
+    expect((await db.webhookDelivery.findUniqueOrThrow({ where: { id: d.id } })).status).toBe('CANCELLED');
+  });
+
+  deliveryCase21('treats a redirect as permanent failure', async ({ send, attempts }) => {
+    expect(await send(async () => 302)).toBe('FAILED');
+    expect(await attempts()).toMatchObject([{ errorCode: 'HTTP_302' }]);
+  });
+
+  it('webhook delivery rejects non-public or mixed DNS answers', async () => {
+    const modulePath = '../dist/integrations/webhook.transport.js';
+    const { selectAddress } = await import(modulePath);
+    const ip = '93.184.216.34';
+    expect(selectAddress([ip])).toBe(ip);
+    for (const other of ['127.0.0.1', '10.0.0.1', '169.254.169.254', '::1', '192.168.5.1', '100.64.0.1']) {
+      expect(() => selectAddress([ip, other])).toThrow();
+    }
+    expect(() => selectAddress([])).toThrow();
+  });
+
   it('reports liveness', async () => {
     await request(app.getHttpServer())
       .get('/health/live')

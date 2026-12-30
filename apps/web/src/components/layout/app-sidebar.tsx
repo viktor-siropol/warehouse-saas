@@ -183,6 +183,11 @@ export function AppSidebar({ user, organizationId }: AppSidebarProps) {
       label: "Analytics",
 
       items: [
+        ...(membership.role === "OWNER" ? [{
+          label: "Integrations",
+          href: "/organizations/" + organizationId + "/integrations",
+          icon: Boxes,
+        }] : []),
         {
           label: "Reports",
 

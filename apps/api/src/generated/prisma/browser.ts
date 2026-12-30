@@ -207,3 +207,23 @@ export type ProductPackaging = Prisma.ProductPackagingModel
  * 
  */
 export type ReplenishmentPolicy = Prisma.ReplenishmentPolicyModel
+/**
+ * Model IntegrationApiKey
+ * 
+ */
+export type IntegrationApiKey = Prisma.IntegrationApiKeyModel
+/**
+ * Model WebhookSubscription
+ * 
+ */
+export type WebhookSubscription = Prisma.WebhookSubscriptionModel
+/**
+ * Model WebhookDelivery
+ * 
+ */
+export type WebhookDelivery = Prisma.WebhookDeliveryModel
+/**
+ * Model WebhookAttempt
+ * 
+ */
+export type WebhookAttempt = Prisma.WebhookAttemptModel

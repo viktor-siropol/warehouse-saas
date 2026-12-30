@@ -509,6 +509,51 @@
         ],
         "type": "object"
       },
+      "ChangeIntegrationScopesDto": {
+        "properties": {
+          "expectedPrefix": {
+            "description": "Current public prefix, used to reject stale rotations",
+            "maxLength": 27,
+            "minLength": 27,
+            "pattern": "^wh_[a-f0-9]{24}$",
+            "type": "string"
+          },
+          "expectedScopes": {
+            "items": {
+              "enum": [
+                "inventory:read",
+                "products:read",
+                "warehouses:read"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "scopes": {
+            "items": {
+              "enum": [
+                "inventory:read",
+                "products:read",
+                "warehouses:read"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "expectedPrefix",
+          "expectedScopes",
+          "scopes"
+        ],
+        "type": "object"
+      },
       "CountingLineDto": {
         "properties": {
           "countedAt": {
@@ -727,6 +772,41 @@
         "required": [
           "code",
           "name"
+        ],
+        "type": "object"
+      },
+      "CreateIntegrationKeyDto": {
+        "properties": {
+          "expiresInDays": {
+            "default": 90,
+            "maximum": 365,
+            "minimum": 1,
+            "type": "number"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "enum": [
+                "inventory:read",
+                "products:read",
+                "warehouses:read"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "name",
+          "scopes"
         ],
         "type": "object"
       },
@@ -959,6 +1039,147 @@
           "name",
           "code",
           "kind"
+        ],
+        "type": "object"
+      },
+      "CreateWebhookDto": {
+        "properties": {
+          "endpoint": {
+            "description": "HTTPS endpoint on an approved host, without credentials, query or fragment",
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "eventTypes": {
+            "items": {
+              "enum": [
+                "PURCHASE_ORDER.SUBMITTED",
+                "PURCHASE_ORDER.RECEIVED",
+                "PURCHASE_ORDER.CANCELLED",
+                "SALES_ORDER.CONFIRMED",
+                "SALES_ORDER.RESERVED",
+                "SALES_ORDER.FULFILLED",
+                "SALES_ORDER.CANCELLED"
+              ],
+              "type": "string"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventTypes",
+          "name",
+          "endpoint"
+        ],
+        "type": "object"
+      },
+      "CreatedIntegrationKeyDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "secret": {
+            "description": "Returned only at creation. Store securely.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "scopes",
+          "createdAt",
+          "expiresAt",
+          "revokedAt",
+          "lastUsedAt",
+          "secret"
+        ],
+        "type": "object"
+      },
+      "CreatedWebhookDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "eventTypes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "signingSecret": {
+            "description": "Shown once. Use the complete UTF-8 string as the HMAC key.",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "endpoint",
+          "eventTypes",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "signingSecret"
         ],
         "type": "object"
       },
@@ -1739,6 +1960,82 @@
         "required": [
           "salesOrderItemId",
           "quantity"
+        ],
+        "type": "object"
+      },
+      "IntegrationKeyPageDto": {
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IntegrationKeyViewDto"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "offset": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "hasMore",
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      },
+      "IntegrationKeyViewDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "scopes",
+          "createdAt",
+          "expiresAt",
+          "revokedAt",
+          "lastUsedAt"
         ],
         "type": "object"
       },
@@ -3475,6 +3772,163 @@
         ],
         "type": "object"
       },
+      "PublicProductPage": {
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicProductView"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "offset": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "limit",
+          "offset",
+          "hasMore",
+          "items"
+        ],
+        "type": "object"
+      },
+      "PublicProductView": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "name",
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "PublicStockPage": {
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicStockView"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "offset": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "limit",
+          "offset",
+          "hasMore",
+          "items"
+        ],
+        "type": "object"
+      },
+      "PublicStockView": {
+        "properties": {
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Physical quantity in base units, decimal string",
+            "type": "string"
+          },
+          "reservedQuantity": {
+            "type": "string"
+          },
+          "unreservedQuantity": {
+            "description": "Physical minus reserved. Includes unreserved expired and recalled stock.",
+            "type": "string"
+          },
+          "warehouseId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "warehouseId",
+          "productId",
+          "quantity",
+          "reservedQuantity",
+          "unreservedQuantity"
+        ],
+        "type": "object"
+      },
+      "PublicWarehousePage": {
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicWarehouseView"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "offset": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "limit",
+          "offset",
+          "hasMore",
+          "items"
+        ],
+        "type": "object"
+      },
+      "PublicWarehouseView": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "isActive"
+        ],
+        "type": "object"
+      },
       "PurchaseOrderCountResponseDto": {
         "properties": {
           "items": {
@@ -4288,6 +4742,21 @@
         },
         "required": [
           "locationId"
+        ],
+        "type": "object"
+      },
+      "RotateIntegrationKeyDto": {
+        "properties": {
+          "expectedPrefix": {
+            "description": "Current public prefix, used to reject stale rotations",
+            "maxLength": 27,
+            "minLength": 27,
+            "pattern": "^wh_[a-f0-9]{24}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedPrefix"
         ],
         "type": "object"
       },
@@ -6123,11 +6592,121 @@
           "updatedAt"
         ],
         "type": "object"
+      },
+      "WebhookEventsDto": {
+        "properties": {
+          "eventTypes": {
+            "items": {
+              "enum": [
+                "PURCHASE_ORDER.SUBMITTED",
+                "PURCHASE_ORDER.RECEIVED",
+                "PURCHASE_ORDER.CANCELLED",
+                "SALES_ORDER.CONFIRMED",
+                "SALES_ORDER.RESERVED",
+                "SALES_ORDER.FULFILLED",
+                "SALES_ORDER.CANCELLED"
+              ],
+              "type": "string"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "eventTypes"
+        ],
+        "type": "object"
+      },
+      "WebhookPageDto": {
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WebhookViewDto"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "offset": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "hasMore",
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      },
+      "WebhookStateDto": {
+        "properties": {
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "WebhookViewDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "eventTypes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "endpoint",
+          "eventTypes",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
       "bearer": {
         "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "integrationKey": {
+        "bearerFormat": "API key",
+        "description": "Organization integration key. Use the full credential as a Bearer token.",
         "scheme": "bearer",
         "type": "http"
       }
@@ -6344,6 +6923,261 @@
         },
         "tags": [
           "Health"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/api-keys": {
+      "get": {
+        "operationId": "IntegrationKeysController_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationKeyPageDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "IntegrationKeys"
+        ]
+      },
+      "post": {
+        "operationId": "IntegrationKeysController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIntegrationKeyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedIntegrationKeyDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "IntegrationKeys"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/api-keys/{keyId}/revoke": {
+      "post": {
+        "operationId": "IntegrationKeysController_revoke",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "keyId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationKeyViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "IntegrationKeys"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/api-keys/{keyId}/rotate": {
+      "post": {
+        "operationId": "IntegrationKeysController_rotate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "keyId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotateIntegrationKeyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedIntegrationKeyDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "Stale, revoked or expired key"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "IntegrationKeys"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/api-keys/{keyId}/scopes": {
+      "patch": {
+        "operationId": "IntegrationKeysController_scopes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "keyId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeIntegrationScopesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationKeyViewDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "Stale, revoked or expired key"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "IntegrationKeys"
         ]
       }
     },
@@ -11671,6 +12505,454 @@
         ],
         "tags": [
           "WarehouseLocations"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/webhooks": {
+      "get": {
+        "operationId": "WebhookController_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookPageDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Webhook subscriptions"
+        ]
+      },
+      "post": {
+        "operationId": "WebhookController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWebhookDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedWebhookDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Webhook subscriptions"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/webhooks/event-types": {
+      "get": {
+        "operationId": "WebhookController_types",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Webhook subscriptions"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/webhooks/{subscriptionId}/events": {
+      "patch": {
+        "operationId": "WebhookController_events",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookEventsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Webhook subscriptions"
+        ]
+      }
+    },
+    "/organizations/{organizationId}/webhooks/{subscriptionId}/state": {
+      "patch": {
+        "operationId": "WebhookController_state",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookStateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Webhook subscriptions"
+        ]
+      }
+    },
+    "/public/v1/organizations/{organizationId}/inventory": {
+      "get": {
+        "description": "Requires inventory:read. Quantities are decimal strings in base units.",
+        "operationId": "PublicReadController_inventory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "warehouseId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "productId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicStockPage"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked organization API key"
+          },
+          "403": {
+            "description": "Insufficient scope"
+          }
+        },
+        "security": [
+          {
+            "integrationKey": []
+          }
+        ],
+        "summary": "List stock balances",
+        "tags": [
+          "Integration API v1"
+        ]
+      }
+    },
+    "/public/v1/organizations/{organizationId}/products": {
+      "get": {
+        "description": "Requires products:read. Includes inactive products.",
+        "operationId": "PublicReadController_products",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProductPage"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked organization API key"
+          },
+          "403": {
+            "description": "Insufficient scope"
+          }
+        },
+        "security": [
+          {
+            "integrationKey": []
+          }
+        ],
+        "summary": "List products",
+        "tags": [
+          "Integration API v1"
+        ]
+      }
+    },
+    "/public/v1/organizations/{organizationId}/warehouses": {
+      "get": {
+        "description": "Requires warehouses:read. Includes inactive warehouses.",
+        "operationId": "PublicReadController_warehouses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicWarehousePage"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked organization API key"
+          },
+          "403": {
+            "description": "Insufficient scope"
+          }
+        },
+        "security": [
+          {
+            "integrationKey": []
+          }
+        ],
+        "summary": "List warehouses",
+        "tags": [
+          "Integration API v1"
         ]
       }
     }
