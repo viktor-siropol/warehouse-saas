@@ -1,3 +1,4 @@
+import { hasManagementRole, contactLabel } from "@/features/privacy/access";
 import { PackageNote } from "@/features/units/snapshot";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
@@ -56,7 +57,7 @@ export default async function SalesOrderPage({ params }: Props) {
     (item) => item.organization.id === organizationId,
   );
 
-  const canManage = membership !== undefined && membership.role !== "WORKER";
+  const canManage = hasManagementRole(membership?.role);
 
   const canReserve = [
     "CONFIRMED",
@@ -124,7 +125,7 @@ export default async function SalesOrderPage({ params }: Props) {
 
           <CardContent>
             <p className="text-sm">
-              {salesOrder.shippingAddressSnapshot ?? "No shipping address"}
+              {canManage ? (salesOrder.shippingAddressSnapshot ?? "No shipping address") : "Restricted"}
             </p>
           </CardContent>
         </Card>
@@ -286,7 +287,7 @@ export default async function SalesOrderPage({ params }: Props) {
                   </p>
 
                   <p className="text-xs text-muted-foreground">
-                    {fulfillment.fulfilledBy?.email ?? "System"}
+                    {fulfillment.fulfilledBy ? contactLabel(fulfillment.fulfilledBy.email, canManage) : "System"}
                   </p>
                 </div>
 

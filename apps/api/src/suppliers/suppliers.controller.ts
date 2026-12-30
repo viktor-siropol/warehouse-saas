@@ -10,6 +10,8 @@ import {
   Body,
   Controller,
   Get,
+  Req,
+  Header,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -17,6 +19,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
+import type { AuthenticatedRequest } from '../auth/types/auth-request.type.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 
 import { OrganizationMembershipGuard } from '../auth/guards/organization-membership.guard.js';
@@ -38,15 +41,22 @@ export class SuppliersController {
   constructor(private readonly suppliersService: SuppliersService) {}
 
   @Get()
+  @Header('Cache-Control', 'private, no-store')
   @ApiOkResponse({ type: [SupplierListResponseDto] })
   findAll(
+    @Req() request: AuthenticatedRequest,
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
   ) {
-    return this.suppliersService.findAll(organizationId);
+    return this.suppliersService.findAll(organizationId, {
+      userId: request.user?.id ?? '',
+      organizationId,
+      membership: request.membership,
+    });
   }
 
   @Post()
+  @Header('Cache-Control', 'private, no-store')
   @ApiCreatedResponse({ type: SupplierRecordResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   create(
@@ -60,6 +70,7 @@ export class SuppliersController {
   }
 
   @Patch(':supplierId')
+  @Header('Cache-Control', 'private, no-store')
   @ApiOkResponse({ type: SupplierRecordResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   update(

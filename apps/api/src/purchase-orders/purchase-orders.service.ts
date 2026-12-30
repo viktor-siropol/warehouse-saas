@@ -1,9 +1,11 @@
+import { contactMode } from '../privacy/contact-policy.js';
 import { activePackage, basePrice, frozenPackage, inboundQuantity } from '../units/inbound.js';
 import { parseReceiptSerialNumbers, recordSerialReceipt } from '../product-serials/serial-receiving.js';
 import { recordLotReceipt } from '../product-lots/lot-stock.js';
 import { transferAvailableLocationStock, UNALLOCATED_CODE } from '../inventory/location-stock.js';
 import {
   BadRequestException,
+  ForbiddenException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -43,8 +45,11 @@ const MAX_TRANSACTION_RETRIES = 3;
 export class PurchaseOrdersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll(organizationId: string) {
-    return this.prisma.purchaseOrder.findMany({
+  async findAll(organizationId: string, context: Parameters<typeof contactMode>[0]) {
+    const mode = contactMode(context, organizationId, 'suppliers:contact:read');
+    if (mode === 'deny') throw new ForbiddenException('Order access denied');
+    const full = mode === 'full';
+    const rows = await this.prisma.purchaseOrder.findMany({
       where: {
         organizationId,
       },
@@ -54,7 +59,7 @@ export class PurchaseOrdersService {
         number: true,
         status: true,
         currency: true,
-        note: true,
+        note: full,
         submittedAt: true,
         receivedAt: true,
         cancelledAt: true,
@@ -98,13 +103,26 @@ export class PurchaseOrdersService {
 
       take: 100,
     });
+    return full ? rows : rows.map(row => ({
+      id: row.id, number: row.number, status: row.status, currency: row.currency,
+      note: null,
+      submittedAt: row.submittedAt, receivedAt: row.receivedAt,
+      createdAt: row.createdAt, updatedAt: row.updatedAt, cancelledAt: row.cancelledAt,
+      supplier: { id: row.supplier.id, code: row.supplier.code, name: row.supplier.name },
+      warehouse: { id: row.warehouse.id, code: row.warehouse.code, name: row.warehouse.name },
+      _count: { items: row._count.items, receipts: row._count.receipts },
+    }));
   }
 
   async findOne(
     organizationId: string,
 
     purchaseOrderId: string,
+    context: Parameters<typeof contactMode>[0],
   ) {
+    const mode = contactMode(context, organizationId, 'suppliers:contact:read');
+    if (mode === 'deny') throw new ForbiddenException('Order access denied');
+    const full = mode === 'full';
     const purchaseOrder = await this.prisma.purchaseOrder.findFirst({
       where: {
         id: purchaseOrderId,
@@ -117,7 +135,7 @@ export class PurchaseOrdersService {
         number: true,
         status: true,
         currency: true,
-        note: true,
+        note: full,
         submittedAt: true,
         receivedAt: true,
         cancelledAt: true,
@@ -166,17 +184,17 @@ export class PurchaseOrdersService {
         receipts: {
           select: {
             id: true,
-            note: true,
+            note: full,
             createdAt: true,
 
-            receivedBy: {
+            receivedBy: full ? {
               select: {
                 id: true,
                 email: true,
                 firstName: true,
                 lastName: true,
               },
-            },
+            } : false,
           },
 
           orderBy: {
@@ -194,6 +212,12 @@ export class PurchaseOrdersService {
 
     return {
       ...purchaseOrder,
+      ...(!full ? {
+        note: null,
+        receipts: purchaseOrder.receipts.map(entry => ({
+          id: entry.id, createdAt: entry.createdAt, note: null, receivedBy: null,
+        })),
+      } : {}),
 
       items: purchaseOrder.items.map((item) => ({
         ...item,

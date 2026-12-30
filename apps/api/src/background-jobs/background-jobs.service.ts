@@ -1,3 +1,4 @@
+import { jobFailure } from '../privacy/job-privacy.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../generated/prisma/client.js';
@@ -38,7 +39,6 @@ export class BackgroundJobsService {
           attempts: true,
           availableAt: true,
           lockedAt: true,
-          lockedBy: true,
           processedAt: true,
           lastError: true,
           createdAt: true,
@@ -86,7 +86,7 @@ export class BackgroundJobsService {
     const items = hasMore ? rows.slice(0, query.limit) : rows;
 
     return {
-      items,
+      items: items.map(row => ({ ...row, lockedBy: null, lastError: jobFailure(row.lastError) })),
 
       statusCounts: statusCounts.map((item) => ({
         status: item.status,
@@ -115,12 +115,10 @@ export class BackgroundJobsService {
         eventType: true,
         aggregateType: true,
         aggregateId: true,
-        payload: true,
         status: true,
         attempts: true,
         availableAt: true,
         lockedAt: true,
-        lockedBy: true,
         processedAt: true,
         lastError: true,
         createdAt: true,
@@ -132,6 +130,6 @@ export class BackgroundJobsService {
       throw new NotFoundException('Outbox event not found');
     }
 
-    return event;
+    return { ...event, lockedBy: null, payload: {}, lastError: jobFailure(event.lastError) };
   }
 }

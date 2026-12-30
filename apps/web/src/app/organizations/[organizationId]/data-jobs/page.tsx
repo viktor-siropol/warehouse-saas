@@ -1,3 +1,4 @@
+import { canViewJobs } from "@/features/privacy/access";
 import Link from "next/link";
 
 import { Download, FileSpreadsheet, Upload } from "lucide-react";
@@ -50,6 +51,10 @@ function getTypeLabel(type: "PRODUCT_IMPORT" | "PRODUCT_EXPORT"): string {
 
 export default async function DataJobsPage({ params }: Props) {
   const { organizationId } = await params;
+
+  if (!(await canViewJobs(organizationId))) {
+    return <p role="status">Job access is restricted for this organization.</p>;
+  }
 
   const [jobs, template] = await Promise.all([
     getDataJobs(organizationId, 100),
@@ -195,7 +200,7 @@ export default async function DataJobsPage({ params }: Props) {
                     </TableCell>
 
                     <TableCell className="text-xs text-muted-foreground">
-                      {job.createdBy.email}
+                      Restricted
                     </TableCell>
 
                     <TableCell>

@@ -469,13 +469,7 @@ async function processRecord(
   } catch (
     error
   ) {
-    const errorMessage =
-      error instanceof
-        Error
-        ? error.message
-        : String(
-            error,
-          );
+    const errorMessage = 'Job processing failed';
 
     if (
       error instanceof
@@ -573,13 +567,8 @@ export const handler:
         await processRecord(
           record,
         );
-      } catch (
-        error
-      ) {
-        console.error(
-          `DataJob SQS message ${record.messageId} failed`,
-          error,
-        );
+      } catch {
+        console.error('DataJob SQS message failed');
 
         batchItemFailures.push({
           itemIdentifier:

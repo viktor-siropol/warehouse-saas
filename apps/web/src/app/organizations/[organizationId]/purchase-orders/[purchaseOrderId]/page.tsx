@@ -1,3 +1,4 @@
+import { hasManagementRole, contactLabel } from "@/features/privacy/access";
 import { PackageNote } from "@/features/units/snapshot";
 import { PageHeader } from "@/components/layout/page-header";
 
@@ -58,7 +59,7 @@ export default async function PurchaseOrderPage({ params }: Props) {
     (item) => item.organization.id === organizationId,
   );
 
-  const canManage = membership !== undefined && membership.role !== "WORKER";
+  const canManage = hasManagementRole(membership?.role);
 
   const canReceive =
     purchaseOrder.status === "SUBMITTED" ||
@@ -250,7 +251,7 @@ export default async function PurchaseOrderPage({ params }: Props) {
                   </p>
 
                   <p className="text-xs text-muted-foreground">
-                    {receipt.receivedBy?.email ?? "System"}
+                    {receipt.receivedBy ? contactLabel(receipt.receivedBy.email, canManage) : "System"}
                   </p>
                 </div>
 

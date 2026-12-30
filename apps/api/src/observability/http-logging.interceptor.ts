@@ -1,3 +1,4 @@
+import { httpFields } from '../privacy/safe-observability.js';
 import {
   CallHandler,
   ExecutionContext,
@@ -49,19 +50,9 @@ export class HttpLoggingInterceptor implements NestInterceptor {
           const event = {
             event: "http_request_completed",
 
-            requestId: request.requestId ?? null,
-
-            method: request.method,
-
-            path: request.path,
-
+            ...httpFields(request),
             statusCode: response.statusCode,
-
             durationMs: roundedDurationMs,
-
-            userId: request.user?.id ?? null,
-
-            organizationId: request.params?.organizationId ?? null,
           };
 
           if (request.path.startsWith("/health/")) {

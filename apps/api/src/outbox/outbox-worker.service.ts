@@ -99,12 +99,8 @@ export class OutboxWorkerService
         await this.processEvent(event);
       }
       await pollWebhooks(this.prisma);
-    } catch (error) {
-      this.logger.error(
-        'Outbox polling iteration failed',
-
-        error instanceof Error ? error.stack : String(error),
-      );
+    } catch {
+      this.logger.error('Outbox polling iteration failed');
     } finally {
       this.isRunning = false;
     }
@@ -211,11 +207,11 @@ export class OutboxWorkerService
   private async handleFailure(
     event: ClaimedOutboxEvent,
 
-    error: unknown,
+    _error: unknown,
   ): Promise<void> {
     const maxAttempts = this.getPositiveInteger('OUTBOX_MAX_ATTEMPTS', 5);
 
-    const message = error instanceof Error ? error.message : String(error);
+    const message = 'Job processing failed';
 
     const deadLetter = event.attempts >= maxAttempts;
 
@@ -284,7 +280,7 @@ export class OutboxWorkerService
     const parsed = Number(rawValue);
 
     if (!Number.isInteger(parsed) || parsed <= 0) {
-      this.logger.warn(`${key}="${rawValue}" is invalid; using ${fallback}`);
+      this.logger.warn(`${key} is invalid; using ${fallback}`);
 
       return fallback;
     }

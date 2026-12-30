@@ -1,3 +1,4 @@
+import { canViewJobs } from "@/features/privacy/access";
 import Link from "next/link";
 
 import { ArrowLeft, FileWarning } from "lucide-react";
@@ -35,6 +36,10 @@ type Props = {
 
 export default async function DataJobDetailPage({ params }: Props) {
   const { organizationId, jobId } = await params;
+
+  if (!(await canViewJobs(organizationId))) {
+    return <p role="status">Job access is restricted for this organization.</p>;
+  }
 
   const job = await getDataJob(organizationId, jobId);
 
@@ -125,7 +130,7 @@ export default async function DataJobDetailPage({ params }: Props) {
           <div className="grid gap-1 sm:grid-cols-[160px_1fr]">
             <span className="text-muted-foreground">Created by</span>
 
-            <span>{job.createdBy.email}</span>
+            <span>Restricted</span>
           </div>
 
           <div className="grid gap-1 sm:grid-cols-[160px_1fr]">
@@ -137,7 +142,7 @@ export default async function DataJobDetailPage({ params }: Props) {
           <div className="grid gap-1 sm:grid-cols-[160px_1fr]">
             <span className="text-muted-foreground">Input</span>
 
-            <span>{job.inputFileName ?? "—"}</span>
+            <span>{job.inputFileName ? "products-import.csv" : "—"}</span>
           </div>
 
           <div className="grid gap-1 sm:grid-cols-[160px_1fr]">
@@ -162,7 +167,7 @@ export default async function DataJobDetailPage({ params }: Props) {
             </span>
           </div>
 
-          {job.outputFileName && job.outputText ? (
+          {job.type === "PRODUCT_EXPORT" && job.status === "SUCCEEDED" && job.outputFileName && job.outputText ? (
             <div className="pt-3">
               <DownloadCsvButton
                 fileName={job.outputFileName}
@@ -185,7 +190,7 @@ export default async function DataJobDetailPage({ params }: Props) {
 
           <CardContent>
             <pre className="overflow-x-auto whitespace-pre-wrap wrap-break-word rounded-md bg-muted p-3 text-xs">
-              {job.lastError}
+              Job processing failed
             </pre>
           </CardContent>
         </Card>
@@ -207,7 +212,6 @@ export default async function DataJobDetailPage({ params }: Props) {
 
                   <TableHead>Message</TableHead>
 
-                  <TableHead>Data</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -222,13 +226,8 @@ export default async function DataJobDetailPage({ params }: Props) {
                       <Badge variant="outline">{error.code}</Badge>
                     </TableCell>
 
-                    <TableCell>{error.message}</TableCell>
+                    <TableCell>Invalid product row</TableCell>
 
-                    <TableCell className="max-w-96">
-                      <pre className="overflow-hidden text-ellipsis whitespace-nowrap font-mono text-xs text-muted-foreground">
-                        {JSON.stringify(error.rowData)}
-                      </pre>
-                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

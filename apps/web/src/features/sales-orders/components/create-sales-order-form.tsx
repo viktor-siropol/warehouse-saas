@@ -18,7 +18,7 @@ import type { SalesOrderActionState } from "../types";
 
 type Props = {
   organizationId: string;
-  customers: Customer[];
+  customers: Pick<Customer, "id" | "code" | "name" | "isActive">[];
   warehouses: Warehouse[];
 };
 

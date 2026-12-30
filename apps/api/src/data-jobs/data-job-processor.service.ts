@@ -184,10 +184,7 @@ export class DataJobProcessorService {
                     error.code,
 
                   message:
-                    error.message,
-
-                  rowData:
-                    error.rowData,
+                    'Invalid product row',
                 }),
               ),
           });
@@ -425,19 +422,8 @@ export class DataJobProcessorService {
       await this.storage.deleteObject(
         job.inputObjectKey,
       );
-    } catch (
-      error
-    ) {
-      this.logger.warn(
-        `Could not delete DataJob input object for ${job.id}: ${
-          error instanceof
-          Error
-            ? error.message
-            : String(
-                error,
-              )
-        }`,
-      );
+    } catch {
+      this.logger.warn('Could not delete DataJob input object');
     }
   }
 

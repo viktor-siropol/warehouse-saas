@@ -1,3 +1,4 @@
+import { maskedActor } from '../privacy/job-privacy.js';
 import { Injectable } from '@nestjs/common';
 
 import {
@@ -186,7 +187,6 @@ export class ReportsService {
           id: true,
           type: true,
           delta: true,
-          note: true,
           createdAt: true,
 
           product: {
@@ -228,9 +228,6 @@ export class ReportsService {
           actorUser: {
             select: {
               id: true,
-              email: true,
-              firstName: true,
-              lastName: true,
             },
           },
         },
@@ -280,11 +277,12 @@ export class ReportsService {
 
       recentMovements: recentMovements.map((movement) => ({
         ...movement,
+        note: null,
 
         delta: movement.delta.toString(),
       })),
 
-      recentAudit,
+      recentAudit: recentAudit.map(row => ({ ...row, actorUser: row.actorUser ? maskedActor(row.actorUser) : null })),
     };
   }
 

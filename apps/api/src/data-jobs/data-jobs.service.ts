@@ -1,3 +1,4 @@
+import { jobView, exportAvailable } from '../privacy/job-privacy.js';
 import {
   BadRequestException,
   ConflictException,
@@ -218,7 +219,7 @@ export class DataJobsService {
           DataJobType.PRODUCT_IMPORT,
         );
 
-        return job;
+        return { ...job, inputFileName: 'products-import.csv' };
       },
     );
   }
@@ -402,14 +403,7 @@ export class DataJobsService {
               id:
                 true,
 
-              email:
-                true,
 
-              firstName:
-                true,
-
-              lastName:
-                true,
             },
           },
 
@@ -463,7 +457,7 @@ export class DataJobsService {
         : rows;
 
     return {
-      items,
+      items: items.map(row => jobView(row)),
 
       nextCursor:
         hasMore
@@ -551,14 +545,7 @@ export class DataJobsService {
               id:
                 true,
 
-              email:
-                true,
 
-              firstName:
-                true,
-
-              lastName:
-                true,
             },
           },
 
@@ -573,11 +560,7 @@ export class DataJobsService {
               code:
                 true,
 
-              message:
-                true,
 
-              rowData:
-                true,
 
               createdAt:
                 true,
@@ -609,28 +592,14 @@ export class DataJobsService {
       );
     }
 
-    const resolvedOutputText =
-      await this.storage.readOutput({
-        outputText:
-          job.outputText,
-
-        outputObjectKey:
-          job.outputObjectKey,
-      });
-
-    const {
-      outputObjectKey:
-        _outputObjectKey,
-
-      ...publicJob
-    } =
-      job;
-
+    const { outputObjectKey, outputText, errors, ...fields } = job;
+    const csv = exportAvailable(job.type, job.status)
+      ? await this.storage.readOutput({ outputText, outputObjectKey })
+      : null;
     return {
-      ...publicJob,
-
-      outputText:
-        resolvedOutputText,
+      ...jobView(fields),
+      errors: errors.map(row => ({ ...row, message: 'Invalid product row', rowData: null })),
+      outputText: csv,
     };
   }
 

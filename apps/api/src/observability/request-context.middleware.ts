@@ -1,3 +1,4 @@
+import { diagnosticId } from '../privacy/safe-observability.js';
 import { randomUUID } from "node:crypto";
 
 import type { NextFunction, Response } from "express";
@@ -34,6 +35,7 @@ export function requestContextMiddleware(
   request.requestId = requestId;
 
   response.setHeader("X-Request-Id", requestId);
+  response.setHeader("X-Diagnostic-Id", diagnosticId(request));
 
   response.setHeader("Cache-Control", "no-store");
 

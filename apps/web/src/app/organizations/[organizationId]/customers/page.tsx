@@ -1,3 +1,4 @@
+import { hasManagementRole, contactLabel } from "@/features/privacy/access";
 import { PageHeader } from "@/components/layout/page-header";
 
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +39,7 @@ export default async function CustomersPage({ params }: Props) {
     (item) => item.organization.id === organizationId,
   );
 
-  const canManage = membership !== undefined && membership.role !== "WORKER";
+  const canManage = hasManagementRole(membership?.role);
 
   return (
     <>
@@ -86,9 +87,9 @@ export default async function CustomersPage({ params }: Props) {
 
                 <TableCell className="font-medium">{customer.name}</TableCell>
 
-                <TableCell>{customer.contactName ?? "—"}</TableCell>
+                <TableCell>{contactLabel(customer.contactName, canManage)}</TableCell>
 
-                <TableCell>{customer.email ?? "—"}</TableCell>
+                <TableCell>{contactLabel(customer.email, canManage)}</TableCell>
 
                 <TableCell className="text-right">
                   {customer._count.salesOrders}

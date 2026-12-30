@@ -1,3 +1,4 @@
+import { storedAuditMetadata } from '../privacy/safe-observability.js';
 import { Prisma } from '../generated/prisma/client.js';
 
 export const AUDIT_ACTION = {
@@ -133,7 +134,7 @@ export function createAuditLogData(
 
     ...(input.metadata !== undefined
       ? {
-          metadata: input.metadata,
+          metadata: storedAuditMetadata(input.action, input.metadata),
         }
       : {}),
   };

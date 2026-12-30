@@ -1,3 +1,4 @@
+import { auditSummary } from '../privacy/safe-observability.js';
 import { Injectable } from '@nestjs/common';
 
 import { Prisma } from '../generated/prisma/client.js';
@@ -45,9 +46,6 @@ export class AuditService {
         actorUser: {
           select: {
             id: true,
-            email: true,
-            firstName: true,
-            lastName: true,
           },
         },
       },
@@ -80,7 +78,11 @@ export class AuditService {
     const items = hasMore ? rows.slice(0, query.limit) : rows;
 
     return {
-      items,
+      items: items.map(row => ({
+        ...row,
+        metadata: row.metadata === null ? null : auditSummary(row.metadata),
+        actorUser: row.actorUser ? { id: row.actorUser.id, email: '***', firstName: '***', lastName: '***' } : null,
+      })),
 
       nextCursor: hasMore ? (items[items.length - 1]?.id ?? null) : null,
     };

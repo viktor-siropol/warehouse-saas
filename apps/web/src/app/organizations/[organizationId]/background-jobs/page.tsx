@@ -1,3 +1,4 @@
+import { canViewJobs } from "@/features/privacy/access";
 import { PageHeader } from "@/components/layout/page-header";
 
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,10 @@ type Props = {
 
 export default async function BackgroundJobsPage({ params }: Props) {
   const { organizationId } = await params;
+
+  if (!(await canViewJobs(organizationId))) {
+    return <p role="status">Job access is restricted for this organization.</p>;
+  }
 
   const jobs = await getBackgroundJobs(organizationId, 100);
 
@@ -121,7 +126,7 @@ export default async function BackgroundJobsPage({ params }: Props) {
                   </TableCell>
 
                   <TableCell className="max-w-64 truncate text-xs text-muted-foreground">
-                    {job.lastError ?? "—"}
+                    {job.lastError ? "Job processing failed" : "—"}
                   </TableCell>
                 </TableRow>
               ))}

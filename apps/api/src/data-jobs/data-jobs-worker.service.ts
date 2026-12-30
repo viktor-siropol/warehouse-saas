@@ -92,12 +92,8 @@ export class DataJobsWorkerService
       for (const job of jobs) {
         await this.processJob(job);
       }
-    } catch (error) {
-      this.logger.error(
-        'Data jobs polling iteration failed',
-
-        error instanceof Error ? error.stack : String(error),
-      );
+    } catch {
+      this.logger.error('Data jobs polling iteration failed');
     } finally {
       this.isRunning = false;
     }
@@ -212,7 +208,7 @@ export class DataJobsWorkerService
   ): Promise<void> {
     const maxAttempts = this.getPositiveInteger('DATA_JOBS_MAX_ATTEMPTS', 3);
 
-    const message = error instanceof Error ? error.message : String(error);
+    const message = 'Job processing failed';
 
     const permanent = error instanceof PermanentDataJobError;
 
@@ -335,7 +331,7 @@ export class DataJobsWorkerService
     const parsed = Number(rawValue);
 
     if (!Number.isInteger(parsed) || parsed <= 0) {
-      this.logger.warn(`${key}="${rawValue}" is invalid; using ${fallback}`);
+      this.logger.warn(`${key} is invalid; using ${fallback}`);
 
       return fallback;
     }

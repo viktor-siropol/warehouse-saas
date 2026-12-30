@@ -209,13 +209,8 @@ export const handler:
         await processRecord(
           record.body,
         );
-      } catch (
-        error
-      ) {
-        console.error(
-          `Outbox SQS message ${record.messageId} failed`,
-          error,
-        );
+      } catch {
+        console.error('Outbox SQS message failed');
 
         batchItemFailures.push({
           itemIdentifier:

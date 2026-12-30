@@ -705,6 +705,384 @@ describe('Warehouse API integration', () => {
     expect(() => selectAddress([])).toThrow();
   });
 
+  for (const resource22 of ['customers', 'suppliers'] as const) {
+    const customer = resource22 === 'customers';
+    const addressField = customer ? 'shippingAddress' : 'address';
+    const countField = customer ? 'salesOrders' : 'purchaseOrders';
+    const data = { code: 'PRIV-22', name: 'Contact fixture', contactName: 'Sample Contact',
+      email: 'sample@example.com', phone: '+48 000 321 098', [addressField]: 'Example street 22' };
+    async function fixture22() {
+      const db = await getPrisma();
+      const auth = 'Bearer ' + tokenA;
+      const http = () => request(app.getHttpServer());
+      const me = await http().get('/auth/me').set('Authorization', auth).expect(200);
+      const org = await db.organization.create({ data: {
+        name: 'Contact test', slug: 'privacy-' + randomUUID(),
+        memberships: { create: { userId: me.body.id, role: 'OWNER' } },
+      } });
+      const url = '/organizations/' + org.id + '/' + resource22;
+      const list = () => http().get(url).set('Authorization', auth);
+      const create = (body: object) => http().post(url).set('Authorization', auth).send(body);
+      const patch = (id: string, body: object) => http().patch(url + '/' + id).set('Authorization', auth).send(body);
+      const role = (value: 'ADMIN' | 'MANAGER' | 'WORKER') => db.membership.update({
+        where: { userId_organizationId: { userId: me.body.id, organizationId: org.id } }, data: { role: value },
+      });
+      const cleanup = async () => {
+        if (customer) await db.customer.deleteMany({ where: { organizationId: org.id } });
+        else await db.supplier.deleteMany({ where: { organizationId: org.id } });
+        await db.organization.delete({ where: { id: org.id } });
+      };
+      return { list, create, patch, role, cleanup, org, http, auth };
+    }
+
+    function contactCase22(title: string, run: (f: Awaited<ReturnType<typeof fixture22>>) => Promise<void>) {
+      it('contact protection ' + resource22 + ' ' + title, async () => {
+        const f = await fixture22();
+        try { await run(f); } finally { await f.cleanup(); }
+      });
+    }
+
+    contactCase22('keeps authorized reads and write responses scoped', async f => {
+      const res = await f.create(data).expect(201);
+      expect(res.body).toMatchObject({ ...data, organizationId: f.org.id });
+      const changed = await f.patch(res.body.id, { phone: '123456789' }).expect(200);
+      expect(changed.body.phone).toBe('123456789');
+      for (const role of ['ADMIN', 'MANAGER'] as const) {
+        await f.role(role);
+        const result = await f.list().expect(200);
+        expect(result.body[0]).toMatchObject({ ...data, phone: '123456789' });
+      }
+    });
+
+    contactCase22('masks all restricted fields after a role change', async f => {
+      const res = await f.create(data).expect(201);
+      expect((await f.list().expect(200)).body[0].phone).toBe(data.phone);
+      await f.role('WORKER');
+      const result = await f.list().expect(200);
+      expect(result.body).toHaveLength(1);
+      expect(result.headers['cache-control']).toContain('no-store');
+      expect(result.body[0]).toEqual({
+        id: res.body.id, code: data.code, name: data.name, isActive: true,
+        contactName: '***', email: '***', phone: '***98', [addressField]: '***',
+        createdAt: expect.any(String), updatedAt: expect.any(String), _count: { [countField]: 0 },
+      });
+      for (const raw of [data.contactName, data.email, data.phone, 'Example street 22']) {
+        expect(result.text.includes(raw)).toBe(false);
+      }
+    });
+
+    contactCase22('keeps nulls and hides short numbers', async f => {
+      await f.create({ code: data.code, name: data.name, phone: '12' }).expect(201);
+      await f.role('WORKER');
+      expect((await f.list().expect(200)).body[0]).toMatchObject({
+        contactName: null, email: null, phone: '***', [addressField]: null,
+      });
+    });
+
+    contactCase22('denies worker writes and preserves stored values', async f => {
+      const res = await f.create(data).expect(201);
+      await f.role('WORKER');
+      await f.patch(res.body.id, { phone: '0000000' }).expect(403);
+      await f.create({ ...data, code: 'SECOND' }).expect(403);
+      await f.role('MANAGER');
+      expect((await f.list().expect(200)).body).toHaveLength(1);
+      expect((await f.list().expect(200)).body[0]).toMatchObject(data);
+    });
+
+    contactCase22('rejects masked writes atomically', async f => {
+      await f.create({ ...data, contactName: '***' }).expect(400);
+      const res = await f.create(data).expect(201);
+      await f.patch(res.body.id, { phone: ' ***98 ', name: 'Changed' }).expect(400);
+      await f.patch(res.body.id, { [addressField]: '***' }).expect(400);
+      expect((await f.list().expect(200)).body[0]).toMatchObject(data);
+    });
+
+    contactCase22('rejects anonymous and unrelated organization access', async f => {
+      const res = await f.create(data).expect(201);
+      const url = '/organizations/' + f.org.id + '/' + resource22;
+      await f.http().get(url).expect(401);
+      const foreign = '/organizations/' + randomUUID() + '/' + resource22;
+      await f.http().get(foreign).set('Authorization', f.auth).expect(403);
+      await f.http().patch('/organizations/' + organizationA + '/' + resource22 + '/' + res.body.id)
+        .set('Authorization', f.auth).send({ name: 'Unauthorized' }).expect(404);
+      expect((await f.list().expect(200)).body[0]).toMatchObject(data);
+    });
+  }
+
+  for (const kind22 of ['sales', 'purchase'] as const) {
+    const sale = kind22 === 'sales';
+    const history = sale ? 'fulfillments' : 'receipts';
+    const actor = sale ? 'fulfilledBy' : 'receivedBy';
+    const privateNote = 'Restricted order note 22';
+    const eventNote = 'Restricted event note 22';
+    const address = 'Restricted delivery street 22';
+    const snapshot = 'Former customer name 22';
+
+    async function withOrder22(run: (args: {
+      read: (detail: boolean, status?: number, orgOverride?: string) => Promise<{ body: any; text: string; cache: string }>;
+      role: (role: 'ADMIN' | 'MANAGER' | 'WORKER') => Promise<void>;
+      email: string;
+    }) => Promise<void>) {
+      const db = await getPrisma();
+      const http = () => request(app.getHttpServer());
+      const auth = 'Bearer ' + tokenA;
+      const me = (await http().get('/auth/me').set('Authorization', auth).expect(200)).body;
+      const org = await db.organization.create({ data: {
+        name: 'Order privacy', slug: 'order-privacy-' + randomUUID(),
+        memberships: { create: { userId: me.id, role: 'OWNER' } },
+      } });
+      const organizationId = org.id;
+      const id = randomUUID();
+      try {
+        const warehouse = await db.warehouse.create({ data: { organizationId, name: 'Test warehouse', code: 'WH22' } });
+        const warehouseId = warehouse.id;
+        const party = { organizationId, code: 'CO22', name: 'Business label' };
+        const order = { id, organizationId, number: 'PRIV-22', warehouseId, currency: 'PLN', note: privateNote };
+        if (sale) {
+          const customer = await db.customer.create({ data: party });
+          await db.salesOrder.create({ data: { ...order, customerId: customer.id,
+            shippingAddressSnapshot: address, customerNameSnapshot: snapshot } });
+          await db.salesFulfillment.create({ data: { warehouseId, salesOrderId: id, fulfilledById: me.id, note: eventNote } });
+        } else {
+          const supplier = await db.supplier.create({ data: party });
+          await db.purchaseOrder.create({ data: { ...order, supplierId: supplier.id } });
+          await db.purchaseReceipt.create({ data: { warehouseId, purchaseOrderId: id, receivedById: me.id, note: eventNote } });
+        }
+        const read = async (detail: boolean, status = 200, scope = organizationId) => {
+          const url = '/organizations/' + scope + '/' + kind22 + '-orders' + (detail ? '/' + id : '');
+          const response = await http().get(url).set('Authorization', auth).expect(status);
+          return { body: response.body, text: response.text, cache: String(response.headers["cache-control"]) };
+        };
+        const role = async (value: 'ADMIN' | 'MANAGER' | 'WORKER') => {
+          await db.membership.update({ where: { userId_organizationId: { userId: me.id, organizationId } }, data: { role: value } });
+        };
+        const user = await db.user.findUniqueOrThrow({ where: { id: me.id }, select: { email: true } });
+        await run({ read, role, email: user.email });
+      } finally {
+        if (sale) {
+          await db.salesFulfillment.deleteMany({ where: { salesOrderId: id } });
+          await db.salesOrder.deleteMany({ where: { organizationId, id } });
+          await db.customer.deleteMany({ where: { organizationId } });
+        } else {
+          await db.purchaseReceipt.deleteMany({ where: { purchaseOrderId: id } });
+          await db.purchaseOrder.deleteMany({ where: { organizationId, id } });
+          await db.supplier.deleteMany({ where: { organizationId } });
+        }
+        await db.warehouse.deleteMany({ where: { organizationId } });
+        await db.organization.delete({ where: { id: organizationId } });
+      }
+    }
+
+    const title = 'order privacy ' + kind22 + ' ';
+    it(title + 'keeps permitted fields for owners', () => withOrder22(async ({ read, email }) => {
+      const result = await read(true);
+      expect(result.cache).toContain('no-store');
+      expect(result.body.note).toBe(privateNote);
+      expect(result.body[history][0].note).toBe(eventNote);
+      expect(result.body[history][0][actor].email).toBe(email);
+      if (sale) expect(result.body.shippingAddressSnapshot).toBe(address);
+    }));
+
+    it(title + 'limits worker list fields', () => withOrder22(async ({ read, role }) => {
+      await role('WORKER');
+      const result = await read(false);
+      expect(result.cache).toContain('no-store');
+      expect(result.body).toHaveLength(1);
+      expect(result.body[0]).toMatchObject({ number: 'PRIV-22', note: null, _count: { [history]: 1 } });
+      if (sale) expect(result.body[0].customerNameSnapshot).toBe('***');
+      expect(result.text).not.toContain(privateNote);
+    }));
+
+    it(title + 'hides nested notes and staff identities on detail', () => withOrder22(async ({ read, role, email }) => {
+      await role('WORKER');
+      const result = await read(true);
+      expect(result.body.note).toBe(null);
+      expect(result.body[history][0]).toMatchObject({ note: null, [actor]: null, id: expect.any(String) });
+      expect(result.body[sale ? 'customer' : 'supplier'].code).toBe('CO22');
+      if (sale) expect(result.body.shippingAddressSnapshot).toBe(null);
+      for (const value of [email, privateNote, eventNote, address, snapshot]) expect(result.text.includes(value)).toBe(false);
+    }));
+
+    it(title + 'rechecks role without modifying the stored order', () => withOrder22(async ({ read, role }) => {
+      await role('ADMIN');
+      expect((await read(false)).body[0].note).toBe(privateNote);
+      await role('WORKER');
+      expect((await read(true)).body.note).toBe(null);
+      await role('MANAGER');
+      expect((await read(true)).body[history][0].note).toBe(eventNote);
+    }));
+
+    it(title + 'isolates records across organizations', () => withOrder22(async ({ read }) => {
+      await read(true, 404, organizationA);
+      await read(false, 403, randomUUID());
+    }));
+  }
+
+  it('safe HTTP diagnostics do not return user-supplied request ids as log ids', async () => {
+    const res = await request(app.getHttpServer()).get('/auth/me')
+      .set('Authorization', 'Bearer ' + tokenA).set('X-Request-Id', 'client-test-2222').expect(200);
+    expect(res.headers['x-request-id']).toBe('client-test-2222');
+    expect(res.headers['x-diagnostic-id']).toMatch(/^[a-f0-9-]{36}$/);
+    expect(res.headers['x-diagnostic-id']).not.toBe('client-test-2222');
+  });
+
+  it('safe HTTP validation avoids reflecting arbitrary input keys', async () => {
+    const res = await request(app.getHttpServer()).post('/organizations/' + organizationA + '/customers')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ name: 'Validation', code: 'SAFE22', private_marker_22: 'private_value_22' }).expect(400);
+    expect(res.text.includes('private_marker_22')).toBe(false);
+    expect(res.text.includes('private_value_22')).toBe(false);
+    expect(res.body.statusCode).toBe(400);
+  });
+
+  it('safe audit projection protects legacy metadata and actor details', async () => {
+    const db = await getPrisma();
+    const auth = 'Bearer ' + tokenA;
+    const me = await request(app.getHttpServer()).get('/auth/me').set('Authorization', auth).expect(200);
+    const action = 'PRIVACY_TEST_' + randomUUID();
+    const row = await db.auditLog.create({ data: {
+      organizationId: organizationA, actorUserId: me.body.id, entityType: 'SalesOrder', action,
+      metadata: { note: 'legacy_private_marker', items: [{ quantity: '4', secret: 'legacy_private_marker' }] },
+    } });
+    try {
+      const result = await request(app.getHttpServer()).get('/organizations/' + organizationA + '/audit-logs')
+        .query({ action }).set('Authorization', auth).expect(200);
+      expect(result.body.items).toHaveLength(1);
+      expect(result.body.items[0].metadata).toEqual({ items: [{ quantity: '4' }] });
+      expect(result.body.items[0].actorUser).toEqual({ id: me.body.id, firstName: '***', lastName: '***', email: '***' });
+      expect(result.text.includes('legacy_private_marker')).toBe(false);
+      const stored = await db.auditLog.findUniqueOrThrow({ where: { id: row.id } });
+      expect(JSON.stringify(stored.metadata).includes('legacy_private_marker')).toBe(true);
+    } finally { await db.auditLog.delete({ where: { id: row.id } }); }
+  });
+
+  it('safe audit creation excludes private fields before persistence', async () => {
+    const modulePath = '../dist/audit/audit-log.js';
+    const { createAuditLogData } = await import(modulePath);
+    const data = createAuditLogData({ organizationId: organizationA, actorUserId: null,
+      action: 'SALES_ORDER_CREATED', entityType: 'SalesOrder',
+      metadata: { status: 'DRAFT', note: 'private', token: 'private', quantity: '1' } });
+    expect(data.metadata).toEqual({ status: 'DRAFT', quantity: '1' });
+  });
+
+  describe('Report and job privacy', () => {
+    async function jobContext225() {
+      const db = await getPrisma();
+      const auth = 'Bearer ' + tokenA;
+      const server = app.getHttpServer();
+      const me = await request(server).get('/auth/me').set('Authorization', auth).expect(200);
+      const userId = me.body.id as string;
+      const org = await db.organization.create({ data: {
+        name: 'Report test', slug: 'jobs-' + randomUUID(),
+        memberships: { create: { userId, role: 'OWNER' } },
+      } });
+      const organizationId = org.id;
+      const get = (path: string, tenant = organizationId) => request(server)
+        .get('/organizations/' + tenant + path).set('Authorization', auth);
+      const cleanup = async () => {
+        await db.dataJobError.deleteMany({ where: { dataJob: { organizationId } } });
+        await db.dataJob.deleteMany({ where: { organizationId } });
+        await db.outboxEvent.deleteMany({ where: { organizationId } });
+        await db.auditLog.deleteMany({ where: { organizationId } });
+        await db.organization.delete({ where: { id: organizationId } });
+      };
+      return { db, userId, organizationId, get, cleanup };
+    }
+
+    async function completedJob225(ctx: Awaited<ReturnType<typeof jobContext225>>, isImport: boolean) {
+      const { db, organizationId, userId } = ctx;
+      const id = randomUUID();
+      const startedAt = new Date();
+      const where = { id };
+      // Keep pending rows invisible to other workers until the fixture is complete.
+      await db.$transaction([
+        db.dataJob.create({ data: {
+          id, organizationId, createdById: userId,
+          type: isImport ? 'PRODUCT_IMPORT' : 'PRODUCT_EXPORT',
+          ...(isImport ? { inputFileName: 'hidden225.csv', inputText: 'sku,name,category,description,isActive\nTEST,Test,Test,,invalid' } : {}),
+        } }),
+        db.dataJob.update({ where, data: {
+          status: 'PROCESSING', attempts: 1, startedAt, lockedAt: startedAt, lockedBy: 'test-' + id,
+        } }),
+        ...(isImport ? [db.dataJobError.create({ data: {
+          dataJobId: id, rowNumber: 2, code: 'INVALID_IS_ACTIVE', message: 'hidden225', rowData: { sku: 'hidden225' },
+        } })] : []),
+        db.dataJob.update({ where, data: {
+          completedAt: new Date(), lockedAt: null, lockedBy: null, totalRows: 1, processedRows: 1,
+          ...(isImport
+            ? { status: 'FAILED' as const, inputText: null, successfulRows: 0, failedRows: 1, lastError: 'hidden225' }
+            : { status: 'SUCCEEDED' as const, successfulRows: 1, failedRows: 0, outputFileName: 'products-test.csv',
+                outputText: 'sku,name\r\nTEST,Test\r\n' }),
+        } }),
+      ]);
+      return { id };
+    }
+
+    it('masks dashboard actors without dropping the event', async () => {
+      const { db, userId, organizationId, get, cleanup } = await jobContext225();
+      try {
+        const row = await db.auditLog.create({ data: {
+          organizationId, actorUserId: userId, action: 'REPORT_TEST', entityType: 'Report',
+          metadata: { note: 'hidden225' },
+        } });
+        const response = await get('/dashboard').expect(200);
+        expect(response.body.recentAudit).toContainEqual(expect.objectContaining({
+          id: row.id, actorUser: { id: userId, email: '***', firstName: '***', lastName: '***' },
+        }));
+        expect(response.text.includes('hidden225')).toBe(false);
+      } finally { await cleanup(); }
+    });
+
+    it('removes private import content from both job views', async () => {
+      const ctx = await jobContext225();
+      const { get, cleanup } = ctx;
+      try {
+        const job = await completedJob225(ctx, true);
+        const list = await get('/data-jobs').expect(200);
+        const detail = await get('/data-jobs/' + job.id).expect(200);
+        expect(list.body.items[0].id).toBe(job.id);
+        expect(detail.body.createdBy.email).toBe('***');
+        expect(detail.body.outputText).toBeNull();
+        expect(detail.body.errors[0]).toMatchObject({ rowNumber: 2, code: 'INVALID_IS_ACTIVE', rowData: null });
+        expect((list.text + detail.text).includes('hidden225')).toBe(false);
+      } finally { await cleanup(); }
+    });
+
+    it('keeps completed CSV output scoped to the tenant and permitted roles', async () => {
+      const ctx = await jobContext225();
+      const { db, userId, organizationId, get, cleanup } = ctx;
+      try {
+        const job = await completedJob225(ctx, false);
+        const path = '/data-jobs/' + job.id;
+        expect((await get(path).expect(200)).body.outputText).toBe('sku,name\r\nTEST,Test\r\n');
+        await get(path, organizationA).expect(404);
+        await db.membership.update({ where: { userId_organizationId: { userId, organizationId } }, data: { role: 'WORKER' } });
+        await get(path).expect(403);
+        await get('/data-jobs').expect(403);
+        await get('/background-jobs/outbox').expect(403);
+      } finally { await cleanup(); }
+    });
+
+    it('hides outbox payload, lock owner and exception text without changing storage', async () => {
+      const { db, organizationId, get, cleanup } = await jobContext225();
+      try {
+        const row = await db.outboxEvent.create({ data: {
+          organizationId, eventType: 'TEST', aggregateType: 'Test', status: 'DEAD_LETTER',
+          lockedBy: 'hidden225', lastError: 'hidden225', payload: { email: 'hidden225' },
+        } });
+        const path = '/background-jobs/outbox';
+        const list = await get(path).expect(200);
+        const detail = await get(path + '/' + row.id).expect(200);
+        expect(list.body.items[0].id).toBe(row.id);
+        expect(detail.body.payload).toEqual({});
+        expect((list.text + detail.text).includes('hidden225')).toBe(false);
+        await get(path + '/' + row.id, organizationA).expect(404);
+        const stored = await db.outboxEvent.findUniqueOrThrow({ where: { id: row.id } });
+        expect(stored.payload).toEqual({ email: 'hidden225' });
+      } finally { await cleanup(); }
+    });
+  });
+
   it('reports liveness', async () => {
     await request(app.getHttpServer())
       .get('/health/live')

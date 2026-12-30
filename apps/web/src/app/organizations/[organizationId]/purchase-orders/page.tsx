@@ -1,3 +1,4 @@
+import { hasManagementRole } from "@/features/privacy/access";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -48,7 +49,7 @@ export default async function PurchaseOrdersPage({ params }: Props) {
     (item) => item.organization.id === organizationId,
   );
 
-  const canManage = membership !== undefined && membership.role !== "WORKER";
+  const canManage = hasManagementRole(membership?.role);
 
   return (
     <>
@@ -67,7 +68,7 @@ export default async function PurchaseOrdersPage({ params }: Props) {
           <CardContent>
             <CreatePurchaseOrderForm
               organizationId={organizationId}
-              suppliers={suppliers}
+              suppliers={suppliers.map(({ id, code, name, isActive }) => ({ id, code, name, isActive }))}
               warehouses={warehouses}
             />
           </CardContent>

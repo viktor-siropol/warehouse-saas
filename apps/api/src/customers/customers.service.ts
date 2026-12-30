@@ -1,9 +1,12 @@
 import {
+  BadRequestException,
+  ForbiddenException,
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 
+import { contactMode, customerContact } from '../privacy/contact-policy.js';
 import { Prisma } from '../generated/prisma/client.js';
 
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -12,50 +15,53 @@ import { CreateCustomerDto } from './dto/create-customer.dto.js';
 
 import { UpdateCustomerDto } from './dto/update-customer.dto.js';
 
+const recordFields = {
+  id: true, organizationId: true, code: true, name: true, isActive: true,
+  contactName: true, email: true, phone: true, shippingAddress: true,
+  createdAt: true, updatedAt: true,
+} as const;
+
+function rejectContactMasks(dto: CreateCustomerDto | UpdateCustomerDto) {
+  for (const field of [dto.contactName, dto.email, dto.phone, dto.shippingAddress]) {
+    if (typeof field === 'string' && /^\*{3}(?:[0-9]{2})?$/.test(field.trim())) {
+      throw new BadRequestException('Masked contact values cannot be saved');
+    }
+  }
+}
+
 @Injectable()
 export class CustomersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll(organizationId: string) {
-    return this.prisma.customer.findMany({
-      where: {
-        organizationId,
-      },
-
+  async findAll(organizationId: string, context: Parameters<typeof contactMode>[0]) {
+    if (contactMode(context, organizationId, 'customers:contact:read') === 'deny') {
+      throw new ForbiddenException('Contact access denied');
+    }
+    const rows = await this.prisma.customer.findMany({
+      where: { organizationId },
       select: {
-        id: true,
-        code: true,
-        name: true,
-        contactName: true,
-        email: true,
-        phone: true,
-        shippingAddress: true,
-        isActive: true,
-        createdAt: true,
-        updatedAt: true,
-
-        _count: {
-          select: {
-            salesOrders: true,
-          },
-        },
+        ...recordFields,
+        _count: { select: { salesOrders: true } },
       },
-
-      orderBy: [
-        {
-          isActive: 'desc',
-        },
-
-        {
-          name: 'asc',
-        },
-      ],
+      orderBy: [{ isActive: 'desc' }, { name: 'asc' }],
+    });
+    return rows.map(row => {
+      const contact = customerContact(context, row);
+      if (!contact) throw new ForbiddenException('Contact access denied');
+      return {
+        id: row.id, code: row.code, name: row.name, isActive: row.isActive,
+        createdAt: row.createdAt, updatedAt: row.updatedAt,
+        _count: { salesOrders: row._count.salesOrders },
+        ...contact,
+      };
     });
   }
 
   async create(organizationId: string, dto: CreateCustomerDto) {
+    rejectContactMasks(dto);
     try {
       return await this.prisma.customer.create({
+        select: recordFields,
         data: {
           organizationId,
 
@@ -89,6 +95,7 @@ export class CustomersService {
     customerId: string,
     dto: UpdateCustomerDto,
   ) {
+    rejectContactMasks(dto);
     const customer = await this.prisma.customer.findFirst({
       where: {
         id: customerId,
@@ -106,7 +113,9 @@ export class CustomersService {
     }
 
     return this.prisma.customer.update({
+      select: recordFields,
       where: {
+        organizationId,
         id: customerId,
       },
 

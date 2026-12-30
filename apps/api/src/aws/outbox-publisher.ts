@@ -248,7 +248,7 @@ async function handleFailure(
   event:
     ClaimedEvent,
 
-  error:
+  _error:
     unknown,
 ): Promise<void> {
   const maxAttempts =
@@ -257,13 +257,7 @@ async function handleFailure(
       5,
     );
 
-  const message =
-    error instanceof
-      Error
-      ? error.message
-      : String(
-          error,
-        );
+  const message = 'Job processing failed';
 
   const deadLetter =
     event.attempts >=
@@ -380,10 +374,7 @@ async function publishEvent(
       error,
     );
 
-    console.error(
-      `Could not publish outbox event ${event.id}`,
-      error,
-    );
+    console.error('Outbox publication failed');
 
     return false;
   }

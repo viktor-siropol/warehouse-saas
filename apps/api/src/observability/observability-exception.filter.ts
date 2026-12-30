@@ -1,3 +1,4 @@
+import { httpFields, publicFailure } from '../privacy/safe-observability.js';
 import {
   ArgumentsHost,
   Catch,
@@ -35,71 +36,15 @@ export class ObservabilityExceptionFilter implements ExceptionFilter {
         ? exception.getStatus()
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
-    const errorName =
-      exception instanceof Error ? exception.name : "UnknownError";
-
     const event = {
-      event:
-        statusCode >= 500 ? "http_request_failed" : "http_request_rejected",
-
-      requestId: request.requestId ?? null,
-
-      method: request.method,
-
-      path: request.path,
-
+      event: statusCode >= 500 ? 'http_request_failed' : 'http_request_rejected',
+      ...httpFields(request),
       statusCode,
-
-      userId: request.user?.id ?? null,
-
-      organizationId: request.params?.organizationId ?? null,
-
-      errorName,
     };
+    if (statusCode >= 500) this.logger.error(event);
+    else this.logger.warn(event);
 
-    if (statusCode >= 500) {
-      this.logger.error({
-        ...event,
-
-        stack:
-          process.env.NODE_ENV === "production"
-            ? undefined
-            : exception instanceof Error
-              ? exception.stack
-              : undefined,
-      });
-    } else {
-      this.logger.warn(event);
-    }
-
-    const body = this.buildResponseBody(exception, statusCode);
-
-    this.httpAdapterHost.httpAdapter.reply(response, body, statusCode);
-  }
-
-  private buildResponseBody(
-    exception: unknown,
-
-    statusCode: number,
-  ): unknown {
-    if (exception instanceof HttpException) {
-      const response = exception.getResponse();
-
-      if (typeof response === "string") {
-        return {
-          statusCode,
-
-          message: response,
-        };
-      }
-
-      return response;
-    }
-
-    return {
-      statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-
-      message: "Internal server error",
-    };
+    const details = exception instanceof HttpException && statusCode < 500 ? exception.getResponse() : null;
+    this.httpAdapterHost.httpAdapter.reply(response, publicFailure(statusCode, details), statusCode);
   }
 }

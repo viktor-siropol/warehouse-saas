@@ -19,7 +19,7 @@ import type { ProcurementActionState } from "../types";
 type Props = {
   organizationId: string;
 
-  suppliers: Supplier[];
+  suppliers: Pick<Supplier, "id" | "code" | "name" | "isActive">[];
 
   warehouses: Warehouse[];
 };

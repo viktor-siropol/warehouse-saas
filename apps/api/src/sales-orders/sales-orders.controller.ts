@@ -1,3 +1,4 @@
+import type { AuthenticatedRequest } from '../auth/types/auth-request.type.js';
 // Step 14 business response contracts
 import { ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiNoContentResponse } from '@nestjs/swagger';
 
@@ -16,6 +17,8 @@ import {
   Controller,
   Delete,
   Get,
+  Req,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -55,23 +58,31 @@ export class SalesOrdersController {
 
   @Get()
   @ApiOkResponse({ type: [SalesOrderListResponseDto] })
+  @Header('Cache-Control', 'private, no-store')
   findAll(
+    @Req() req: AuthenticatedRequest,
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
   ) {
-    return this.salesOrdersService.findAll(organizationId);
+    return this.salesOrdersService.findAll(organizationId, {
+      userId: req.user?.id ?? '', membership: req.membership, organizationId,
+    });
   }
 
   @Get(':salesOrderId')
   @ApiOkResponse({ type: SalesOrderDetailResponseDto })
+  @Header('Cache-Control', 'private, no-store')
   findOne(
+    @Req() req: AuthenticatedRequest,
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
 
     @Param('salesOrderId', ParseUUIDPipe)
     salesOrderId: string,
   ) {
-    return this.salesOrdersService.findOne(organizationId, salesOrderId);
+    return this.salesOrdersService.findOne(organizationId, salesOrderId, {
+      userId: req.user?.id ?? '', membership: req.membership, organizationId,
+    });
   }
 
   @Post()

@@ -1,3 +1,4 @@
+import { contactMode } from '../privacy/contact-policy.js';
 import { activePackage, basePrice, frozenPackage, inboundQuantity as convertQuantity } from '../units/inbound.js';
 import { assertUnallocatedAvailable } from '../inventory/location-stock.js';
 import { reserveSerials, moveSerials, shipSerials, releaseSerials, guardSerialAllocation } from './location-allocations.js';
@@ -5,6 +6,7 @@ import { lockStock, reservePhysical, reserveNamed, releasePhysical, consumeShipp
 import { MoveSalesAllocationDto } from './dto/location-allocation.dto.js';
 import {
   BadRequestException,
+  ForbiddenException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -46,8 +48,11 @@ const MAX_TRANSACTION_RETRIES = 3;
 export class SalesOrdersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll(organizationId: string) {
-    return this.prisma.salesOrder.findMany({
+  async findAll(organizationId: string, context: Parameters<typeof contactMode>[0]) {
+    const mode = contactMode(context, organizationId, 'customers:contact:read');
+    if (mode === 'deny') throw new ForbiddenException('Order access denied');
+    const full = mode === 'full';
+    const rows = await this.prisma.salesOrder.findMany({
       where: {
         organizationId,
       },
@@ -57,8 +62,8 @@ export class SalesOrdersService {
         number: true,
         status: true,
         currency: true,
-        note: true,
-        customerNameSnapshot: true,
+        note: full,
+        customerNameSnapshot: full,
         confirmedAt: true,
         fulfilledAt: true,
         cancelledAt: true,
@@ -102,13 +107,26 @@ export class SalesOrdersService {
 
       take: 100,
     });
+    return full ? rows : rows.map(row => ({
+      id: row.id, number: row.number, status: row.status, currency: row.currency,
+      note: null, customerNameSnapshot: '***',
+      confirmedAt: row.confirmedAt, fulfilledAt: row.fulfilledAt,
+      createdAt: row.createdAt, updatedAt: row.updatedAt, cancelledAt: row.cancelledAt,
+      customer: { id: row.customer.id, code: row.customer.code, name: row.customer.name },
+      warehouse: { id: row.warehouse.id, code: row.warehouse.code, name: row.warehouse.name },
+      _count: { items: row._count.items, fulfillments: row._count.fulfillments },
+    }));
   }
 
   async findOne(
     organizationId: string,
 
     salesOrderId: string,
+    context: Parameters<typeof contactMode>[0],
   ) {
+    const mode = contactMode(context, organizationId, 'customers:contact:read');
+    if (mode === 'deny') throw new ForbiddenException('Order access denied');
+    const full = mode === 'full';
     const salesOrder = await this.prisma.salesOrder.findFirst({
       where: {
         id: salesOrderId,
@@ -121,9 +139,9 @@ export class SalesOrdersService {
         number: true,
         status: true,
         currency: true,
-        note: true,
-        customerNameSnapshot: true,
-        shippingAddressSnapshot: true,
+        note: full,
+        customerNameSnapshot: full,
+        shippingAddressSnapshot: full,
         confirmedAt: true,
         fulfilledAt: true,
         cancelledAt: true,
@@ -175,17 +193,17 @@ export class SalesOrdersService {
         fulfillments: {
           select: {
             id: true,
-            note: true,
+            note: full,
             createdAt: true,
 
-            fulfilledBy: {
+            fulfilledBy: full ? {
               select: {
                 id: true,
                 email: true,
                 firstName: true,
                 lastName: true,
               },
-            },
+            } : false,
           },
 
           orderBy: {
@@ -226,6 +244,12 @@ export class SalesOrdersService {
 
     return {
       ...salesOrder,
+      ...(!full ? {
+        note: null, customerNameSnapshot: '***', shippingAddressSnapshot: null,
+        fulfillments: salesOrder.fulfillments.map(entry => ({
+          id: entry.id, createdAt: entry.createdAt, note: null, fulfilledBy: null,
+        })),
+      } : {}),
 
       items: salesOrder.items.map((item) => {
         const inventory = inventoryByProduct.get(item.productId);

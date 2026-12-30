@@ -104,13 +104,8 @@ export const handler:
         await processEmail(
           record.body,
         );
-      } catch (
-        error
-      ) {
-        console.error(
-          `SES email SQS message ${record.messageId} failed`,
-          error,
-        );
+      } catch {
+        console.error('SES email SQS message failed');
 
         batchItemFailures.push({
           itemIdentifier:
