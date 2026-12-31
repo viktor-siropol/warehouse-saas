@@ -1,3 +1,4 @@
+import { ServiceUnavailableException } from '@nestjs/common';
 import { contactMode } from '../privacy/contact-policy.js';
 import type { ProtectionRuntime } from './protection-runtime.js';
 
@@ -12,8 +13,10 @@ const names = {
 } as const;
 
 export class ContactStorage {
+  private readonly maintenance: boolean;
   private readonly fields?: ReturnType<ProtectionRuntime['fields']>;
   constructor(runtime: ProtectionRuntime, mode: string | undefined) {
+    this.maintenance = process.env['WH_FIELD_FREEZE'] === 'yes';
     if (mode === 'strict') this.fields = runtime.fields();
     else if (mode !== undefined && mode !== 'legacy') throw new Error('Invalid contact storage mode');
   }
@@ -39,6 +42,7 @@ export class ContactStorage {
   }
 
   write<T extends object>(ctx: ContactContext, ref: Ref, patch: T): Promise<T> {
+    if (this.maintenance) throw new ServiceUnavailableException('Contact writes paused');
     return this.transform(ctx, ref, patch, true);
   }
   read<T extends object>(ctx: ContactContext, ref: Ref, row: T): Promise<T> {

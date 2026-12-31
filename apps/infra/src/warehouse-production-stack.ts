@@ -1004,7 +1004,7 @@ export class WarehouseProductionStack
      */
 
     // Provision separately from switching the application storage format.
-    const fieldStage = this.node.tryGetContext('warehouseFieldStage');
+    const fieldStage = this.node.tryGetContext('warehouseFieldStage') ?? 'prepare';
     if (fieldStage !== undefined && fieldStage !== 'off' && fieldStage !== 'prepare') {
       throw new Error('Unsupported warehouseFieldStage');
     }
@@ -1023,6 +1023,7 @@ export class WarehouseProductionStack
       apiFunction.addEnvironment('WH_PROTECTION_ACCOUNT', this.account);
       apiFunction.addEnvironment('WH_FIELD_KEY_ARN', fieldKey.keyArn);
       apiFunction.addEnvironment('WH_CONTACT_STORAGE', 'legacy');
+      apiFunction.addEnvironment('WH_FIELD_FREEZE', 'yes');
       vpc.addInterfaceEndpoint('RuntimeSecretsEndpoint', {
         service: ec2.InterfaceVpcEndpointAwsService.SECRETS_MANAGER,
         privateDnsEnabled: true,

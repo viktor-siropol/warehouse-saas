@@ -1,3 +1,4 @@
+import { fieldCheck, isFieldCheck } from './security/field-check.js';
 import { initializeApiSecrets } from './security/api-secrets.js';
 import type { APIGatewayProxyEventV2, Context } from 'aws-lambda';
 
@@ -36,6 +37,7 @@ export async function handler(
   context.callbackWaitsForEmptyEventLoop = false;
 
   await initializeApiSecrets();
+    if (isFieldCheck(event)) return await fieldCheck();
   const lambdaHandler = await getHandler();
 
   return lambdaHandler(event, context);
