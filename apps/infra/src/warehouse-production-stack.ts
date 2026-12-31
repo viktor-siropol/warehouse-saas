@@ -1022,8 +1022,7 @@ export class WarehouseProductionStack
       });
       apiFunction.addEnvironment('WH_PROTECTION_ACCOUNT', this.account);
       apiFunction.addEnvironment('WH_FIELD_KEY_ARN', fieldKey.keyArn);
-      apiFunction.addEnvironment('WH_CONTACT_STORAGE', 'legacy');
-      apiFunction.addEnvironment('WH_FIELD_FREEZE', 'yes');
+      apiFunction.addEnvironment('WH_CONTACT_STORAGE', 'strict');
       vpc.addInterfaceEndpoint('RuntimeSecretsEndpoint', {
         service: ec2.InterfaceVpcEndpointAwsService.SECRETS_MANAGER,
         privateDnsEnabled: true,
@@ -1038,7 +1037,7 @@ export class WarehouseProductionStack
       }));
       apiFunction.addEnvironment('WH_AUTH_SECRET_ARN', authSecret.secretArn);
       apiFunction.addEnvironment('WH_DATABASE_SECRET_ARN', databaseSecret.secretArn);
-      apiFunction.addEnvironment('WH_API_SECRET_MODE', 'verify');
+      apiFunction.addEnvironment('WH_API_SECRET_MODE', 'runtime');
     }
 
     const outboxPublisherFunction =
