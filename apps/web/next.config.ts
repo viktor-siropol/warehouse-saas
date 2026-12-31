@@ -42,4 +42,24 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const warehouseOriginal = nextConfig;
+
+const warehouseConfig: import('next').NextConfig = warehouseOriginal;
+const warehouseHeaders = warehouseConfig.headers?.bind(warehouseConfig);
+
+export default {
+  ...warehouseConfig,
+  async headers() {
+    const existing = warehouseHeaders ? await warehouseHeaders() : [];
+    return [
+      ...existing,
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'" },
+          { key: 'X-Frame-Options', value: 'DENY' },
+        ],
+      },
+    ];
+  },
+} satisfies import('next').NextConfig;

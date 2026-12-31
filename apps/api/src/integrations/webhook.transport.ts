@@ -16,7 +16,7 @@ for (const cidr of [
 }
 
 export function selectAddress(records: string[]): string {
-  if (!records.length || records.some(ip => !isIPv4(ip) || denied.check(ip, 'ipv4'))) {
+  if (!records.length || records.length > 64 || records.some(ip => !isIPv4(ip) || denied.check(ip, 'ipv4'))) {
     throw new DestinationRejected('Destination not permitted');
   }
   return records[0];
@@ -27,6 +27,12 @@ export type WebhookPost = (endpoint: string, body: Buffer, headers: Record<strin
 export const sendWebhook: WebhookPost = async (endpoint, body, headers) => {
   const url = new URL(approvedWebhookEndpoint(endpoint));
   if (body.length > 65536) throw new DestinationRejected('Body too large');
+  const permitted = new Set(['x-warehouse-timestamp', 'x-warehouse-delivery', 'x-warehouse-signature', 'idempotency-key']);
+  const names = Object.keys(headers).map(name => name.toLowerCase());
+  if (new Set(names).size !== names.length || names.some(name => !permitted.has(name)) ||
+      Object.values(headers).some(value => typeof value !== 'string' || value.length > 1024 || /[\r\n]/.test(value))) {
+    throw new DestinationRejected('Invalid delivery headers');
+  }
   const signal = AbortSignal.timeout(6000);
   // One bounded A lookup. Connect directly to the vetted IP, retaining the TLS name.
   const ip = selectAddress(await Promise.race([
@@ -36,7 +42,7 @@ export const sendWebhook: WebhookPost = async (endpoint, body, headers) => {
   signal.throwIfAborted();
   return new Promise<number>((resolve, reject) => {
     const req = request({
-      hostname: ip, family: 4, port: 443, servername: url.hostname, rejectUnauthorized: true,
+      hostname: ip, family: 4, port: 443, servername: url.hostname, rejectUnauthorized: true, minVersion: 'TLSv1.2',
       agent: false, signal, method: 'POST', path: url.pathname, maxHeaderSize: 16384,
       headers: { ...headers, Host: url.hostname, 'Content-Type': 'application/json', 'Content-Length': body.length },
     }, res => {

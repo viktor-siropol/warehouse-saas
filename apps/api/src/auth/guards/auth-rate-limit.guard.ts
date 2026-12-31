@@ -72,6 +72,7 @@ export class AuthRateLimitGuard implements CanActivate {
         Math.ceil(retryAfterMilliseconds / 1000),
       );
 
+      response.setHeader('Cache-Control', 'no-store');
       response.setHeader('Retry-After', String(retryAfterSeconds));
 
       throw new HttpException(

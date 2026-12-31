@@ -136,6 +136,19 @@ export class WarehouseProductionStack
         },
       );
 
+    // Optional production diagnostics. Enable explicitly after reviewing ingestion costs.
+    const rejectedFlowLogs = this.node.tryGetContext('warehouseRejectedFlowLogs');
+    if (rejectedFlowLogs === 'true' || rejectedFlowLogs === true) {
+      const rejectedTraffic = new logs.LogGroup(this, 'RejectedTrafficLogs', {
+        retention: logs.RetentionDays.ONE_WEEK,
+      });
+      new ec2.FlowLog(this, 'RejectedVpcTraffic', {
+        resourceType: ec2.FlowLogResourceType.fromVpc(vpc),
+        trafficType: ec2.FlowLogTrafficType.REJECT,
+        destination: ec2.FlowLogDestination.toCloudWatchLogs(rejectedTraffic),
+      });
+    }
+
     const lambdaSecurityGroup =
       new ec2.SecurityGroup(
         this,
@@ -147,7 +160,7 @@ export class WarehouseProductionStack
             "Warehouse production Lambda security group",
 
           allowAllOutbound:
-            true,
+            false,
         },
       );
 
@@ -231,9 +244,15 @@ export class WarehouseProductionStack
       "Allow HTTPS from Warehouse Lambdas",
     );
 
+    // Explicit destinations for the isolated production Lambda subnets.
+    lambdaSecurityGroup.addEgressRule(databaseSecurityGroup, ec2.Port.tcp(5432), "PostgreSQL");
+    lambdaSecurityGroup.addEgressRule(awsApiEndpointSecurityGroup, ec2.Port.tcp(443), "Private AWS APIs");
+    // AWS-managed S3 prefix list for eu-central-1, verified against the gateway routes.
+    lambdaSecurityGroup.addEgressRule(ec2.Peer.prefixList("pl-6ea54007"), ec2.Port.tcp(443), "Regional S3");
     vpc.addInterfaceEndpoint(
       "SqsInterfaceEndpoint",
       {
+      open: false,
         service:
           ec2
             .InterfaceVpcEndpointAwsService
