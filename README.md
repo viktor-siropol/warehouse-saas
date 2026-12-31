@@ -83,12 +83,9 @@ local development and automated testing.
 
 ### Local accounts
 
-| Role | Email | Password |
-| --- | --- | --- |
-| OWNER | `admin@warehouse.local` | `warehouse-demo-password-2026` |
-| WORKER | `worker@warehouse.local` | `warehouse-worker-password-2026` |
+The local seed creates an OWNER and a WORKER. Refer to the development seed source for local sign-in details. Never reuse these accounts or passwords on a deployed system.
 
-These credentials are intentionally public development fixtures. They are not
+The screenshots above are static examples. Visitors do not receive access to the production workspace.
 production secrets and must never be used for a deployed environment.
 
 The development seed has several safety guards:
