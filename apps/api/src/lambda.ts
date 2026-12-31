@@ -1,3 +1,4 @@
+import { initializeApiSecrets } from './security/api-secrets.js';
 import type { APIGatewayProxyEventV2, Context } from 'aws-lambda';
 
 import { configure as serverlessExpress } from '@codegenie/serverless-express';
@@ -34,6 +35,7 @@ export async function handler(
 ): Promise<unknown> {
   context.callbackWaitsForEmptyEventLoop = false;
 
+  await initializeApiSecrets();
   const lambdaHandler = await getHandler();
 
   return lambdaHandler(event, context);

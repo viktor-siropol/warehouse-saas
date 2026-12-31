@@ -1,3 +1,4 @@
+import { ContactStorage, type ContactContext } from '../security/contact-storage.js';
 import { contactMode } from '../privacy/contact-policy.js';
 import { activePackage, basePrice, frozenPackage, inboundQuantity as convertQuantity } from '../units/inbound.js';
 import { assertUnallocatedAvailable } from '../inventory/location-stock.js';
@@ -46,7 +47,7 @@ const MAX_TRANSACTION_RETRIES = 3;
 
 @Injectable()
 export class SalesOrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly storage: ContactStorage) {}
 
   async findAll(organizationId: string, context: Parameters<typeof contactMode>[0]) {
     const mode = contactMode(context, organizationId, 'customers:contact:read');
@@ -244,6 +245,9 @@ export class SalesOrdersService {
 
     return {
       ...salesOrder,
+      ...(full ? await this.storage.read(context,
+        { model: 'SalesOrder', organizationId, id: salesOrderId },
+        { shippingAddressSnapshot: salesOrder.shippingAddressSnapshot }) : {}),
       ...(!full ? {
         note: null, customerNameSnapshot: '***', shippingAddressSnapshot: null,
         fulfillments: salesOrder.fulfillments.map(entry => ({
@@ -289,6 +293,7 @@ export class SalesOrdersService {
     userId: string,
 
     dto: CreateSalesOrderDto,
+    storageContext: ContactContext,
   ) {
     const [customer, warehouse] = await Promise.all([
       this.prisma.customer.findFirst({
@@ -338,6 +343,8 @@ export class SalesOrdersService {
 
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       const number = this.generateSalesOrderNumber();
+      const snapshotId = randomUUID();
+      const snapshot = await this.storage.snapshot(storageContext, organizationId, customer, snapshotId);
 
       try {
         return await this.prisma.salesOrder.create({
@@ -356,7 +363,8 @@ export class SalesOrdersService {
 
             customerNameSnapshot: customer.name,
 
-            shippingAddressSnapshot: customer.shippingAddress,
+            id: snapshotId,
+            shippingAddressSnapshot: snapshot.shippingAddressSnapshot,
           },
 
           select: {

@@ -24,7 +24,9 @@
     "openapi:check": "node scripts/generate-openapi.mjs --check && node scripts/check-openapi-contract.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-kms": "3.1177.0",
     "@aws-sdk/client-s3": "^3.1177.0",
+    "@aws-sdk/client-secrets-manager": "3.1177.0",
     "@aws-sdk/client-sesv2": "^3.1177.0",
     "@aws-sdk/client-sqs": "^3.1177.0",
     "@codegenie/serverless-express": "^5.0.0",

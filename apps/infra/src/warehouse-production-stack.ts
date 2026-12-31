@@ -1,3 +1,4 @@
+import { createFieldKey, allowFieldEncryption } from './data-protection.js';
 import path from "node:path";
 
 import {
@@ -1001,6 +1002,43 @@ export class WarehouseProductionStack
      * OUTBOX PUBLISHER
      * =====================================================
      */
+
+    // Provision separately from switching the application storage format.
+    const fieldStage = this.node.tryGetContext('warehouseFieldStage');
+    if (fieldStage !== undefined && fieldStage !== 'off' && fieldStage !== 'prepare') {
+      throw new Error('Unsupported warehouseFieldStage');
+    }
+    if (fieldStage === 'prepare') {
+      const fieldKey = createFieldKey(this);
+      const executionRole = apiFunction.role;
+      if (!(executionRole instanceof iam.Role)) throw new Error('Expected a local API role');
+      allowFieldEncryption(this, 'ApiFieldPolicy', executionRole, fieldKey);
+      vpc.addInterfaceEndpoint('FieldKmsEndpoint', {
+        service: ec2.InterfaceVpcEndpointAwsService.KMS,
+        privateDnsEnabled: true,
+        subnets: { subnetType: ec2.SubnetType.PRIVATE_ISOLATED },
+        securityGroups: [awsApiEndpointSecurityGroup],
+        open: false,
+      });
+      apiFunction.addEnvironment('WH_PROTECTION_ACCOUNT', this.account);
+      apiFunction.addEnvironment('WH_FIELD_KEY_ARN', fieldKey.keyArn);
+      apiFunction.addEnvironment('WH_CONTACT_STORAGE', 'legacy');
+      vpc.addInterfaceEndpoint('RuntimeSecretsEndpoint', {
+        service: ec2.InterfaceVpcEndpointAwsService.SECRETS_MANAGER,
+        privateDnsEnabled: true,
+        subnets: { subnetType: ec2.SubnetType.PRIVATE_ISOLATED },
+        securityGroups: [awsApiEndpointSecurityGroup],
+        open: false,
+      });
+      apiFunction.addToRolePolicy(new iam.PolicyStatement({
+        actions: ['secretsmanager:GetSecretValue'],
+        resources: [databaseSecret.secretArn, authSecret.secretArn],
+        conditions: { StringEquals: { 'secretsmanager:VersionStage': 'AWSCURRENT' } },
+      }));
+      apiFunction.addEnvironment('WH_AUTH_SECRET_ARN', authSecret.secretArn);
+      apiFunction.addEnvironment('WH_DATABASE_SECRET_ARN', databaseSecret.secretArn);
+      apiFunction.addEnvironment('WH_API_SECRET_MODE', 'verify');
+    }
 
     const outboxPublisherFunction =
       new lambda.DockerImageFunction(

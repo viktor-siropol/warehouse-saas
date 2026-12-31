@@ -60,13 +60,16 @@ export class SuppliersController {
   @ApiCreatedResponse({ type: SupplierRecordResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   create(
+    @Req() storageRequest: AuthenticatedRequest,
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
 
     @Body()
     dto: CreateSupplierDto,
   ) {
-    return this.suppliersService.create(organizationId, dto);
+    return this.suppliersService.create(organizationId, dto, {
+      userId: storageRequest.user?.id ?? '', organizationId, membership: storageRequest.membership,
+    });
   }
 
   @Patch(':supplierId')
@@ -74,6 +77,7 @@ export class SuppliersController {
   @ApiOkResponse({ type: SupplierRecordResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   update(
+    @Req() storageRequest: AuthenticatedRequest,
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
 
@@ -83,6 +87,8 @@ export class SuppliersController {
     @Body()
     dto: UpdateSupplierDto,
   ) {
-    return this.suppliersService.update(organizationId, supplierId, dto);
+    return this.suppliersService.update(organizationId, supplierId, dto, {
+      userId: storageRequest.user?.id ?? '', organizationId, membership: storageRequest.membership,
+    });
   }
 }

@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { ContactStorage, type ContactContext } from '../security/contact-storage.js';
 import {
   BadRequestException,
   ForbiddenException,
@@ -31,7 +33,7 @@ function rejectContactMasks(dto: CreateCustomerDto | UpdateCustomerDto) {
 
 @Injectable()
 export class CustomersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly storage: ContactStorage) {}
 
   async findAll(organizationId: string, context: Parameters<typeof contactMode>[0]) {
     if (contactMode(context, organizationId, 'customers:contact:read') === 'deny') {
@@ -45,7 +47,11 @@ export class CustomersService {
       },
       orderBy: [{ isActive: 'desc' }, { name: 'asc' }],
     });
-    return rows.map(row => {
+    const decoded: typeof rows = [];
+    for (const item of rows) {
+      decoded.push(await this.storage.read(context, { model: 'Customer', organizationId, id: item.id }, item));
+    }
+    return decoded.map(row => {
       const contact = customerContact(context, row);
       if (!contact) throw new ForbiddenException('Contact access denied');
       return {
@@ -57,13 +63,14 @@ export class CustomersService {
     });
   }
 
-  async create(organizationId: string, dto: CreateCustomerDto) {
+  async create(organizationId: string, dto: CreateCustomerDto, storageContext: ContactContext) {
     rejectContactMasks(dto);
     try {
-      return await this.prisma.customer.create({
+      const id = randomUUID();
+      const created = await this.prisma.customer.create({
         select: recordFields,
-        data: {
-          organizationId,
+        data: await this.storage.write(storageContext, { model: 'Customer', organizationId, id: id }, {
+          id, organizationId,
 
           code: dto.code.trim().toUpperCase(),
 
@@ -76,8 +83,9 @@ export class CustomersService {
           phone: this.normalizeOptionalText(dto.phone),
 
           shippingAddress: this.normalizeOptionalText(dto.shippingAddress),
-        },
+        }),
       });
+      return await this.storage.read(storageContext, { model: 'Customer', organizationId, id: id }, created);
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -94,6 +102,7 @@ export class CustomersService {
     organizationId: string,
     customerId: string,
     dto: UpdateCustomerDto,
+    storageContext: ContactContext,
   ) {
     rejectContactMasks(dto);
     const customer = await this.prisma.customer.findFirst({
@@ -112,14 +121,14 @@ export class CustomersService {
       throw new NotFoundException('Customer not found in this organization');
     }
 
-    return this.prisma.customer.update({
+    const updated = await this.prisma.customer.update({
       select: recordFields,
       where: {
         organizationId,
         id: customerId,
       },
 
-      data: {
+      data: await this.storage.write(storageContext, { model: 'Customer', organizationId, id: customerId }, {
         ...(dto.name !== undefined
           ? {
               name: dto.name.trim(),
@@ -155,8 +164,9 @@ export class CustomersService {
               isActive: dto.isActive,
             }
           : {}),
-      },
+      }),
     });
+    return this.storage.read(storageContext, { model: 'Customer', organizationId, id: customerId }, updated);
   }
 
   private normalizeOptionalText(

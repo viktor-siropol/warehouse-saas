@@ -1,3 +1,5 @@
+import { ContactStorageModule } from './security/contact-storage.module.js';
+import { ProtectionModule } from './security/protection.module.js';
 import { IntegrationKeysModule } from './integrations/keys.module.js';
 import { Module } from '@nestjs/common';
 
@@ -57,6 +59,8 @@ import { StocktakesModule } from './stocktakes/stocktakes.module.js';
 
 @Module({
   imports: [
+    ProtectionModule,
+    ContactStorageModule,
     ConfigModule.forRoot({
       isGlobal: true,
     }),

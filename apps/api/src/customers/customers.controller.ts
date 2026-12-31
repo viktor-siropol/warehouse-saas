@@ -60,13 +60,16 @@ export class CustomersController {
   @ApiCreatedResponse({ type: CustomerRecordResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   create(
+    @Req() storageRequest: AuthenticatedRequest,
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
 
     @Body()
     dto: CreateCustomerDto,
   ) {
-    return this.customersService.create(organizationId, dto);
+    return this.customersService.create(organizationId, dto, {
+      userId: storageRequest.user?.id ?? '', organizationId, membership: storageRequest.membership,
+    });
   }
 
   @Patch(':customerId')
@@ -74,6 +77,7 @@ export class CustomersController {
   @ApiOkResponse({ type: CustomerRecordResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   update(
+    @Req() storageRequest: AuthenticatedRequest,
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
 
@@ -83,6 +87,8 @@ export class CustomersController {
     @Body()
     dto: UpdateCustomerDto,
   ) {
-    return this.customersService.update(organizationId, customerId, dto);
+    return this.customersService.update(organizationId, customerId, dto, {
+      userId: storageRequest.user?.id ?? '', organizationId, membership: storageRequest.membership,
+    });
   }
 }

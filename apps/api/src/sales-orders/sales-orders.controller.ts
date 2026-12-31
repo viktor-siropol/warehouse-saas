@@ -89,6 +89,7 @@ export class SalesOrdersController {
   @ApiCreatedResponse({ type: SalesOrderCreatedResponseDto })
   @Roles(MembershipRole.OWNER, MembershipRole.ADMIN, MembershipRole.MANAGER)
   create(
+    @Req() storageRequest: AuthenticatedRequest,
     @Param('organizationId', ParseUUIDPipe)
     organizationId: string,
 
@@ -98,7 +99,9 @@ export class SalesOrdersController {
     @Body()
     dto: CreateSalesOrderDto,
   ) {
-    return this.salesOrdersService.create(organizationId, user.id, dto);
+    return this.salesOrdersService.create(organizationId, user.id, dto, {
+      userId: storageRequest.user?.id ?? '', organizationId, membership: storageRequest.membership,
+    });
   }
 
   @Post(':salesOrderId/items')
