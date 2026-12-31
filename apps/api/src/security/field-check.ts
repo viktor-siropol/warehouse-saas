@@ -24,7 +24,7 @@ export async function fieldCheck() {
     const before = process.env['WH_CONTACT_STORAGE'] === 'legacy' && process.env['WH_FIELD_FREEZE'] === 'yes';
     if (!before && process.env['WH_CONTACT_STORAGE'] !== 'strict') throw new Error('Unexpected mode');
     const condition = before ? { not: null } : { not: { startsWith: 'whenc:1:' } };
-    const [customers, suppliers, orders] = await db.$transaction([
+    const [customers, suppliers, orders, localAccounts] = await db.$transaction([
       db.customer.count({ where: { OR: [
         { contactName: condition }, { email: condition }, { phone: condition }, { shippingAddress: condition },
       ] } }),
@@ -32,8 +32,11 @@ export async function fieldCheck() {
         { contactName: condition }, { email: condition }, { phone: condition }, { address: condition },
       ] } }),
       db.salesOrder.count({ where: { shippingAddressSnapshot: condition } }),
+      db.user.count({
+        where: { email: { endsWith: '@warehouse.local', mode: 'insensitive' } },
+      }),
     ], { isolationLevel: 'RepeatableRead' });
-    return { statusCode: 200, body: JSON.stringify({ probe: 'field-v1', before, customers, suppliers, orders }) };
+    return { statusCode: 200, body: JSON.stringify({ probe: 'field-v1', before, customers, suppliers, orders, localAccounts }) };
   } catch {
     throw new Error('Field check failed');
   } finally {
