@@ -1,4 +1,4 @@
-import { createFieldKey, allowFieldEncryption } from './data-protection.js';
+import { createFieldKey, allowFieldEncryption } from './data-protection.ts';
 import path from "node:path";
 
 import {
